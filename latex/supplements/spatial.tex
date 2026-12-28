@@ -1,0 +1,74 @@
+\subsection{Divergence-preserving approximation}\label{sec-fe-details}
+
+The continuous triangular
+Taylor--Hood $P_2$--$P_1$ pair (originating in \citet{TaylorHood1973}; see
+\citet{BoffiBrezziFortin2013} and Section 3.6.2 of \citet{John2016}) enforces the divergence
+constraint weakly. On arbitrary-dimensional triangulations in which every
+simplex has an interior vertex, a Fortin operator was constructed by
+\citet{DieningStornTscherpel2022}; however, that interior-vertex hypothesis excludes
+corner triangles whose three vertices all lie on $\partial\Omega$, such as the
+southeast and northwest corner elements of the uniform southwest--northeast
+triangulations used in \cref{sec-numerics}. The construction in \citet[Section~5]{Chen2014} covers these corners on our $m\times m$ grids with $m\ge 2$.
+The resulting Fortin operator $F\colon\bX\to\bX_h$ preserves discrete
+divergence pairings and is stable in both $L^2$ and $H^1$. To obtain a
+divergence-preserving \emph{projection} $\Pi_h$ satisfying \cref{eq-fortin-approx}, let
+$\Pi_h^{\mathrm{SZ}}\colon\bX\to\bX_h$ be the quadratic Scott--Zhang quasi-interpolation
+projection preserving homogeneous Dirichlet boundary conditions
+\citep{ScottZhang1990}, and set $\Pi_h=\Pi_h^{\mathrm{SZ}}+F(I-\Pi_h^{\mathrm{SZ}})$.
+Then $\Pi_h v_h=v_h$ for every $v_h\in\bX_h$, and for every $v\in\bX$ and $q_h\in Q_h$,
+\[
+  \begin{aligned}
+    (\nabla\cdot\Pi_h v,q_h)
+    &= (\nabla\cdot\Pi_h^{\mathrm{SZ}}v,q_h)
+      +(\nabla\cdot F(I-\Pi_h^{\mathrm{SZ}})v,q_h)\\
+    &= (\nabla\cdot v,q_h),
+  \end{aligned}
+\]
+or equivalently $(\nabla\cdot(I-\Pi_h)v,q_h)=0$. Writing
+$(I-\Pi_h)v=(I-F)(I-\Pi_h^{\mathrm{SZ}})v$, the $L^2$ and $H^1$ stability of $F$ together
+with the approximation bounds of $\Pi_h^{\mathrm{SZ}}$ yield
+\[
+  \begin{aligned}
+    \norm{v-\Pi_h v}+h\norm{v-\Pi_h v}_1
+    &\le C\bigl(\norm{v-\Pi_h^{\mathrm{SZ}}v}
+      +h\norm{v-\Pi_h^{\mathrm{SZ}}v}_1\bigr)\\
+    &\le C h^s\norm{v}_{H^s}
+  \end{aligned}
+\]
+for $s=1,2$. For pointwise divergence-free discretizations satisfying
+\cref{eq-original-divergence-inclusion}, classical inf-sup stability results on
+general shape-regular two-dimensional triangulations are established for
+velocity degree $k\ge 4$ \citep{ScottVogelius1985,GuzmanScott2019}, with the pressure
+space constrained at singular vertices and uniform inf-sup constants depending
+on a positive lower bound on the vertex nondegeneracy parameter $\Theta_{\min}$.
+
+On Alfeld refinements in dimension $d$, Corollary 6.2 of \citet{GuzmanNeilan2018}
+gives inf-sup stability of $P_k$--$P_{k-1}^{\mathrm{disc}}$ for $k\ge d$. In two
+dimensions the lowest degree covered is $k=2$, giving the
+$P_2$--$P_1^{\mathrm{disc}}$ pair on the three-triangle split \citep{ArnoldQin1992,JLMNR2017}.
+For this pair, the refined meshes inherit shape regularity and
+quasi-uniformity from the macro-meshes. Polynomial inverse estimates and
+first-order pressure approximation in $Q_h$ follow directly. We define
+$\Pi_h\colon\bX\to\bX_h$ as the discrete divergence-constrained $H_0^1$
+projection with multiplier $\lambda_h\in Q_h$. For all
+$(w_h,q_h)\in\bX_h\times Q_h$ it satisfies
+\[
+  \begin{aligned}
+    (\nabla\Pi_h v,\nabla w_h)-(\lambda_h,\nabla\cdot w_h)
+    &= (\nabla v,\nabla w_h),\\
+    (\nabla\cdot(\Pi_h v-v),q_h)&=0.
+  \end{aligned}
+\]
+By discrete inf-sup stability one can add a correction of $H^1$ seminorm at
+most $C\norm{v-\Pi_h^{\mathrm{SZ}}v}_1$ to the Scott--Zhang interpolant to match the
+discrete divergence of $v$. Best approximation under this constraint gives
+$\norm{v-\Pi_h v}_1\le C\norm{v-\Pi_h^{\mathrm{SZ}}v}_1\le C h^{s-1}\norm{v}_{H^s}$
+for $s=1,2$. For $e=v-\Pi_h v$, let $(z,\xi)$ solve the continuous Dirichlet
+Stokes problem with load $e$. Since $\Pi_h z\in\dot{\bX}_h$ and
+$(\nabla\cdot e,q_h)=0$, we obtain
+\[
+  \norm{e}^2=(\nabla e,\nabla(z-\Pi_h z))-(\xi-\xi_h,\nabla\cdot e)
+  \le C h\norm{e}_1\norm{e}
+\]
+by Stokes regularity and first-order approximation of $\xi$ by $\xi_h\in Q_h$.
+This proves \cref{eq-fortin-approx} for the Alfeld pair.

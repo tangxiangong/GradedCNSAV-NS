@@ -60,10 +60,11 @@ julia --project=. pressure_study.jl --verify
 julia --project=plots verify_results.jl
 julia --project=plots figures.jl
 cd ..
-typst compile nonsmooth_cn_sav.typ
+typst compile --root . typst/nonsmooth_cn_sav.typ
+just --justfile latex/Justfile tables figures check
 ```
 
-The verifier checks the input runs, recomputes orders and reference thresholds, checks the strong-stability table and assembles the temporal and independent-refinement tables. It also compares the velocities before and after the affine pressure shift. For the pure gradient on SV, orthogonality of the pressure projection gives independent checks of the mean and midpoint errors from the nodal primitive error. The plotting script writes the grading fits, grading plot and energy plot. Typst reads the checked tables and plots in [results](results/) directly.
+The verifier checks the input runs, recomputes orders and reference thresholds, checks the strong-stability table and assembles the temporal and independent-refinement tables. It also compares the velocities before and after the affine pressure shift. For the pure gradient on SV, orthogonality of the pressure projection gives independent checks of the mean and midpoint errors from the nodal primitive error. The plotting script writes the grading fits, grading plot and energy plot. The [Typst manuscript](../typst/nonsmooth_cn_sav.typ) reads the checked tables and plots in [results](results/) directly. The [IMAJNA paper](../latex/main.tex) and [supplement](../latex/supplement.tex) use static tables and local copies of the figures. Section 10 of the paper reports the main results, and Section S3 contains the additional numerical studies. The velocity errors $E_u^T$ and $E_u^{\max}$ and observed order $q_u$ correspond to the archived fields `Ev_final`, `Ev_max` and `order_v` in the temporal study.
 
 | Study | Data used in the article |
 | --- | --- |

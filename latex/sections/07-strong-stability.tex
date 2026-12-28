@@ -1,0 +1,366 @@
+\section{Strong stability of the numerical solution}\label{sec-strong}
+
+For the stages in \cref{tab-error-notation}, set $G_n=B_h(Y_n,Y_n)$ and
+$M(a)=\norm{a}_{L^\infty}+\norm{\nabla a}_{L^4}$ as in \cref{eq-X-d}.
+By \cref{eq-operators,eq-trilinear},
+$G_n=\Ph\bigl[(Y_n\cdot\nabla)Y_n+\tfrac12(\nabla\cdot Y_n)Y_n\bigr]$, so $L^2$
+contractivity gives
+\begin{equation}\label{main-hist-strong-load}
+  \norm{G_n}\le C\norm{Y_n}_{L^\infty}\norm{Y_n}_1\le C M(Y_n)\norm{Y_n}_1.
+\end{equation}
+This bound holds for any $Y_n\in\dot{\bX}_h$. Define $H_n=\norm{\bu_h^n}_1^2$,
+$\omega_n=M(Y_n)^2$, and $J_{1,n}=\norm{\bu_h^n-\bu_h^{n-1}}_1^2$ at startup,
+zero thereafter. Testing with $2\tau_n A_h Q_n$ and polarizing at the endpoint
+or midpoint gives
+\[
+  H_n-H_{n-1}+J_{1,n}+2\tau_n\norm{A_h Q_n}^2
+  =-2\tau_n\beta_n\Sigma_n(G_n,A_h Q_n).
+\]
+Since $\beta_n\le e$ and \cref{prop-energy} bounds $\abs{\Sigma_n}$, Young's
+inequality and \cref{main-hist-strong-load} give
+\begin{equation}\label{main-hist-H1-recurrence}
+  H_n-H_{n-1}+J_{1,n}+\tau_n\norm{A_h Q_n}^2
+  \le C\tau_n\norm{G_n}^2\le C\tau_n\omega_n\norm{Y_n}_1^2 .
+\end{equation}
+The step equations give
+$\overline{\partial}_\tau\bu_h^n=-A_h Q_n-\beta_n\Sigma_n G_n$
+and $\overline{\partial}_\tau S_h^n=-\Sigma_n/T+\beta_n(G_n,Q_n)$.
+Squaring and using the energy bounds on $\abs{\Sigma_n}$ and $\norm{Q_n}$ yields
+\begin{align}
+  \norm{\overline{\partial}_\tau\bu_h^n}^2
+  &\le C\bigl(\norm{A_h Q_n}^2+\norm{G_n}^2\bigr),
+  \label{main-hist-velocity-time}\\
+  \abs{\overline{\partial}_\tau S_h^n}^2
+  &\le C\bigl(\abs{\Sigma_n}^2+\norm{G_n}^2\norm{Q_n}^2\bigr)
+  \le C\bigl(1+\norm{G_n}^2\bigr).
+  \label{main-hist-time-differences}
+\end{align}
+
+\subsection{Spectral bands and the initial convective load}
+
+\begin{proof}[Proof of \cref{thm-main}.]
+Let $V_j=\bu_h^j$, $U_j=\bu_h(t_j)$, and $e_j=U_j-V_j$. By \cref{thm-original}
+and the step-ratio bounds, $\norm{Y_n}_1\le C$, and \cref{prop-energy} gives
+$\abs{\beta_n\Sigma_n}\le C$.
+
+\textbf{Dyadic bands.} Let $P_\lambda$ project orthogonally onto the $A_h$
+spectral band $[\lambda,2\lambda)$, $\lambda=2^k/\delta$, $k\in\mathbb Z$.
+The discrete interpolation bound \cref{eq-discrete-GN} gives
+\begin{equation}\label{eq-band-agmon}
+  \norm{P_\lambda z}_{L^\infty}\le C\sqrt{\lambda}\norm{P_\lambda z}
+  \le C\norm{P_\lambda z}_1.
+\end{equation}
+
+\textbf{Low frequencies.} For $\lambda\delta\le1$, set $s=2/\lambda\ge t_2$
+and split the alternating nodal recurrence as in \cref{eq-node-split} at
+$\ell=\max\{i\le j:t_i\le s\}$. By \cref{uc-local-error,eq-midpoint-tail}, the
+two components are bounded by $C\tau^2s^\mu$ in $L^2$ and
+$C\tau s^{\alpha-1}$ in $H^1$, respectively, where $\mu=2\alpha-3/2$.
+The latter component vanishes if $s\ge t_j$. Using \cref{eq-band-agmon}
+and $\tau\asymp\delta^{1-\alpha}$ gives the dyadically summable bound
+\begin{equation}\label{eq-band-low}
+  \begin{aligned}
+  \norm{P_\lambda e_j}_{L^\infty}
+    &\le C\bigl(\sqrt\lambda\,\tau^2s^\mu+\tau s^{\alpha-1}\bigr)\\
+    &\le C\bigl((\lambda\delta)^{2(1-\alpha)}+(\lambda\delta)^{1-\alpha}\bigr).
+  \end{aligned}
+\end{equation}
+
+\textbf{High frequencies.} For $\lambda\delta>1$ and $j\ge1$,
+\cref{lem-smoothing,eq-band-agmon} give
+$\norm{P_\lambda U_j}_{L^\infty}\le C\lambda^{-1/2}\norm{A_h U_j}
+\le C(\lambda\delta)^{-1/2}$. For unit $L^2$ vectors $z$ in the band,
+Ladyzhenskaya gives $\norm{z}_{L^4}\le C\lambda^{1/4}$. By \cref{eq-trilinear},
+$\abs{(G_n,z)}\le C\norm{Y_n}_{L^4}\norm{Y_n}_1\norm{z}_{L^4}\le C\lambda^{1/4}$,
+so $\norm{P_\lambda G_n}\le C\lambda^{1/4}$ at every step. With $\theta_n=1$
+at startup, $\theta_n=1/2$ thereafter, and $L_n=I+\theta_n\tau_n A_h$,
+\[
+  V_n=L_n^{-1}\bigl(I-(1-\theta_n)\tau_n A_h\bigr)V_{n-1}
+       -\tau_n\beta_n\Sigma_n L_n^{-1}G_n.
+\]
+On the band the homogeneous factor has modulus at most $1$, with the first
+step bounded by $(1+\delta\lambda)^{-1}$, and
+$\tau_n\norm{L_n^{-1}P_\lambda}\le 2/\lambda$. Iterating from
+$\norm{V_0}_1\le C$ and applying \cref{eq-band-agmon} gives
+\begin{equation}\label{eq-band-high}
+  \norm{P_\lambda V_j}_{L^\infty}\le C\bigl((\lambda\delta)^{-1}+N\lambda^{-1/4}\bigr).
+\end{equation}
+Grading gives $N-2\le C\tau^{-1}\sum_{n=3}^N\tau_n t_n^{-\alpha}
+\le C\tau^{-1}\int_0^Tt^{-\alpha}\dd t\le C\tau^{-1}$, hence
+$N\delta^{1/4}\le C$ since $\kappa\ge4$. Thus the high bands also sum
+geometrically, proving the maximum-norm error bound in \cref{eq-main-nodes}.
+The second bound there follows from $\norm{U_j}_{L^\infty}\le C\sigma(t_j)^{-1/4}$
+by \cref{lem-smoothing,eq-discrete-GN}.
+
+\textbf{Initial load criterion.} The bound \cref{eq-main-nodes} and
+\cref{main-hist-strong-load} give $\delta\norm{G_2}^2\le C\delta^{1/2}$ and
+$\norm{G_n}^2\le C\sigma(t_{n-2})^{-1/2}$ for $n\ge3$. Hence
+$\sum_{n=1}^N\tau_n\norm{G_n}^2\le I_h+C$ by \cref{eq-integrable-coefficient}.
+Sum the first inequality in \cref{main-hist-H1-recurrence} and apply
+\crefrange{main-hist-velocity-time}{main-hist-time-differences} to obtain
+$\mathcal S_N\le C(1+I_h)$. For the reverse bound, \cref{uc-time-stability}
+gives $\abs{S_h^1-1}\le C\delta$, hence $\beta_1 S_h^1\ge1/2$ for sufficiently
+small $\tau$ independent of $h$. The first momentum equation then gives
+$I_h\le C\delta(\norm{\overline{\partial}_\tau V_1}^2+\norm{A_h V_1}^2)
+\le C\mathcal S_N$.
+Also $S_h^0=1$ and $\abs{S_h^N-e^{-1}}\le C\tau^2$ by \cref{uc-total-error}.
+After reducing the threshold on $\tau$, Cauchy--Schwarz gives
+\[
+  \mathcal S_N\ge\sum_{n=1}^N\tau_n\abs{\overline{\partial}_\tau S_h^n}^2
+  \ge \abs{S_h^N-1}^2/T\ge(1-e^{-1})^2/(4T).
+\]
+Together these bounds prove \cref{eq-initial-criterion}, uniformly for data with
+bounded $\norm{\bu^0}_1$. Finally, Poincar\'e's inequality and \cref{eq-inverse}
+confine the spectrum to $[c,Ch^{-2}]$, intersecting at most
+$C(1+\abs{\ln h})$ bands. Cauchy--Schwarz in \cref{eq-band-agmon} with
+$H^1$ orthogonality yields the discrete Brezis--Gallou\"et bound
+$\norm{V_0}_{L^\infty}^2\le C(1+\abs{\ln h})\norm{V_0}_1^2$.
+With \cref{eq-Ph-stable,main-hist-strong-load} this proves sufficiency of
+$\delta(1+\abs{\ln h})\le K$.
+\end{proof}
+
+\subsection{Sharp logarithmic growth for a fixed datum}\label{sec-failure}
+
+In polar coordinates $(r,\theta)$ on a closed disk of radius $R>0$ in
+$\Omega^\circ$, set $s=1+\ln(R/r)$ for $0<r<R$ and
+\begin{equation}\label{eq-rough-datum}
+  F(s)=s^{1/3}\exp\left(-\frac{1}{\exp(2(s-1))-1}\right),\quad
+  \psi=r\sin(\theta)F(s),\quad u_0=\nabla^\perp\psi,
+\end{equation}
+where $\nabla^\perp=(\partial_y,-\partial_x)$ and $\psi$ is zero at the centre
+and outside the disk. In this and the next subsection set $L=\ln(1/h)$
+for small $h$ and $\mathcal{G}_h(u)=B_h(\Ph u,\Ph u)$ with exact mass projection.
+
+\begin{theorem}[Sharp order for the fixed singular velocity]\label{thm-rough}
+  The velocity in \cref{eq-rough-datum} belongs to $\dot{\bX}$. In either
+  divergence regime under \cref{sec-space},
+  \begin{equation}\label{eq-rough-order}
+    \norm{\mathcal{G}_h(u_0)}^2\asymp L^{1/3}.
+  \end{equation}
+  Under the time-mesh and small-step assumptions of \cref{thm-main}, with
+  $\bu^0=u_0$ and zero forcing, $\mathcal{S}_N\asymp 1+\delta L^{1/3}$.
+  Hence $\mathcal{S}_N$ is bounded exactly when $\delta L^{1/3}=O(1)$.
+  On each such fixed time grid it diverges as $h\to0$, while
+  \cref{uc-nodal-stability,eq-main-nodes} remain uniform in $h$.
+\end{theorem}
+
+\begin{proof}
+  The cutoff in $F$ is $\exp(-r^2/(R^2-r^2))$, flat at $r=R$ and smooth in
+  $z=\exp(-2(s-1))$ near zero. Since $\partial_s=-2z\partial_z$, it tends
+  to one with first three $s$-derivatives of order $O(\exp(-2s))$. Thus, as $s\to\infty$,
+  \[
+    s^{-1/3}F\to 1,\quad s^{2/3}F'\to\tfrac13,\quad
+    s^{5/3}F''\to-\tfrac29,\quad s^{8/3}F'''\to\tfrac{10}{27}.
+  \]
+  The polar components $u_r=F\cos\theta$ and $u_\theta=-(F-F')\sin\theta$
+  give the Cartesian form $u_0=(F,0)+F'(-\sin^2\theta,\sin\theta\cos\theta)$.
+  This field is unbounded and square integrable. Its gradient bound
+  $\abs{\nabla u_0}\le C r^{-1}(\abs{F'}+\abs{F''})$ is square integrable
+  since $\int_2^\infty s^{-4/3}\dd s<\infty$. Boundary
+  terms on $r=\epsilon$ against smooth tests are of order
+  $O(\epsilon(1+\ln(R/\epsilon))^{1/3})$, hence the derivatives extend weakly
+  across the centre. The support and stream function give $u_0\in\dot{\bX}$.
+
+  \textbf{Solenoidal tests and convective moment.}
+  Extend $\rho(x)=x^3(1-x)^3$ on $[0,1]$ by zero. For each integer $j\ge0$,
+  set $x=s-j-2$ and $w_j=\nabla^\perp[\rho(x)\sin(2\theta)]$ on its annulus
+  and zero off it. The vanishing first two derivatives of $\rho$ at
+  the endpoints give $w_j\in\dot{\bX}\cap H^2(\Omega)^2$. The scaled polar
+  components are $r w_j=(2\rho\cos(2\theta),\rho'\sin(2\theta))$. Integrating
+  with $\frac{\mathrm{d}r}{r}=-\mathrm{d}s$ gives
+  $\norm{w_j}^2=D^2:=\pi\int_0^1(4\rho^2+(\rho')^2)\dd x>0$.
+  Each $w_j$ has the profile of $w_0$ at length scale $\exp(-j)$ and amplitude
+  $\exp(j)$, so $\norm{w_j}_{H^2}+\norm{w_j}_{W^{1,\infty}}\le C\exp(2j)$.
+  The supports are disjoint up to boundaries, so $w_j/D$ are orthonormal.
+
+  For $a=(u_0\cdot\nabla)u_0$, differentiating the polar components and frame gives
+  \[
+    r a_r=-F F'\cos(2\theta)-(F')^2\sin^2\theta,\quad
+    r a_\theta=\bigl((F')^2-F F''\bigr)\sin(2\theta)/2.
+  \]
+  Since $\nabla\cdot u_0=0$, angular integration gives
+  \begin{equation}\label{eq-rough-moment}
+    b(u_0,u_0,w_j)=\pi\int_0^1
+    \left[\rho\bigl(-2F F'+(F')^2\bigr)+\frac{\rho'}2\bigl((F')^2-F F''\bigr)\right]\dd x,
+  \end{equation}
+  evaluated at $s=j+2+x$. Uniformly for $0\le x\le1$, $j^{1/3}F F'\to 1/3$
+  and $j^{1/3}((F')^2+\abs{F F''})\to0$, so
+  $j^{1/3}b(u_0,u_0,w_j)\to-(2\pi/3)\int_0^1\rho(x)\dd x<0$.
+
+  \textbf{Discrete lower bound.} For $p=\Ph u_0$ and $d=p-u_0$,
+  \cref{eq-Ph-stable,eq-fortin-approx} and best approximation give
+  $\norm{p}_1\le C$ and $\norm{d}\le Ch$. For $w\in\dot{\bX}\cap H^2(\Omega)^2$,
+  put $Z_h w=R_h(w,0)$. Contractivity and \cref{eq-inverse,eq-stokes-approx} imply
+  $\norm{\Ph w-w}_1\le Ch^{-1}\norm{w-Z_h w}+\norm{Z_hw-w}_1
+  \le Ch\norm{w}_{H^2}$.
+  Orthogonality and \cref{eq-operators} then give
+  \[
+    (G_1,w)-b(u_0,u_0,w)=b(p,p,\Ph w-w)+b(d,p,w)+b(u_0,d,w).
+  \]
+  The first term is bounded by $C\norm{p}_1^2\norm{\Ph w-w}_1$.
+  By \cref{eq-trilinear}, integration by parts gives
+  $b(z,d,w)=-((z\cdot\nabla)w,d)-\tfrac12((\nabla\cdot z)w,d)$ and thus
+  $\abs{b(d,z,w)}+\abs{b(z,d,w)}\le C\norm{d}\norm{z}_1\norm{w}_{W^{1,\infty}}$.
+  Taking $w=w_j$ yields
+  \begin{equation}\label{eq-rough-transfer}
+    \abs{(G_1,w_j)-b(u_0,u_0,w_j)}\le C h\exp(2j).
+  \end{equation}
+  The same estimate holds with $u_0$ replaced by any solenoidal datum
+  in a bounded subset of $\dot{\bX}$, with $G_1$ changed accordingly
+  and a uniform constant. For $m=\lfloor L/8\rfloor$ and $m\le j<2m$, $h\exp(2j)\le\exp(-4m)$, which is $o(m^{-1/3})$.
+  The moment limit gives $\abs{(G_1,w_j)}\ge cm^{-1/3}$ throughout the block.
+  Bessel's inequality yields $\norm{G_1}^2\ge D^{-2}\sum_{j=m}^{2m-1}\abs{(G_1,w_j)}^2
+  \ge cm^{1/3}\ge c' L^{1/3}$.
+
+  \textbf{Mesh-scale comparison and upper bound.}
+  For $L\ge4$ take a smooth cutoff $0\le\chi\le1$ equal to one on $(-\infty,0]$
+  and zero on $[1,\infty)$. Set $f(s)=F(L)+\chi(s-L)(F(s)-F(L))$ and
+  $v=\nabla^\perp[r\sin(\theta) f(s)]$ with zero extension outside the disk.
+  This field equals $u_0$ for $s\le L$ and is constant near the centre,
+  so $v\in\dot{\bX}\cap H^2(\Omega)^2$. The method uses $p=\Ph u_0$.
+  Write $J(f)=\abs{f'}+\abs{f''}+\abs{f'''}$ and $d_L=L^{-2/3}$.
+  The mean value theorem gives $\abs{F(s)-F(L)}\le C(s-L)d_L$ on $s\ge L$.
+  The cutoff derivatives are supported on $[L,L+1]$, where $s\asymp L$,
+  giving
+  \[
+    \begin{aligned}
+      \abs{F-f}+\abs{F'-f'}&\le C(1+s-L)d_L &&(s\ge L),\\
+      \abs{f}\le Cs^{1/3},\quad J(f)&\le Cs^{-2/3} &&(2\le s\le L+1).
+    \end{aligned}
+  \]
+  Beyond $L+1$ one has $J(f)=0$. The Cartesian formula gives
+  $\abs{v}\le\abs{f}+\abs{f'}$, $\abs{\nabla v}\le Cr^{-1}J(f)$ and
+  $\abs{\nabla^2v}\le Cr^{-2}J(f)$. The radius at $s=L$ is $\exp(1)Rh$.
+  In the inner disk, substituting $x=s-L$ gives
+  $\norm{u_0-v}^2\le Ch^2d_L^2\int_0^\infty\exp(-2x)(1+x)^2\dd x
+  \le Ch^2d_L^2$. On $1<s<2$ the derivatives are bounded. Poincar\'e's
+  inequality and polar integration give
+  \[
+    \begin{aligned}
+      h^2\norm{v}_{H^2}^2
+        &\le C\left(h^2+\int_2^{L+1}\exp(2(s-L))\,s^{-4/3}\dd s\right)\le C d_L^2,\\
+      \norm{\abs{v}\,\abs{\nabla v}}^2
+        &\le C\left(1+\int_2^{L+1}s^{-2/3}\dd s\right)\le C L^{1/3}.
+    \end{aligned}
+  \]
+  In the first integral, $s\le L/2$ contributes $O(\exp(-L))$ and for
+  $s\ge L/2$ the power is at most $C L^{-4/3}$, while the exponential
+  integrates to a bounded quantity. Also $\norm{v}_{L^\infty}\le C L^{1/3}$.
+
+  For $e=p-v$, mass contraction and \cref{eq-stokes-approx} give
+  $\norm{p-Z_h v}\le\norm{u_0-v}+\norm{v-Z_hv}\le Chd_L$.
+  Inverse estimates on $p-Z_h v$ and the Stokes approximation of $v$ yield
+  $\norm{e}+h\norm{e}_1\le Chd_L$. Ladyzhenskaya's inequality yields
+  $\norm{e}_{L^4}\le Ch^{1/2}d_L$, and the elementwise inverse estimate on $p$
+  gives $\norm{\nabla p}_{L^4}\le Ch^{-1/2}\norm{p}_1\le Ch^{-1/2}$.
+  By \cref{eq-trilinear} the load with divergence correction is bounded
+  pointwise by $C\abs{p}\,\abs{\nabla p}$. Splitting this product into
+  $\abs{e}\,\abs{\nabla p}+\abs{v}\,\abs{\nabla e}+\abs{v}\,\abs{\nabla v}$
+  as an upper bound and contracting the mass projection give
+  \[
+    \begin{aligned}
+      \norm{G_1}
+      &\le C\left(\norm{e}_{L^4}\norm{\nabla p}_{L^4}
+            +\norm{v}_{L^\infty}\norm{e}_1+\norm{\abs v\,\abs{\nabla v}}\right)\\
+      &\le C(d_L+L^{1/3}d_L+L^{1/6})\le C L^{1/6}.
+    \end{aligned}
+  \]
+  Squaring gives \cref{eq-rough-order} and \cref{eq-initial-criterion} gives
+  the estimate for $\mathcal{S}_N$.
+\end{proof}
+
+Along an admissible graded family with $\tau\to0$, taking
+$h\le\exp(-\delta^{-6})$ yields $\delta L^{1/3}\ge\delta^{-1}\to\infty$,
+while \cref{uc-total-error} gives second-order temporal accuracy and
+velocity convergence at positive times bounded away from zero.
+
+\subsection{Optimality on the initial energy ball}\label{sec-ball}
+
+Let $\mathcal{U}=\{u\in\dot{\bX}:\norm{u}_1\le1\}$ and write $\mathcal{S}_N(u)$
+for the strong sum with datum $u$ and zero body force.
+
+\begin{theorem}[Sharp uniform logarithmic order]\label{thm-ball}
+  Under the spatial hypotheses of \cref{thm-rough}, in either divergence regime,
+  \begin{equation}\label{eq-ball-order}
+    \sup_{u\in\mathcal{U}}\norm{\mathcal{G}_h(u)}^2\asymp L,\quad
+    \norm{\mathcal{G}_h(u)}^2=o(L)\quad\text{for each fixed }u\in\dot{\bX}.
+  \end{equation}
+  Under the grading assumptions of \cref{thm-main}, for sufficiently small
+  $\tau$ independently of $h$ and $u\in\mathcal{U}$,
+  \begin{equation}\label{eq-ball-strong}
+    \sup_{u\in\mathcal{U}}\mathcal{S}_N(u)\asymp 1+\delta L.
+  \end{equation}
+  Along any such sequence with $h\to0$, boundedness of $\delta L$,
+  uniform boundedness of $\mathcal{S}_N(u)$ on $\mathcal{U}$, and
+  boundedness for every fixed $u\in\mathcal{U}$ with a datum-dependent
+  constant are equivalent.
+\end{theorem}
+
+\begin{proof}
+  Put $\mathcal{B}_h(a,b)=B_h(\Ph a,\Ph b)$. By the discrete logarithmic
+  estimate in \cref{thm-main} and \cref{eq-Ph-stable,eq-trilinear}, each
+  term is bounded by the maximum norm of one projected factor times
+  the gradient norm of the other, so
+  $\norm{\mathcal{B}_h(a,b)}\le C\sqrt L\norm{a}_1\norm{b}_1$ for
+  $a,b\in\dot{\bX}$. This gives the upper bound and, by bilinearity,
+  \[
+    L^{-1/2}\norm{\mathcal{G}_h(u)-\mathcal{G}_h(v)}
+    \le C(\norm{u}_1+\norm{v}_1)\norm{u-v}_1.
+  \]
+  For $v\in\dot{\bX}\cap H^2(\Omega)^2$, \cref{sec-failure} gives
+  $\norm{\Ph v-v}_1\le Ch\norm{v}_{H^2}$. Testing $A_h\Ph v$ with
+  $z_h\in\dot{\bX}_h$, integrate the $v$ contribution by parts and use
+  \cref{eq-inverse} on $z_h$ in the $\Ph v-v$ contribution to obtain
+  $\norm{A_h\Ph v}\le C\norm{v}_{H^2}$. Then
+  \cref{eq-discrete-GN,main-hist-strong-load} give $\norm{\mathcal{G}_h(v)}\le C_v$.
+  Such $v$ include all Stokes velocities with $L^2$ loads by regularity
+  and are dense in $\dot{\bX}$ in the gradient norm, since gradient
+  orthogonality to these velocities implies $L^2$ orthogonality to all
+  loads. Approximate $u$ by a fixed $v$ and let $h\to0$ for the little-$o$ bound.
+
+  \textbf{Matching lower bound.} Take $H\in C_c^\infty((1/2,4))$ equal
+  to the identity near $[1,3]$. For integers $m\ge2$, set
+  $F_m(s)=\sqrt m\,H(s/m)$ and $u_m=\nabla^\perp[r\sin(\theta)F_m(s)]$
+  on the same disk, extended by zero. These fields are smooth and solenoidal.
+  The Cartesian formula in \cref{sec-failure} gives
+  \[
+    \int_0^{2\pi}r^2\abs{\nabla u_m}^2\dd\theta
+    =\pi\bigl(3(F'_m)^2+(F'_m-F''_m)^2\bigr)
+    \le 5\pi\bigl((F'_m)^2+(F''_m)^2\bigr).
+  \]
+  The derivatives are supported on $[m/2,4m]$, so $y=s/m$ gives
+  $\norm{u_m}_1^2\le5\pi\int_{1/2}^4((H')^2+m^{-2}(H'')^2)\dd y\le K^2$
+  for fixed $K\ge1$. When $m\le j<2m$, the test sees only $m\le s\le3m$,
+  where $F_m=s/\sqrt m$, $F_m'=1/\sqrt m$ and $F_m''=0$. Thus
+  \cref{eq-rough-moment} and $\int_0^1\rho'\dd x=0$ give
+  \[
+    b(u_m,u_m,w_j)=-\frac{\pi}{m}\int_0^1(2j+3+2x)\rho(x)\dd x
+    \le -\pi\int_0^1\rho(x)\dd x<0.
+  \]
+  The constant in \cref{eq-rough-transfer} is uniform in $m$ since the
+  datum enters only through $\norm{u_m}_1$. For $m=\lfloor L/8\rfloor$
+  the transfer error is $O(\exp(-4m))$. Bessel's inequality gives
+  $\norm{\mathcal{G}_h(u_m)}^2\ge cm$. Since $u_m/K\in\mathcal U$ and
+  $\mathcal{G}_h$ is quadratic, $\norm{\mathcal{G}_h(u_m/K)}^2\ge c' L$,
+  proving \cref{eq-ball-order}. Taking the supremum in
+  \cref{eq-initial-criterion} gives \cref{eq-ball-strong}.
+
+  \textbf{Pointwise boundedness implies uniform boundedness.}
+  Let $Q_i=\sqrt{\delta_i}\mathcal{B}_{h_i}$ be bounded bilinear maps
+  $\dot{\bX}\times\dot{\bX}\to L^2(\Omega)^2$. Pointwise boundedness of
+  the strong sum and \cref{eq-initial-criterion} give
+  $\sup_i\norm{Q_i(u,u)}<\infty$ on $\mathcal U$ and hence on
+  $\dot{\bX}$ by homogeneity. Polarization gives pointwise bounds for
+  $P_i(a,b)=Q_i(a,b)+Q_i(b,a)=Q_i(a+b,a+b)-Q_i(a,a)-Q_i(b,b)$.
+  The space $\dot{\bX}$ is closed in $\bX$ and complete. Apply uniform
+  boundedness to $b\mapsto P_i(a,b)$ for fixed $a$, then to
+  $a\mapsto P_i(a,\cdot)$ with values in the space of bounded linear
+  operators. Thus $\sup_i\norm{P_i}_{\mathrm{op}}<\infty$ and
+  $Q_i(u,u)=\tfrac12P_i(u,u)$ is uniformly bounded on $\mathcal U$.
+  The load lower bound in \cref{eq-ball-order} forces $\sup_i\delta_i L_i<\infty$,
+  where $L_i=\ln(1/h_i)$. Conversely, \cref{eq-ball-strong} bounds the supremum when $\delta_i L_i$ stays bounded, and the uniform bound implies the bound for each datum.
+\end{proof}
+
+If $\delta_i L_i$ is unbounded, some single datum in $\mathcal U$ therefore
+has a strong sum diverging along a subsequence. The family used for the lower
+bound in \cref{eq-ball-order} varies with $h$.

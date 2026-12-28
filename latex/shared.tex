@@ -1,0 +1,90 @@
+% The journal class loads amsmath, amsthm, natbib, graphicx and hyperref.
+\input{metadata}
+\usepackage[T1]{fontenc}
+\usepackage{mathtools,booktabs,siunitx,microtype}
+\usepackage{etoolbox,aliascnt}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+\ifdefined\UnnumberedLines\else
+  \usepackage[mathlines]{lineno}
+\fi
+\ifpdf
+  \input{glyphtounicode-cmex.tex}
+\fi
+
+% Use the AMS slanted relations for both standard spellings.
+\let\leq\leqslant
+\let\geq\geqslant
+\let\le\leqslant
+\let\ge\geqslant
+
+\renewcommand{\proofname}{Proof.}
+\theoremstyle{thmstyleone}
+\newtheorem{theorem}{Theorem}[section]
+% Share the sequence but preserve distinct reference types in both PDFs.
+\newaliascnt{lemma}{theorem}
+\newtheorem{lemma}[lemma]{Lemma}
+\aliascntresetthe{lemma}
+\newaliascnt{proposition}{theorem}
+\newtheorem{proposition}[proposition]{Proposition}
+\aliascntresetthe{proposition}
+\crefname{lemma}{Lemma}{Lemmas}
+\Crefname{lemma}{Lemma}{Lemmas}
+\crefname{proposition}{Proposition}{Propositions}
+\Crefname{proposition}{Proposition}{Propositions}
+\numberwithin{equation}{section}
+\setcitestyle{authoryear,round,semicolon,aysep={,},yysep={,}}
+\Crefname{equation}{Equation}{Equations}
+\Crefformat{equation}{#2Equation~\textup{(#1)}#3}
+\crefformat{equation}{\textup{#2(#1)#3}}
+\crefrangeformat{equation}{\textup{(#3#1#4--#5#2#6)}}
+\crefmultiformat{equation}{\textup{#2(#1)#3}}{ and \textup{#2(#1)#3}}
+  {, \textup{#2(#1)#3}}{ and \textup{#2(#1)#3}}
+\crefname{subsection}{Section}{Sections}
+\Crefname{subsection}{Section}{Sections}
+\hypersetup{pdfauthor={\PaperAuthor},pdftitle={\PaperTitle},hidelinks}
+
+% The OUP class unconditionally prints a production DOI. Use the submission
+% description here until the publisher assigns a DOI, volume and dates.
+\makeatletter
+\patchcmd{\@maketitle}{\href{https://doi.org/\@DOI}{https://doi.org/\@DOI}}{\@access}
+  {}{\PackageError{manuscript}{Unexpected IMA title block}{}}
+\makeatother
+
+\newcommand{\AuthorDetails}{%
+  \firstpage{1}
+  \copyrightyear{\the\year}
+  \vol{Manuscript}
+  \author{\PaperAuthor\textnormal{\textsuperscript{\textdagger}}{\normalfont\address{\orgname{\PaperAffiliation},
+    \orgaddress{\PaperAddress}}}}
+  \authormark{\PaperAuthor}
+  \corresp[\textdagger]{Corresponding author: \texttt{\PaperEmail}}
+  \history{Prepared for peer review}
+}
+\newcommand{\figurealt}[1]{%
+  \par\smallskip{\footnotesize\raggedright\noindent\textit{Alt text:} #1\par}}
+\AtBeginDocument{\ifdefined\UnnumberedLines\else\linenumbers\fi}
+
+\newcommand{\bu}{\mathbf{u}}
+\newcommand{\bv}{\mathbf{v}}
+\newcommand{\be}{\mathbf{e}}
+\newcommand{\bX}{\mathbf{X}}
+\newcommand{\Ph}{\mathbb{P}_h}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\newcommand{\abs}[1]{\left\lvert#1\right\rvert}
+\newcommand{\pair}[2]{\left\langle#1,#2\right\rangle}
+
+% Keep the spelling of Lean identifiers, including separators at line ends.
+\ExplSyntaxOn
+\NewDocumentCommand{\leanid}{m}
+  {
+    \group_begin:
+    \footnotesize \ttfamily \upshape
+    \str_map_inline:nn {#1}
+      {
+        \int_compare:nT { 64 < `##1 < 91 } { \penalty 250 }
+        ##1 \str_case:nn {##1} { {.}{\allowbreak} {_}{\allowbreak} }
+      }
+    \group_end:
+  }
+\ExplSyntaxOff

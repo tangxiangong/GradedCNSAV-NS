@@ -1,0 +1,136 @@
+\section{Numerical experiments}\label{sec-numerics}
+
+\subsection{Discretizations and error measurement}
+
+We test the scheme on $\Omega=(0,1)^2$ with $T=1$. We split each square of
+an $m\times m$ grid along its southwest--northeast diagonal and use the
+$P_2$--$P_1$ Taylor--Hood (TH) pair. For the $P_2$--$P_1^{\mathrm{disc}}$
+Scott--Vogelius (SV) pair we apply the Alfeld split to this triangulation,
+so $h=\sqrt{2}/m$ for both pairs. The SV solver uses the exact
+Hsieh--Clough--Tocher kernel representation \citep{Ciarlet2002,JLMNR2017}.
+At $m=64$, $\kappa=5$, $N=4$, $q=8$, its $L^2$ velocity discrepancy from
+the mixed solve stays below $3\times10^{-14}$ at all five aligned trial nodes
+(\cref{sec-hct}).
+
+Unless stated otherwise, we take $\kappa=5$ in \cref{eq-explicit-grid}, start
+from $S_h^0=1$, and take the discrete $L^2$ projection of
+$\bu^0=\nabla^\perp[x(1-x)y(1-y)]^{7/4}$ as initial velocity. This field is
+bounded, belongs to $\dot{\bX}$, and has a non-square-integrable second
+derivative near the boundary. Degree-6 triangle quadrature integrates
+the discrete forms exactly, and degree-12 quadrature evaluates the initial
+projection. The reference $\bu_{\mathrm{ref}}$ uses the same spatial
+discretization and computed initial projection. We split each trial step
+into $q$ equal reference steps, doubling $q$ from 8 and applying the same
+two-step startup on the refined grid. The aligned grids give
+\[
+  E_u^T=\norm{\bu_h^N-\bu_{\mathrm{ref}}(T)},\qquad
+  E_u^{\max}=\max_{0\le n\le N}\norm{\bu_h^n-\bu_{\mathrm{ref}}(t_n)},\qquad
+  E_S^{\max}=\max_{0\le n\le N}\abs{S_h^n-\exp(-t_n/T)}.
+\]
+For each study, the last two successive reference changes must remain below
+$5\%$ of the smallest nonzero trial error, checked for $E_u^T$ and
+$E_u^{\max}$ separately. We compute pairwise orders from the ratios of the
+errors and actual largest steps. \Cref{sec-sm3} gives the full tables and
+quadrature, solver, and reference checks.
+
+\subsection{Convergence, energy balance, and independent refinement}
+
+\Cref{tab-overview} gives the finest-level errors at $\kappa=5$. The
+maximum nodal velocity and scalar errors exhibit second-order convergence
+for both pairs. By $T=1$, the homogeneous velocity has nearly decayed, so
+the terminal error becomes sensitive to roundoff and solver tolerances.
+The maximum nodal error resolves the initial layer.
+\Cref{fig-numerical-grading} compares grading exponents at $m=32$. The
+uniform grid shows order reduction, while for SV at the critical
+$\kappa=4$ the fitted order is $2.0372$ and the finest-pair order is
+$2.0174$. The $\kappa=3$ results describe this fixed mesh. The uncoupled
+estimate in \cref{thm-original} applies for $\kappa>4$ and includes
+$\kappa=4$ in the pointwise divergence-free case. At $t_*=1/40$ and
+$t_*=1/20$, TH gives the finest-pair spatial rates $3.0039$ and $3.1533$,
+respectively. These fixed positive-time observations reflect parabolic
+smoothing.
+
+\input{tables/tab-overview}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/grading.png}
+  \caption{Maximum nodal velocity errors at $m=32$ for TH (left) and SV
+    (right), compared with dashed reference lines of slope two.}
+  \label{fig-numerical-grading}
+  \figurealt{Two log--log panels plot the maximum nodal velocity error against
+    the largest time step. The uniform-grid curves lie above the graded-grid
+    curves and are flatter. The graded curves for exponents 5 and 6 in both
+    panels, and for exponent 4 in the SV panel, are close to parallel with
+    the dashed slope-two reference.}
+\end{figure}
+
+The joint energy $\norm{\bu_h^n}^2+\abs{S_h^n}^2$ is nonincreasing in
+all 16 runs at $m=16$ with $\kappa\in\{1,5\}$ and $N\in\{4,8,16,32\}$.
+The largest relative one-step and cumulative balance defects are
+$9.33\times10^{-16}$ and $2.00\times10^{-15}$, respectively.
+In the independent refinement study with $\kappa=5$, we use both pairs,
+$m\in\{16,32,64\}$, and $N\in\{4,8,16,32,64\}$ (30 combinations).
+Across all six spatial discretizations, $E_u^{\max}$ rises by
+$26.58\%$--$26.75\%$ from $N=4$ to $N=8$ and decreases on each later
+refinement. At fixed $N$, the relative spread
+$(\max E_u^{\max}-\min E_u^{\max})/(\min E_u^{\max})$ over the six
+discretizations peaks at $0.3544\%$ for $N=16$. These runs show limited
+mesh sensitivity in the tested range.
+
+\subsection{Strong-stability diagnostics}
+
+Along $N=4m$ for $m=16,32,64$ and $\kappa=5$, the nodal $H^1$ and weighted
+$L^\infty$ diagnostics, and the time-difference and Stokes sums, stabilize.
+We estimate the squared maximum magnitude on nested barycentric lattices,
+starting with four subdivisions per triangle edge and doubling until two
+successive relative changes in the squared maximum fall below $10^{-3}$.
+This empirical criterion yields sampled maxima without a certified error
+bound. For the same computed fields in exact arithmetic, the history
+diagnostic satisfies $\hat{\Gamma}_h^{\mathrm{samp}}\le\hat{\Gamma}_h$.
+
+\subsection{A solenoidal initial velocity unbounded at one point}\label{sec-num-rough}
+
+We use the fixed datum \cref{eq-rough-datum} of \cref{thm-rough} with centre
+$(1/2,1/2)$ and radius $R=3/8$. In the coordinates used for quadrature,
+$r^2=(x-1/2)^2+(y-1/2)^2$ and
+$\psi=(y-1/2)\exp(-r^2/(R^2-r^2))(1+\ln(R/r))^{1/3}$ inside the punctured disk.
+
+Fixing $N=12$ and $\kappa=5$ (giving startup step $\delta=1/244$), we refine
+the spatial mesh over $m=4,8,16,32$ and report $\norm{\Ph u_0}_1$, the
+sampled $L^\infty$ norm, $\norm{G_1}$, $I_h$, and the full strong sum
+$\mathcal{S}_N$ (including the scalar difference-quotient term) in
+\cref{tab-rough}.
+
+\input{tables/tab-rough}
+
+Raising the initial quadrature degree from 24 to 48 shifts $I_h$ by less than
+$0.054\%$ and $\mathcal{S}_N$ by less than $0.009\%$, while the relative
+residual of the first momentum equation remains below $1.43\times 10^{-11}$.
+In \cref{tab-rough}, $\norm{G_1}$ decreases at every refinement for TH. For
+SV it increases from $m=4$ to $m=8$ and then decreases on both finer meshes.
+These four meshes do not exhibit the asymptotic growth in
+\cref{eq-rough-order}. That two-sided estimate concerns the exact projection
+as $h\to 0$ and implies no monotonicity. The norm itself grows only as the
+sixth root of $\ln(1/h)$. The quadrature comparison measures sensitivity on
+the reported meshes. We do not assume that $N=12$ meets the small-step
+threshold in \cref{thm-main}.
+
+\subsection{Forcing and pressure}
+
+For the singular force $t^{-1/4}\mathbf{1}_{y<1/2}(1,1)^{\mathrm T}$, exact
+interval averaging gives finest-pair velocity orders $2.0235$ (TH) and
+$2.0231$ (SV). In the exact dual-load test the finest velocity orders round
+to $2.0223$ for both pairs. The effective-load identity
+\cref{eq-effective-load} holds to a normalized residual below
+$2.06\times10^{-14}$ across all 992 tested prefixes.
+
+Adding an affine singular pressure to the dual-load test on $m=6$ gives
+finest-level orders $2.0213$ for the interval-mean error and $2.0215$ for the
+nodal primitive error, with order $1.9837$ for the off-grid midpoint
+primitive. These rates concern one fixed spatial mesh, in accordance with
+\cref{eq-press-fixed}. The off-grid rate here follows from the explicit
+primitive $\tfrac{4}{3}t^{3/4}(x-2y+1/2)$ and the graded grid.
+In a separate pure-gradient test with a cubic potential, the TH velocity
+error decreases under spatial refinement and the SV velocity stays at
+roundoff, with largest error $1.721\times10^{-15}$ at $m=8$.

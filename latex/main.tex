@@ -1,0 +1,74 @@
+\RequirePackage{xr-hyper}
+\documentclass[imanum,namedate,webpdf]{ima-authoring-template}
+\input{shared}
+\externaldocument[][nocite]{supplement}
+
+\begin{document}
+\title[\ShortTitle]{\PaperTitle}
+\AuthorDetails
+\access{Original article}
+
+\abstract{We analyse a graded Crank--Nicolson mixed finite element method for the
+two-dimensional incompressible Navier--Stokes equations with solenoidal
+initial velocity in $H_0^1(\Omega)^2$. We extrapolate both convective factors and
+use an exponential scalar auxiliary variable (SAV) with two backward
+Euler--SAV startup steps. Unique solvability and joint energy stability
+hold for arbitrary positive steps. For sufficiently small maximum step
+$\tau$ independent of $h$, weakly and pointwise divergence-free pairs
+give uniform nodal $H^1$ stability and $L^2$ velocity error at most
+$C(\tau^2\sigma(t_n)^{2\alpha-3/2}+h^2\sigma(t_n)^{-1/2})$, where
+$\sigma(t)=\min(1,t)$ and $3/4<\alpha<1$. Pointwise divergence freedom
+also permits $\alpha=3/4$. Dyadic spectral estimates bound the temporal
+error uniformly in $L^\infty$. The discrete Stokes and time-difference
+sum is uniformly bounded if and only if the first convective load $G_1$
+satisfies $\delta\lVert G_1\rVert^2\le C$, where $\delta$ is the startup step.
+The sum has sharp order
+$1+\delta(\ln(1/h))^{1/3}$ for one fixed unbounded datum and
+$1+\delta\ln(1/h)$ in the worst case over the solenoidal $H_0^1$ unit ball. Exact load averaging
+over $(t_{n-1},t_n]$ admits finite $L^2$-valued measures and impulses
+for energy stability. Convergence extends to $t^{-q}g$ for $g\in L^2(\Omega)^2$
+and $0<q<1/2$. A counterexample excludes square-integrability alone.
+Under the full-load convergence hypotheses and first-order pressure approximation,
+pressure integrals over arbitrary intervals have error $O(h+\tau^2)$.
+With the stated Neumann regularity and spatial approximation bounds,
+the step-weighted discrete $L^2$-in-time interval-mean error is $O(\sqrt h+\tau)$
+independently of the initial convective load. Taylor--Hood and
+Scott--Vogelius experiments illustrate the estimates.}
+\keywords{Navier--Stokes equations; scalar auxiliary variable; Crank--Nicolson;
+nonsmooth initial data; graded time mesh; finite element error analysis.}
+\maketitle
+
+\input{sections/01-introduction}
+
+\input{sections/02-functional-setting}
+
+\input{sections/03-graded-cn-sav}
+
+\input{sections/04-main-results}
+
+\input{sections/05-consistency}
+
+\input{sections/06-joint-error}
+
+\input{sections/07-strong-stability}
+
+\input{sections/08-body-forces}
+
+\input{sections/09-pressure}
+
+\input{sections/10-numerical-experiments}
+
+\input{sections/11-conclusions}
+
+\section*{Acknowledgements}
+\textit{Use of artificial intelligence.} \input{disclosure}
+
+\section*{Data and code availability}
+The repository at \ProjectLink{} contains the Julia implementation,
+numerical data \citep{GradedCNSAVData} and Lean~4 proofs.
+The supplementary material describes the numerical checks and the scope
+of the formal proofs.
+
+\bibliographystyle{imajna}
+\bibliography{references}
+\end{document}

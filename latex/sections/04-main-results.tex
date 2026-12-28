@@ -1,0 +1,73 @@
+\section{Main error and stability results}\label{sec-main}
+
+Define the temporal errors $\be_{\bu}^n=\bu_h(t_n)-\bu_h^n$ and
+$e_S^n=S_h(t_n)-S_h^n$, both zero at $n=0$, and put
+\begin{equation}\label{eq-error-def}
+  \mathcal E^n=\norm{\be_{\bu}^n}^2+\abs{e_S^n}^2.
+\end{equation}
+
+\begin{theorem}[Temporal error and nodal stability without mesh coupling]
+\label{thm-original}
+Assume \cref{sec-space}, $\bu^0\in\dot{\bX}$, and the mesh conditions of
+\cref{sec-scheme}, including pointwise divergence freedom at $\alpha=3/4$.
+There exist $\tau_0,C>0$, depending only on the fixed data and the spatial
+approximation and time grading constants, such that for every admissible
+spatial mesh and $0<\tau\le\tau_0$,
+\begin{equation}\label{uc-nodal-stability}
+  \max_{0\le n\le N}\norm{\bu_h^n}_1\le C,\qquad
+  \sum_{n=3}^N\tau_n\norm{\widetilde{\bu}_h^n}_1^2\le C.
+\end{equation}
+With the stage average of \cref{sec-scheme}, set
+\begin{equation}\label{uc-dissipation}
+  \mathcal D_m=\sum_{n=1}^m\tau_n
+  \left(\norm{\be_{\bu}^{n,*}}_1^2+\abs{e_S^{n,*}}^2/T\right).
+\end{equation}
+Then $\mathcal D_m$ and the nodal errors satisfy
+\begin{equation}\label{uc-local-error}
+  \max_{0\le j\le m}\mathcal E^j+\mathcal D_m
+  \le C\tau^4\sigma(t_m)^{4\alpha-3}\qquad(1\le m\le N).
+\end{equation}
+For $1\le n\le N$ the total errors satisfy
+\begin{equation}\label{uc-total-error}
+  \begin{aligned}
+    \norm{\bu(t_n)-\bu_h^n}
+      &\le Ch^2\sigma(t_n)^{-1/2}+C\tau^2\sigma(t_n)^{2\alpha-3/2},\\
+    \abs{e^{-t_n/T}-S_h^n}
+      &\le C\tau^2\sigma(t_n)^{2\alpha-3/2}.
+  \end{aligned}
+\end{equation}
+The time differences obey
+\begin{equation}\label{uc-time-stability}
+  \max_{1\le n\le N}\left(\norm{\overline{\partial}_\tau\bu_h^n}_{-1,h}
+   +\abs{\overline{\partial}_\tau S_h^n}\right)\le C.
+\end{equation}
+\end{theorem}
+
+\begin{theorem}[Maximum norm and a criterion for strong stability]
+\label{thm-main}
+Under the hypotheses of \cref{thm-original}, for sufficiently small $\tau$
+independent of $h$ both divergence regimes satisfy
+\begin{equation}\label{eq-main-nodes}
+  \max_{1\le n\le N}\norm{\be_{\bu}^n}_{L^\infty}
+  +\max_{1\le n\le N}\sigma(t_n)^{1/4}\norm{\bu_h^n}_{L^\infty}\le C.
+\end{equation}
+For the initial load and the strong sum
+\begin{gather}
+  G_1=B_h(\Ph\bu^0,\Ph\bu^0),\qquad I_h=\delta\norm{G_1}^2,\label{eq-initial-load}\\
+  \mathcal S_N=\sum_{n=1}^N\tau_n\left(
+    \norm{A_hQ_n}^2+\norm{\overline{\partial}_\tau\bu_h^n}^2
+    +\abs{\overline{\partial}_\tau S_h^n}^2\right),\label{eq-main-strong}
+\end{gather}
+there exist $c,C>0$ independent of $h$ and $\tau$ such that
+\begin{equation}\label{eq-initial-criterion}
+  c(1+I_h)\le\mathcal S_N\le C(1+I_h).
+\end{equation}
+Thus bounded $I_h$ is necessary and sufficient for bounded $\mathcal S_N$,
+and $\delta(1+\abs{\ln h})\le K$ for fixed $K$ suffices. The constants and
+small-step threshold are uniform on bounded sets of data in $\dot{\bX}$.
+\end{theorem}
+
+Only the first convective load uses the unfiltered initial projection.
+The nodal $L^\infty$ bound in \cref{eq-main-nodes} is independent of $I_h$.
+\Cref{sec-history-error} gives complementary error and strong-stability
+bounds in terms of the computed history without the small-step threshold.

@@ -1,0 +1,28 @@
+\section{Implementation with two Stokes solves}\label{sec-solver}
+
+The elimination \cref{eq-elimination} uses the symmetric positive definite
+operator $L_n=I+\theta_n\tau_n A_h$ on the discrete velocity kernel. When
+an explicit kernel basis is available, as in the HCT construction below,
+one can assemble this reduced system directly. On the full mixed space
+$\bX_h\times Q_h$, both applications of $L_n^{-1}$ are instead implemented
+with the same symmetric indefinite saddle-point matrix. In velocity and
+pressure bases $(\varphi_i)$ and $(\psi_\ell)$, the system is
+\[
+  \begin{pmatrix}
+    \mathsf M+\theta_n\tau_n\mathsf K & \mathsf B^{\mathsf T}\\
+    \mathsf B & 0
+  \end{pmatrix}
+  \begin{pmatrix}\mathbf w\\\mathbf p\end{pmatrix}
+  =
+  \begin{pmatrix}\mathbf r\\0\end{pmatrix},
+\]
+where $\mathsf M_{ij}=(\varphi_j,\varphi_i)$,
+$\mathsf K_{ij}=(\nabla\varphi_j,\nabla\varphi_i)$ and
+$\mathsf B_{\ell i}=-(\psi_\ell,\nabla\cdot\varphi_i)$, with the sign
+convention of \cref{eq-press-solves}. For $a$ the entries of $\mathbf r$
+are $(\bu_h^{n-1},\varphi_i)$, and for $d$ they are $b(Y_n,Y_n,\varphi_i)$.
+The matrix is independent of $Y_n$ and its factorization can be reused
+whenever $\theta_n\tau_n$ is unchanged. In particular, $\tau_3=2\tau_2$
+is the condition for reuse from the last startup step to the first
+Crank--Nicolson step. All pairings with $G_n$ in \cref{eq-elimination} are
+assembled directly from $b(Y_n,Y_n,\cdot)$.

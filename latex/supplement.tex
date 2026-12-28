@@ -1,0 +1,40 @@
+\RequirePackage{xr-hyper}
+\documentclass[imanum,namedate,webpdf]{ima-authoring-template}
+\input{shared}
+\externaldocument[][nocite]{main}
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\hypersetup{pdftitle={\SupplementTitle}}
+
+\begin{document}
+\title[Supplementary material]{\SupplementTitle}
+\AuthorDetails
+\access{Supplementary numerical analysis}
+\abstract{This supplement documents the finite element constructions,
+the bounds based on the computed velocity history, the full numerical
+studies and the scope of the Lean~4 proofs. It also gives additional
+arguments for singular forces and pressure recovery and details of the
+two Stokes solves and streamfunction implementation.}
+\maketitle
+
+\section{Finite element constructions}\label{sec-sm1}
+\input{supplements/spatial}
+
+\input{supplements/history}
+
+\input{supplements/experiments}
+
+\input{supplements/lean}
+
+\section{Additional arguments for forcing and pressure}\label{sec-s5}
+\input{supplements/forces}
+\input{supplements/pressure}
+
+\input{supplements/solver}
+\input{supplements/hct}
+
+\bibliographystyle{imajna}
+\bibliography{references}
+
+\end{document}

@@ -1,0 +1,49 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx,microtype}
+\usepackage[margin=28mm]{geometry}
+\usepackage[hidelinks,bookmarks=false]{hyperref}
+\input{metadata}
+\hypersetup{pdftitle={Cover letter for \PaperTitle},pdfauthor={\PaperAuthor}}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.8\baselineskip}
+\begin{document}
+\begin{flushright}
+\PaperAuthor\\
+\PaperAffiliation\\
+\PaperAddress\\
+\texttt{\PaperEmail}
+\end{flushright}
+
+Editors\\
+\textit{IMA Journal of Numerical Analysis}
+
+Dear Editors,
+
+Please consider my manuscript, \emph{\PaperTitle}, for publication in the
+\textit{IMA Journal of Numerical Analysis}.
+
+Extrapolating both velocity factors in the convection term lets two linear
+Stokes solves share a matrix at each step. The analytical difficulty is
+that Crank--Nicolson controls midpoint averages while the extrapolation uses
+nodal values. For solenoidal initial velocities in $H_0^1$, I prove
+second-order temporal accuracy on graded meshes without coupling the time
+step to the spatial mesh size. The proof covers weakly divergence-free
+mixed elements as well as pointwise divergence-free elements.
+
+A separate result identifies exactly when the discrete Stokes and
+time-difference sum remains bounded. Its sharp logarithmic growth differs
+for a fixed singular datum and for the worst case on the unit energy ball.
+The paper also treats singular forces and pressure recovery.
+
+The accompanying file, \emph{Supplementary numerical analysis}, contains
+finite element constructions, further estimates, numerical checks and the
+scope of the Lean~4 proofs. The numerical data, Julia code and Lean
+sources are available at \ProjectLink.
+
+\textbf{Disclosure of AI use.} \input{disclosure}
+
+Yours sincerely,\\[4pt]
+\PaperAuthor
+\end{document}

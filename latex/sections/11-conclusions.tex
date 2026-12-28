@@ -1,0 +1,19 @@
+\section{Conclusions}\label{sec-conclusions}
+
+Two Stokes solves with a common matrix suffice for fully extrapolated
+convection. The joint energy identity holds on arbitrary grids. Small
+graded steps give second-order temporal accuracy at positive times and
+uniform nodal $H^1$ control independently of $h$. The strong sum has
+the sharper dependence $1+\delta L^{1/3}$ for the fixed datum
+\cref{eq-rough-datum} and $1+\delta L$ in the worst case. Boundedness
+for every fixed datum is equivalent to uniform boundedness on the
+unit ball. Exact interval loads preserve the cancellation, and the
+pressure bounds in \cref{sec-pressure} avoid a restriction on $I_h$.
+
+In Lean~4, \leanid{main_on_graded_mixed_mesh} and its specialization
+\leanid{main_on_explicit_mixed_mesh} treat the homogeneous scheme.
+\leanid{global_semidiscrete_trajectory} gives semidiscrete uniqueness.
+The Rough and Sharp proofs use analytic inputs specified in
+\cref{sec-lean}, which also distinguishes the earlier coupled result
+\leanid{main_from_finite_element_assumptions} and details the spatial,
+forcing and pressure hypotheses.

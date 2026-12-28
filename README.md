@@ -1,10 +1,26 @@
-# A Graded Crank–Nicolson Method with a Scalar Auxiliary Variable for Nonsmooth Initial Data
+# Stability and Second-Order Error Estimates for a Graded Crank–Nicolson SAV Finite Element Method for the Navier–Stokes Equations with Nonsmooth Initial Data
 
 The article studies two-dimensional incompressible Navier–Stokes flow with no-slip boundary conditions. On a graded time grid, both exactly and weakly divergence-free spaces satisfying the stated hypotheses give second-order temporal convergence and nodal H¹ stability for sufficiently small time steps independent of the spatial mesh.
 
-- [Read the article](nonsmooth_cn_sav.pdf) or [view the Typst source](nonsmooth_cn_sav.typ).
+- Read the IMAJNA [main article](latex/main.pdf) and [supplementary materials](latex/supplement.pdf), or browse the [LaTeX project](latex/).
+- Read the [single-document edition](typst/nonsmooth_cn_sav.pdf) or its [Typst source](typst/nonsmooth_cn_sav.typ).
 - [Use the Julia package](GradedCNSAV/) for the finite element solver and [archived diagnostics](GradedCNSAV/results/).
 - [Read the main Lean theorem](lean/CNSAV/PaperTheorem.lean) or [browse the proofs](lean/CNSAV/).
+
+## Build the manuscript
+
+The unknown velocity is $\mathbf{u}$, with initial value $\mathbf{u}^0$, semidiscrete solution $\mathbf{u}_h(t)$ and numerical values $\mathbf{u}_h^n$. The two editions use the same notation and data. In the IMAJNA edition the complete proofs of Lemmas 2.1–2.3 follow their statements in Section 2. The supplement contains finite element constructions (S1), history bounds (S2), additional numerical studies (S3), the scope of the Lean proofs (S4), further force and pressure arguments (S5), and implementation details (S6).
+
+Run these commands from the repository root.
+
+```sh
+typst compile --root . typst/nonsmooth_cn_sav.typ
+just --justfile latex/Justfile
+```
+
+The IMAJNA build uses pdfLaTeX and BibTeX with the [OUP template](https://academic.oup.com/imajna/pages/General_Instructions), the `imanum` journal option and author–year references. The local `imajna.bst` adapts `abbrvnat` to format surnames, years, article numbers and the dataset citation. The [Justfile](latex/Justfile) builds the main paper, supplement and cover letter. Keep the main and supplementary PDFs together for cross-document links.
+
+From `latex/`, run `just nonreview` for copies without line numbers or `just check` to rebuild and verify both layouts. After updating the numerical archive, rebuild the Typst PDF from the repository root, then run `just tables figures check` in `latex/` to refresh both the tables and the plots before verification. The audit uses Python 3.10 or later, Poppler and TeX Live's `texlua`. Build intermediates and clean reading copies stay under `latex/.build/`. See the [submission notes](latex/README.md) for author metadata and file preparation.
 
 ## Sharp orders of strong stability
 
@@ -12,7 +28,7 @@ Let L = log(1/h) and let δ denote the startup step. For zero forcing and suffic
 
 | Initial velocity | Squared first load ‖G₁‖² | Complete strong sum |
 | --- | --- | --- |
-| Fixed singular datum in Sections 7.2 and 10.8 | Θ(L^(1/3)) | Θ(1 + δ L^(1/3)) |
+| Fixed singular datum in Sections 7.2 and 10.4 (10.8 in Typst) | Θ(L^(1/3)) | Θ(1 + δ L^(1/3)) |
 | Supremum over the solenoidal H¹₀ unit ball | Θ(L) | Θ(1 + δ L) |
 
 Every fixed datum has ‖G₁‖² = o(L). The profiles attaining the order L vary with the mesh. Section 7.3 proves that δ L must stay bounded even if each fixed datum in the ball is allowed its own strong-sum bound. Nodal H¹ and weighted maximum-norm stability hold without this coupling. The [four-mesh study](GradedCNSAV/results/rough_initial.csv) does not resolve the asymptotic growth for the fixed datum.

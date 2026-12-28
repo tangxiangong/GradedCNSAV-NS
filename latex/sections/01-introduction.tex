@@ -1,0 +1,66 @@
+\section{Introduction}\label{sec-intro}
+
+Can one extrapolate both velocity factors in the Navier--Stokes
+nonlinearity and still obtain second-order accuracy for nonsmooth data
+without coupling the time step to the mesh size? For the scheme considered here, each step then uses a
+symmetric Stokes matrix independent of the computed velocity. The difficulty is that the convective load no
+longer cancels when tested against the current velocity. Even if a scalar
+auxiliary variable (SAV) restores energy dissipation, Crank--Nicolson
+dissipates the gradient of the midpoint average, whereas extrapolation
+uses nodal values. Alternating nodal errors can escape this control.
+
+The initial layer makes this distinction important. For solenoidal
+$H_0^1$ data, higher derivatives can be singular at zero even on a
+convex polygon \citep{HeywoodRannacher1982,HeywoodRannacher1988,HeywoodRannacher1990,HillSuli2000}.
+Backward Euler startup damps high frequencies \citep{Rannacher1984}.
+For smooth solutions, \citet{HeSun2007} analysed a
+Crank--Nicolson finite element scheme with extrapolated convection.
+With nonsmooth initial data, the order of accuracy can deteriorate. Under a logarithmic
+step restriction, \citet{He2008,He2012} obtained first order for
+implicit--explicit Euler and order $3/2$ for uniform-step
+Crank--Nicolson/Adams--Bashforth with $H^1$ data.
+\citet{LMW2021} recovered second order on graded grids
+without mesh coupling by extrapolating the advecting velocity and
+retaining the transported velocity at the midpoint. Their velocity matrix therefore depends on the extrapolated field.
+Extrapolating both factors removes that dependence but also removes the
+skew cancellation in the momentum energy balance. Related time refinements
+give high-order BDF methods \citep{ChuWangWangZhang2023,YuChen2025}.
+At the critical regularity $L^2$, \citet{LMU2022} proved first-order
+convergence at fixed positive times on graded grids. The analysis of
+\citet{LiRaoZhangZhou2025} uses a graded implicit--explicit Runge--Kutta
+method and a divergence-free Raviart--Thomas projection.
+
+SAV methods originated in gradient flows \citep{SXY2018} and were
+adapted to incompressible flow \citep{LYD2019,LS2020}. We use the
+exponential scalar of \citet{LLS2022}. In a related approach,
+\citet{Qi2025} used a constant exact scalar and BDF2 with explicit
+convection. Variable-step filtering \citep{ZhangHuang2025}, startup
+regularization \citep{ChangShiue2024,LinShiue2025}, and corrected
+predictors for forced problems \citep{HuangShenWang2026} address
+different regularity and stability questions. For pressure estimates
+with startup or multistep methods, see
+\citet{SonnerRichter2020,GarciaArchillaJohnNovo2026}.
+
+Our method uses two backward Euler--SAV steps and grades the time mesh
+near zero. We take unit viscosity throughout. Averaging the equations
+in time avoids third derivatives in the consistency error. Summing the
+midpoint dissipation on dyadic time intervals then controls the nodal
+errors. The argument works even when incompressibility holds only
+weakly, so that convection contains a divergence correction. At the
+critical grading exponent $3/4$ we use pointwise divergence freedom.
+
+The same splitting on spectral bands separates convergence from
+strong stability. The first convective load alone determines whether
+the discrete Stokes and time-difference sum stays bounded. With
+$L=\ln(1/h)$ and startup step $\delta$, its sharp order is
+$1+\delta L^{1/3}$ for one fixed unbounded datum and $1+\delta L$ on
+the unit energy ball. A bound for each fixed datum, even with a
+datum-dependent constant, forces $\delta L$ to stay bounded.
+
+\Cref{sec-space,sec-scheme,sec-main} give the setting, method and main
+estimates. \Cref{sec-consistency,sec-error,sec-strong} prove them and
+establish sharpness. \Cref{sec-force,sec-pressure,sec-numerics} treat
+forcing, pressure and computations. The supplementary material gives the finite element constructions,
+bounds in terms of the numerical history, the full numerical studies,
+the scope of the Lean~4 verification, additional force and pressure
+calculations and details of the two Stokes solves.

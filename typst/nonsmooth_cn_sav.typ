@@ -1,10 +1,10 @@
 // The numerical section reads the checked tables and plots in GradedCNSAV/results.
-// Compile: typst compile nonsmooth_cn_sav.typ nonsmooth_cn_sav.pdf
+// From the repository root: typst compile --root . typst/nonsmooth_cn_sav.typ
 // Tested with the Typst 0.15.2 Python package; no LaTeX installation is needed.
 // Math: separate scripts from following domain parentheses, e.g. L^infinity (Omega)^2.
 // Quotient spaces use 'slash'; '/' is reserved for mathematical fractions.
 // Separate a divergence dot from parentheses: 'dot (...)', not the accent 'dot(...)'.
-#let paper-title = [Stability and second-order error estimates for a graded Crank–Nicolson SAV finite element method with nonsmooth initial data]
+#let paper-title = [Stability and Second-Order Error Estimates for a Graded Crank–Nicolson SAV Finite Element Method for the Navier–Stokes Equations with Nonsmooth Initial Data]
 #let authors = ()
 #let affiliations = ()
 #set document(title: paper-title.text, author: authors)
@@ -51,14 +51,17 @@
   set math.equation(numbering: none)
   body
 }
-#let data(name) = csv("GradedCNSAV/results/" + name + ".csv", row-type: dictionary)
+#let data(name) = csv("../GradedCNSAV/results/" + name + ".csv", row-type: dictionary)
 #let dec(x, digits: 4) = if x == "" [—] else { str(calc.round(float(x), digits: digits)) }
 #let sci(value) = {
   let x = float(value)
   if x == 0 { return [0] }
   let e = int(calc.floor(calc.log(calc.abs(x))))
   let y = calc.round(x / calc.pow(10., e), digits: 3)
-  if calc.abs(y) >= 10 { e += 1; y /= 10 }
+  if calc.abs(y) >= 10 {
+    e += 1
+    y /= 10
+  }
   $#y times 10^(#e)$
 }
 #let result-table(headers, rows, caption) = figure(
@@ -75,7 +78,9 @@
       table.hline(stroke: 0.65pt),
     )
   },
-  caption: caption, kind: table, placement: none,
+  caption: caption,
+  kind: table,
+  placement: none,
 )
 
 #let bib-data = ```yaml
@@ -751,12 +756,12 @@ GarciaArchillaJohnNovo2026:
   divergence-free conforming mixed pairs yield uniform nodal $H^1$ stability and
   the total $L^2$ velocity error bound
   $C(tau^2 sigma(t_n)^(2alpha-3/2)+h^2 sigma(t_n)^(-1/2))$, where
-  $sigma(t)=min(1,t)$, without any coupling between $tau$ and $h$. A dyadic
+  $sigma(t)=min(1, t)$, without any coupling between $tau$ and $h$. A dyadic
   spectral decomposition of the discrete Stokes operator gives a
   mesh-independent $L^infinity$ bound on the temporal error and shows that the
   combined discrete Stokes and time-difference strong sum is uniformly bounded
   if and only if the weighted initial convective load
-  $delta norm(B_h (bb(P)_h bold(v)^0,bb(P)_h bold(v)^0))^2$ remains bounded.
+  $delta norm(B_h (bb(P)_h bold(u)^0,bb(P)_h bold(u)^0))^2$ remains bounded.
   The strong sum has sharp order $1+delta (ln(1/h))^(1/3)$ for one fixed
   unbounded initial velocity and $1+delta ln(1/h)$ in the worst case
   over the solenoidal $H_0^1$ unit ball.
@@ -781,15 +786,15 @@ nonsmooth initial data; graded time mesh; finite element error analysis.
 
 Linearly implicit time discretizations of the two-dimensional incompressible
 Navier–Stokes equations keep the viscous term implicit while avoiding nonlinear
-iterations at each step. When the initial velocity $bold(v)^0$ belongs only to
+iterations at each step. When the initial velocity $bold(u)^0$ belongs only to
 the solenoidal subspace of $H_0^1 (Omega)^2$, establishing second-order temporal
 accuracy becomes delicate. Even smooth initial velocities on bounded domains
 generally fail to satisfy the nonlocal compatibility conditions at $t=0$, and
 for $H^1$ initial data higher spatial and temporal derivatives may be singular
 near $t=0$ @HeywoodRannacher1982 @HeywoodRannacher1988 @HeywoodRannacher1990
 (see also @John2016). In particular, the weighted smoothing bounds for the
-spatially semidiscrete Galerkin velocity $bold(v)_h (t)$ take the form
-$norm(partial_t^m bold(v)_h (t))_(H^1)<=C t^(-m)$ for $m=1,2$ on $(0,T]$
+spatially semidiscrete Galerkin velocity $bold(u)_h (t)$ take the form
+$norm(partial_t^m bold(u)_h (t))_(H^1)<=C t^(-m)$ for $m=1,2$ on $(0,T]$
 (Lemma 2.2 of @LMW2021 and @lem-smoothing below), with analogous estimates for
 the continuous solution @HeywoodRannacher1982. Because the Crank–Nicolson scheme
 lacks strong high-frequency damping, irregular initial data can cause order
@@ -986,10 +991,10 @@ midpoint; in the consistency analysis this avoids third time derivatives and
 leaves only second time derivatives weighted by $sigma(t)^(-2)$, matching the
 grading range $3/4<=alpha<1$ without a logarithmic loss at $alpha=3/4$ via
 integrated Cauchy–Schwarz remainders. Because Crank–Nicolson dissipation
-controls midpoint averages $overline(bold(e))_(bold(v))^n$ whereas explicit
+controls midpoint averages $overline(bold(e))_(bold(u))^n$ whereas explicit
 convection evaluates past nodes, we sum the localized midpoint dissipation over
 dyadic time blocks to obtain
-$sum_(3<=n<=m, t_n>s) norm(overline(bold(e))_(bold(v))^n)_1<=C tau s^(alpha-1)$
+$sum_(3<=n<=m, t_n>s) norm(overline(bold(e))_(bold(u))^n)_1<=C tau s^(alpha-1)$
 for every $s>=t_2$ and $1<=m<=N$. Writing $mu=2alpha-3/2$, we have $mu>0$ when
 $3/4<alpha<1$; splitting the alternating nodal recurrence at $s=2tau$ separates
 each nodal error into an initial-layer component of size $O(tau^(2+mu))$ in
@@ -1003,7 +1008,7 @@ $A_h$ with a frequency-dependent cutoff yields a mesh-independent $L^infinity$
 bound on the temporal error and shows that uniform boundedness of the full
 discrete Stokes and time-difference sum holds if and only if the weighted
 initial convective load
-$I_h=delta norm(B_h (bb(P)_h bold(v)^0,bb(P)_h bold(v)^0))^2$ remains uniformly
+$I_h=delta norm(B_h (bb(P)_h bold(u)^0,bb(P)_h bold(u)^0))^2$ remains uniformly
 bounded. For a fixed unbounded initial velocity we prove the sharp order
 $1+delta (ln(1/h))^(1/3)$ for this sum (@thm-rough). Tests on disjoint
 annuli detect the part of convection that survives the discrete solenoidal
@@ -1049,16 +1054,16 @@ self-contained weighted semidiscrete smoothing proof in @sec-appendix.
 
 Let $Omega subset RR^2$ be a bounded polygonal domain on which the stationary
 Dirichlet Stokes problem admits the $H^2$ regularity estimate
-$norm(bold(v))_(H^2)+norm(pi)_(H^1 slash RR)<=C norm(f)$; by the classical
+$norm(bold(u))_(H^2)+norm(pi)_(H^1 slash RR)<=C norm(f)$; by the classical
 result of Kellogg and Osborn @KelloggOsborn1976, this holds on every convex
 polygon. With a prescribed body force $f$, the two-dimensional incompressible
 Navier–Stokes equations read
 $
   cases(
-    partial_t bold(v) - Delta bold(v) + (bold(v) dot nabla)bold(v) + nabla p = f & "in " Omega times (0,T],
-    nabla dot bold(v) = 0 & "in " Omega times (0,T],
-    bold(v) = 0 & "on " partial Omega times (0,T],
-    bold(v)(0)=bold(v)^0 & "in " Omega,
+    partial_t bold(u) - Delta bold(u) + (bold(u) dot nabla)bold(u) + nabla p = f & "in " Omega times (0,T],
+    nabla dot bold(u) = 0 & "in " Omega times (0,T],
+    bold(u) = 0 & "on " partial Omega times (0,T],
+    bold(u)(0)=bold(u)^0 & "in " Omega,
   )
 $ <eq-pde>
 for a fixed final time $T>0$. We carry out the velocity analysis for $f=0$
@@ -1069,7 +1074,7 @@ $
   Q=L_0^2 (Omega), quad
   dot(bold(X))={bold(v) in bold(X): nabla dot bold(v)=0}.
 $ <eq-spaces>
-Throughout, we assume $bold(v)^0 in dot(bold(X))$; no additional $L^infinity$
+Throughout, we assume $bold(u)^0 in dot(bold(X))$; no additional $L^infinity$
 regularity is required, so the subclass $dot(bold(X)) inter L^infinity (Omega)^2$
 is included as a special case.
 
@@ -1078,7 +1083,7 @@ or tensor fields), by $norm(bold(v))=norm(bold(v))_(L^2)$ the $L^2$ norm, and
 by $norm(bold(v))_1=norm(nabla bold(v))$ the $H^1$ seminorm, which is equivalent
 to the full $H^1$ norm on $bold(X)$ by Poincaré's inequality. Generic positive
 constants $C$ are independent of the spatial mesh size $h$ and the time steps
-$tau_n$, though they may depend on $Omega$, $T$, $norm(bold(v)^0)_1$, the fixed
+$tau_n$, though they may depend on $Omega$, $T$, $norm(bold(u)^0)_1$, the fixed
 grading parameter, and the uniform spatial approximation and time-mesh
 constants.
 
@@ -1169,8 +1174,8 @@ projection with multiplier $lambda_h in Q_h$. For all
 $(w_h,q_h) in bold(X)_h times Q_h$ it satisfies
 #unnum[
   $
-    (nabla Pi_h v,nabla w_h)-(lambda_h,nabla dot w_h) &=(nabla v,nabla w_h), \
-    (nabla dot (Pi_h v-v),q_h) &=0.
+    (nabla Pi_h v,nabla w_h)-(lambda_h,nabla dot w_h) & =(nabla v,nabla w_h), \
+                           (nabla dot (Pi_h v-v),q_h) & =0.
   $
 ]
 By discrete inf-sup stability one can add a correction of $H^1$ seminorm at
@@ -1268,9 +1273,8 @@ applying @eq-inverse together with @eq-fortin-approx.
   $ <eq-B-L2>
   Finally, for any fixed $0<epsilon<1$ and $r=2/(1-epsilon)$,
   $
-    norm(B_h (a,b))_(-1,h)+norm(B_h (b,a))_(-1,h)
-    & <=C_epsilon norm(a)_(L^r)norm(b)_1 \
-    & <=C_epsilon norm(a)^(1-epsilon)norm(a)_1^epsilon norm(b)_1.
+    norm(B_h (a,b))_(-1,h)+norm(B_h (b,a))_(-1,h) & <=C_epsilon norm(a)_(L^r)norm(b)_1 \
+                                                  & <=C_epsilon norm(a)^(1-epsilon)norm(a)_1^epsilon norm(b)_1.
   $ <eq-B-product>
 ] <lem-discrete>
 
@@ -1291,10 +1295,9 @@ applying @eq-inverse together with @eq-fortin-approx.
   $nabla bold(v)_h-P_0 nabla z$, summing over elements, and invoking continuous
   interpolation gives
   $
-    norm(nabla bold(v)_h)_(L^4)
-    & <=norm(nabla z)_(L^4)+C h^(-1/2)norm(nabla bold(v)_h-P_0 nabla z) \
-    & <=C norm(z)_1^(1/2)D^(1/2)+C h^(1/2)D
-    <=C norm(bold(v)_h)_1^(1/2)D^(1/2).
+    norm(nabla bold(v)_h)_(L^4) & <=norm(nabla z)_(L^4)+C h^(-1/2)norm(nabla bold(v)_h-P_0 nabla z) \
+                                & <=C norm(z)_1^(1/2)D^(1/2)+C h^(1/2)D
+                                  <=C norm(bold(v)_h)_1^(1/2)D^(1/2).
   $
   For the $L^infinity$ bound, the two-dimensional Gagliardo–Nirenberg inequality
   and the estimate just proved imply
@@ -1343,30 +1346,30 @@ applying @eq-inverse together with @eq-fortin-approx.
 
 == Semidiscrete solution and initial-layer estimates
 
-Let $bold(v)_h (t) in dot(bold(X))_h$ denote the exact solution of the spatially
+Let $bold(u)_h (t) in dot(bold(X))_h$ denote the exact solution of the spatially
 semidiscrete finite element problem
 $
-  partial_t bold(v)_h (t)+A_h bold(v)_h (t)
-  +B_h (bold(v)_h (t),bold(v)_h (t)) & =0, \
-                       bold(v)_h (0) & =bb(P)_h bold(v)^0,
+  partial_t bold(u)_h (t)+A_h bold(u)_h (t)
+  +B_h (bold(u)_h (t),bold(u)_h (t)) & =0, \
+                       bold(u)_h (0) & =bb(P)_h bold(u)^0,
 $ <eq-semidiscrete>
 and associate to it the prescribed exponential auxiliary variable
 $ S_h (t)=exp(-t/T). $ <eq-scalar-exact>
-Because skew symmetry gives $b(bold(v)_h (t),bold(v)_h (t),bold(v)_h (t))=0$,
+Because skew symmetry gives $b(bold(u)_h (t),bold(u)_h (t),bold(u)_h (t))=0$,
 the scalar variable satisfies the trivial evolution law
 $ partial_t S_h (t)=-frac(1, T)S_h (t), quad S_h (0)=1. $
 
 #block(breakable: false)[
   #statement([Lemma], title: [Uniform semidiscrete smoothing])[
-    Let $bold(v)^0 in dot(bold(X))$ and $sigma(t)=min(1, t)$. Then
+    Let $bold(u)^0 in dot(bold(X))$ and $sigma(t)=min(1, t)$. Then
     $
-      & sup_(0<=t<=T) norm(bold(v)_h (t))_1 \
+      & sup_(0<=t<=T) norm(bold(u)_h (t))_1 \
       & quad+sup_(0<t<=T) sigma(t)^(1/2)
-        lr((norm(A_h bold(v)_h (t))+norm(partial_t bold(v)_h (t))))<=C,
+        lr((norm(A_h bold(u)_h (t))+norm(partial_t bold(u)_h (t))))<=C,
     $ <eq-smoothing-base>
     $
-      norm(partial_t bold(v)_h (t))_1<=C sigma(t)^(-1), quad
-      norm(partial_(t t) bold(v)_h (t))_1<=C sigma(t)^(-2), quad 0<t<=T,
+      norm(partial_t bold(u)_h (t))_1<=C sigma(t)^(-1), quad
+      norm(partial_(t t) bold(u)_h (t))_1<=C sigma(t)^(-2), quad 0<t<=T,
     $ <eq-smoothing-high>
     with constants independent of $h$.
   ] <lem-smoothing>
@@ -1378,12 +1381,12 @@ time-derivative bounds in @eq-smoothing-high also appear in Lemma 2.2 of
 @LMW2021. A self-contained weighted energy proof accommodating the
 skew-symmetric divergence correction on weakly divergence-free spaces is
 provided in @sec-appendix, without assuming any $h$-uniform bound on
-$partial_t bold(v)_h (0)$ or $A_h bold(v)_h (0)$.
+$partial_t bold(u)_h (0)$ or $A_h bold(u)_h (0)$.
 
 #statement([Lemma], title: [Semidiscrete spatial error])[
   Under the stated spatial approximation and Stokes regularity hypotheses,
   $
-    norm(bold(v)(t)-bold(v)_h (t))+h norm(bold(v)(t)-bold(v)_h (t))_1
+    norm(bold(u)(t)-bold(u)_h (t))+h norm(bold(u)(t)-bold(u)_h (t))_1
     <=C h^2 sigma(t)^(-1/2), quad 0<t<=T.
   $ <eq-spatial-error>
 ] <lem-spatial>
@@ -1393,12 +1396,12 @@ $partial_t bold(v)_h (0)$ or $A_h bold(v)_h (0)$.
   polygons under their approximation hypotheses. Here we give a direct proof
   relying only on the Stokes estimate in @sec-space.
 
-  *Step 1 (Continuous regularity bounds).* Write $u=bold(v)$, $U=bold(v)_h$,
-  $F=(u dot nabla)u$, and $M(a)=norm(a)_(L^infinity)+norm(nabla a)_(L^4)$.
+  *Step 1 (Continuous regularity bounds).* Write $U=bold(u)_h$,
+  $F=(bold(u) dot nabla)bold(u)$, and $M(a)=norm(a)_(L^infinity)+norm(nabla a)_(L^4)$.
   We first verify that on $0<t<=T$ the continuous solution satisfies
   $
-    norm(u)_1+t^(1/2) (norm(u)_(H^2)+norm(u_t))
-    +t norm(u_t)_1+t^(3/2) norm(u_(t t))<=C.
+    norm(bold(u))_1+t^(1/2) (norm(bold(u))_(H^2)+norm(bold(u)_t))
+    +t norm(bold(u)_t)_1+t^(3/2) norm(bold(u)_(t t))<=C.
   $ <eq-continuous-weights>
   We apply the weighted energy argument of @sec-appendix through
   @eq-app-eta-L2 to the Galerkin approximations spanned by the first Stokes
@@ -1417,20 +1420,20 @@ $partial_t bold(v)_h (0)$ or $A_h bold(v)_h (0)$.
   compactness on subintervals bounded away from zero gives
   @eq-continuous-weights almost everywhere. On any compact positive-time
   subinterval, repeating the same spectral argument through @eq-app-eta-H1
-  bounds $u_t$ in $L^infinity (H^2)$ and $u_(t t)$ in
+  bounds $bold(u)_t$ in $L^infinity (H^2)$ and $bold(u)_(t t)$ in
   $L^infinity (H^1) inter L^2 (H^2)$, whence the twice-differentiated equation
-  gives $u_(t t t) in L^2 (L^2)$. Consequently $u_(t t)$ is continuous in $L^2$
-  and $u_t$ is continuous in $H^1$ on $(0,T]$, extending across $T$ by
+  gives $bold(u)_(t t t) in L^2 (L^2)$. Consequently $bold(u)_(t t)$ is continuous in $L^2$
+  and $bold(u)_t$ is continuous in $H^1$ on $(0,T]$, extending across $T$ by
   considering the unforced evolution on a slightly longer interval.
 
-  By interpolation and @lem-smoothing, $M(u)+M(U)<=C t^(-1/4)$. Set
-  $g=-u_t-F$, retaining the full right-hand side of the Stokes system. Since
-  $norm(F')<=C M(u) norm(u_t)_1$, @eq-continuous-weights gives
+  By interpolation and @lem-smoothing, $M(bold(u))+M(U)<=C t^(-1/4)$. Set
+  $g=-bold(u)_t-F$, retaining the full right-hand side of the Stokes system. Since
+  $norm(F')<=C M(bold(u)) norm(bold(u)_t)_1$, @eq-continuous-weights gives
   $
     norm(g(t))<=C t^(-1/2), quad norm(g'(t))<=C t^(-3/2).
   $
   Let $K$ be the continuous Dirichlet Stokes velocity solution operator on $L^2$
-  loads (so that $K g=u$), and set $K_h=A_h^(-1)bb(P)_h$. If $(u_g,p_g)$ is the
+  loads (so that $K g=bold(u)$), and set $K_h=A_h^(-1)bb(P)_h$. If $(u_g,p_g)$ is the
   continuous Stokes solution for a load $g$, testing with any
   $w_h in dot(bold(X))_h$ gives
   $
@@ -1442,13 +1445,13 @@ $partial_t bold(v)_h (0)$ or $A_h bold(v)_h (0)$.
   $L^2$ approximation therefore imply $norm(K_h-bb(P)_h K)_(L^2 arrow L^2)<=C h^2$.
 
   *Step 2 (Time integration of the projection error).* Define
-  $r=(K_h-bb(P)_h K)g$ and $d=U-bb(P)_h u$. Then
+  $r=(K_h-bb(P)_h K)g$ and $d=U-bb(P)_h bold(u)$. Then
   $
     d'+A_h d=A_h r+bb(P)_h F-B_h (U,U), quad d(0)=0, \
     norm(r(t))+t norm(r'(t))<=C h^2 t^(-1/2).
   $
   The time-derivative bound supplies a locally absolutely continuous
-  representative of $g$ on $(0,T]$, so $u=K g$ is continuous in $H^2$, $r$ is
+  representative of $g$ on $(0,T]$, so $bold(u)=K g$ is continuous in $H^2$, $r$ is
   continuous in $L^2$, and $F'$ and $g'$ are continuous in $L^2$ at positive
   times. Writing $E_h (s)=exp(-s A_h)$ in the mild representation of $d$ and
   integrating by parts only on the second half-interval $(t/2,t)$, we find
@@ -1460,15 +1463,15 @@ $partial_t bold(v)_h (0)$ or $A_h bold(v)_h (0)$.
   Using the analytic semigroup smoothing bound $norm(A_h E_h (s))<=C/s$, the
   $L^2$ norm of this expression is bounded by
   $C h^2 (t^(-1) integral_0^(t/2) s^(-1/2) dif s+t^(-1/2)
-  +integral_(t/2)^t s^(-3/2) dif s)<=C h^2 t^(-1/2)$.
+    +integral_(t/2)^t s^(-3/2) dif s)<=C h^2 t^(-1/2)$.
 
-  *Step 3 (Nonlinear perturbation and $H^1$ error).* Let $e=U-u$. Pairing the
+  *Step 3 (Nonlinear perturbation and $H^1$ error).* Let $e=U-bold(u)$. Pairing the
   convective difference with $w_h in dot(bold(X))_h$ yields
-  $-b(e,u,w_h)-b(U,e,w_h)$, whose discrete dual norm is at most
+  $-b(e,bold(u),w_h)-b(U,e,w_h)$, whose discrete dual norm is at most
   $C t^(-1/4)norm(e)$ by the individual pairing estimates in the proof of
   @eq-B-linear. Since spectral calculus gives
   $norm(E_h (s)z)<=C s^(-1/2)norm(z)_(-1,h)$, adding
-  $norm(u-bb(P)_h u)<=C h^2 t^(-1/2)$ yields the Volterra inequality
+  $norm(bold(u)-bb(P)_h bold(u))<=C h^2 t^(-1/2)$ yields the Volterra inequality
   $
     norm(e(t))<=C h^2 t^(-1/2)
     +C integral_0^t (t-s)^(-1/2)s^(-1/4)norm(e(s)) dif s.
@@ -1481,7 +1484,7 @@ $partial_t bold(v)_h (0)$ or $A_h bold(v)_h (0)$.
   the inequality once convolves $s^(-1/2)$ with itself (yielding the constant
   $pi$), after which Gronwall's inequality gives $Z(T)<=C h^2$. Finally,
   applying @eq-stokes-approx to the Stokes load $g(t)$ gives
-  $norm(u-K_h g)+h norm(u-K_h g)_1<=C h^2 t^(-1/2)$; applying @eq-inverse to
+  $norm(bold(u)-K_h g)+h norm(bold(u)-K_h g)_1<=C h^2 t^(-1/2)$; applying @eq-inverse to
   $U-K_h g$ and combining with the projection error completes the gradient
   bound.
 ]
@@ -1539,12 +1542,12 @@ $ <eq-time-notation>
 The same difference, averaging, and extrapolation notation applies to exact
 semidiscrete samples, which retain their explicit time arguments:
 $
-  overline(partial)_tau bold(v)_h (t_n)
-  =(bold(v)_h (t_n)-bold(v)_h (t_(n-1)))/tau_n, \
-  overline(bold(v))_h (t_n)
-  =(bold(v)_h (t_n)+bold(v)_h (t_(n-1)))/2, \
-  tilde(bold(v))_h (t_n)
-  =(1+r_n/2)bold(v)_h (t_(n-1))-(r_n/2)bold(v)_h (t_(n-2)),
+  overline(partial)_tau bold(u)_h (t_n)
+  =(bold(u)_h (t_n)-bold(u)_h (t_(n-1)))/tau_n, \
+  overline(bold(u))_h (t_n)
+  =(bold(u)_h (t_n)+bold(u)_h (t_(n-1)))/2, \
+  tilde(bold(u))_h (t_n)
+  =(1+r_n/2)bold(u)_h (t_(n-1))-(r_n/2)bold(u)_h (t_(n-2)),
 $
 with $overline(S)_h (t_n)$ and $overline(partial)_tau S_h (t_n)$ defined
 analogously from $S_h (t)$. For brevity, we set
@@ -1553,44 +1556,44 @@ $beta_n=1/exp(-overline(t)_n/T)$ for $n>=3$.
 
 == Two startup steps and the Crank–Nicolson steps
 
-Starting from $bold(v)_h^0=bb(P)_h bold(v)^0$ and $S_h^0=1$, we damp the
+Starting from $bold(u)_h^0=bb(P)_h bold(u)^0$ and $S_h^0=1$, we damp the
 initial layer with two Rannacher-type backward Euler–SAV startup steps
 (combining the two-step backward Euler startup idea of @Rannacher1984 with the
 prescribed exponential auxiliary variable of @LLS2022 on the graded startup
 step $delta$):
 $
   cases(
-    overline(partial)_tau bold(v)_h^n+A_h bold(v)_h^n+frac(S_h^n, exp(-t_n/T)) B_h (bold(v)_h^(n-1),bold(v)_h^(n-1))=0,
-    overline(partial)_tau S_h^n+S_h^n/T=frac(b(bold(v)_h^(n-1),bold(v)_h^(n-1),bold(v)_h^n), exp(-t_n/T)),
+    overline(partial)_tau bold(u)_h^n+A_h bold(u)_h^n+frac(S_h^n, exp(-t_n/T)) B_h (bold(u)_h^(n-1),bold(u)_h^(n-1))=0,
+    overline(partial)_tau S_h^n+S_h^n/T=frac(b(bold(u)_h^(n-1),bold(u)_h^(n-1),bold(u)_h^n), exp(-t_n/T)),
   ) quad n=1,2.
 $ <eq-startup>
 For $n>=3$, we advance by the linearly extrapolated Crank–Nicolson–SAV scheme:
 $
   cases(
-    overline(partial)_tau bold(v)_h^n+A_h overline(bold(v))_h^n
-    +frac(overline(S)_h^n, exp(-overline(t)_n/T)) B_h (tilde(bold(v))_h^n,tilde(bold(v))_h^n)=0,
+    overline(partial)_tau bold(u)_h^n+A_h overline(bold(u))_h^n
+    +frac(overline(S)_h^n, exp(-overline(t)_n/T)) B_h (tilde(bold(u))_h^n,tilde(bold(u))_h^n)=0,
     overline(partial)_tau S_h^n+overline(S)_h^n/T
-    =frac(b(tilde(bold(v))_h^n,tilde(bold(v))_h^n,overline(bold(v))_h^n), exp(-overline(t)_n/T)).
+    =frac(b(tilde(bold(u))_h^n,tilde(bold(u))_h^n,overline(bold(u))_h^n), exp(-overline(t)_n/T)).
   )
 $ <eq-CN>
 Because every argument of $B_h$ is computed from previous time levels, each
-step is a coupled linear system for $(bold(v)_h^n,S_h^n) in dot(bold(X))_h times RR$.
+step is a coupled linear system for $(bold(u)_h^n,S_h^n) in dot(bold(X))_h times RR$.
 For weakly divergence-free pairs, every appearance of $b$ and $B_h$ uses the
 skew form @eq-trilinear.
 
 #statement([Proposition], title: [Solvability and unconditional joint energy stability])[
   The scheme @eq-startup–@eq-CN admits a unique solution for every positive
-  step sequence and every $h>0$. Let $E^n=norm(bold(v)_h^n)^2+abs(S_h^n)^2$.
+  step sequence and every $h>0$. Let $E^n=norm(bold(u)_h^n)^2+abs(S_h^n)^2$.
   At the startup steps ($n=1,2$),
   $
     E^n-E^(n-1)
-    +norm(bold(v)_h^n-bold(v)_h^(n-1))^2+abs(S_h^n-S_h^(n-1))^2 \
-    +2tau_n norm(bold(v)_h^n)_1^2+(2tau_n)/T abs(S_h^n)^2=0,
+    +norm(bold(u)_h^n-bold(u)_h^(n-1))^2+abs(S_h^n-S_h^(n-1))^2 \
+    +2tau_n norm(bold(u)_h^n)_1^2+(2tau_n)/T abs(S_h^n)^2=0,
   $ <eq-energy-BE>
   and at the Crank–Nicolson steps ($n>=3$),
   $
     E^n-E^(n-1)
-    +2tau_n norm(overline(bold(v))_h^n)_1^2
+    +2tau_n norm(overline(bold(u))_h^n)_1^2
     +(2tau_n)/T abs(overline(S)_h^n)^2=0.
   $ <eq-energy-CN>
   In particular, $E^n<=E^0$ holds unconditionally without any step-ratio or
@@ -1598,11 +1601,11 @@ skew form @eq-trilinear.
 ] <prop-energy>
 
 #proof[
-  At a startup step, testing the velocity equation with $2tau_n bold(v)_h^n$,
+  At a startup step, testing the velocity equation with $2tau_n bold(u)_h^n$,
   multiplying the scalar equation by $2tau_n S_h^n$, and adding causes the two
   convective terms to cancel identically; the polarization identity
   $2(a-b,a)=norm(a)^2-norm(b)^2+norm(a-b)^2$ then yields @eq-energy-BE. At a
-  Crank–Nicolson step, testing instead with $2tau_n overline(bold(v))_h^n$ and
+  Crank–Nicolson step, testing instead with $2tau_n overline(bold(u))_h^n$ and
   $2tau_n overline(S)_h^n$ and applying
   $2(a-b,(a+b)/2)=norm(a)^2-norm(b)^2$ yields @eq-energy-CN.
 
@@ -1620,14 +1623,14 @@ Eliminating the auxiliary scalar reduces each step to two linear Stokes solves
 with no nonlinear iteration. With $theta_n=1$ for $n=1,2$ and $theta_n=1/2$ for
 $n>=3$, define the stage values
 $
-  Q_n=theta_n bold(v)_h^n+(1-theta_n)bold(v)_h^(n-1), quad
+  Q_n=theta_n bold(u)_h^n+(1-theta_n)bold(u)_h^(n-1), quad
   Sigma_n=theta_n S_h^n+(1-theta_n)S_h^(n-1),
 $
-set $Y_n=bold(v)_h^(n-1)$ at startup and $Y_n=tilde(bold(v))_h^n$ for $n>=3$,
+set $Y_n=bold(u)_h^(n-1)$ at startup and $Y_n=tilde(bold(u))_h^n$ for $n>=3$,
 and let $G_n=B_h (Y_n,Y_n)$. Introducing
 $
   L_n=I+theta_n tau_n A_h, quad
-  a=L_n^(-1) bold(v)_h^(n-1), quad d=L_n^(-1) G_n,
+  a=L_n^(-1) bold(u)_h^(n-1), quad d=L_n^(-1) G_n,
 $
 we recover the stage scalar and velocity explicitly via
 $
@@ -1636,7 +1639,7 @@ $
   (1+theta_n tau_n/T+(theta_n tau_n beta_n)^2 (G_n,d)), quad
   Q_n=a-theta_n tau_n beta_n Sigma_n d,
 $ <eq-elimination>
-followed by $bold(v)_h^n=(Q_n-(1-theta_n)bold(v)_h^(n-1))/theta_n$ and
+followed by $bold(u)_h^n=(Q_n-(1-theta_n)bold(u)_h^(n-1))/theta_n$ and
 $S_h^n=(Sigma_n-(1-theta_n)S_h^(n-1))/theta_n$. Since $(G_n,L_n^(-1) G_n)>=0$, the denominator is bounded below by
 $1+theta_n tau_n/T>0$. Here $L_n=I+theta_n tau_n A_h$ is the symmetric positive
 definite reduced operator on the discrete solenoidal kernel $dot(bold(X))_h$
@@ -1660,13 +1663,13 @@ the Riesz representative $B_h (Y_n,Y_n)$ explicitly.
 Define the temporal velocity and scalar errors and their combined squared $L^2$
 norm by
 $
-  bold(e)_(bold(v))^n=bold(v)_h (t_n)-bold(v)_h^n, quad e_S^n=S_h (t_n)-S_h^n, \
-  cal(E)^n=norm(bold(e)_(bold(v))^n)^2+abs(e_S^n)^2,
+  bold(e)_(bold(u))^n=bold(u)_h (t_n)-bold(u)_h^n, quad e_S^n=S_h (t_n)-S_h^n, \
+  cal(E)^n=norm(bold(e)_(bold(u))^n)^2+abs(e_S^n)^2,
 $ <eq-error-def>
-so that $bold(e)_(bold(v))^0=0$ and $e_S^0=0$.
+so that $bold(e)_(bold(u))^0=0$ and $e_S^0=0$.
 
 #statement([Theorem], title: [Temporal error and nodal stability without mesh coupling])[
-  Assume the spatial hypotheses of @sec-space, $bold(v)^0 in dot(bold(X))$,
+  Assume the spatial hypotheses of @sec-space, $bold(u)^0 in dot(bold(X))$,
   and the time-mesh assumptions @eq-alpha–@eq-grading with uniformly bounded
   adjacent step ratios and comparable consecutive nodes. At the critical
   endpoint $alpha=3/4$, assume additionally that
@@ -1674,16 +1677,18 @@ so that $bold(e)_(bold(v))^0=0$ and $e_S^0=0$.
   and $C>0$, depending only on the fixed data and the approximation and grading
   constants, such that for all $0<tau<=tau_0$ and every admissible spatial mesh,
   $
-    max_(0<=n<=N) norm(bold(v)_h^n)_1<=C, quad
-    sum_(n=3)^N tau_n norm(tilde(bold(v))_h^n)_1^2<=C.
+    max_(0<=n<=N) norm(bold(u)_h^n)_1<=C, quad
+    sum_(n=3)^N tau_n norm(tilde(bold(u))_h^n)_1^2<=C.
   $ <uc-nodal-stability>
   With the accumulated error dissipation ($1<=m<=N$, empty sums taken as zero)
   $
-    cal(D)_m & =sum_(n=1)^(min(2,m)) tau_n
-      lr((norm(bold(e)_(bold(v))^n)_1^2+frac(1, T)abs(e_S^n)^2)) \
-    & quad +sum_(n=3)^m tau_n
-      lr((norm(overline(bold(e))_(bold(v))^n)_1^2
-          +frac(1, T)abs(overline(e)_S^n)^2)),
+    cal(D)_m & =sum_(n=1)^(min(2, m)) tau_n
+               lr((norm(bold(e)_(bold(u))^n)_1^2+frac(1, T)abs(e_S^n)^2)) \
+             & quad +sum_(n=3)^m tau_n
+               lr(
+                 (norm(overline(bold(e))_(bold(u))^n)_1^2
+                   +frac(1, T)abs(overline(e)_S^n)^2)
+               ),
   $ <uc-dissipation>
   the localized joint error estimate
   $
@@ -1692,7 +1697,7 @@ so that $bold(e)_(bold(v))^0=0$ and $e_S^0=0$.
   holds for every $1<=m<=N$. Consequently, at every positive-time node
   $1<=n<=N$,
   $
-    & norm(bold(v) (t_n)-bold(v)_h^n)
+    & norm(bold(u) (t_n)-bold(u)_h^n)
       <=C h^2 sigma(t_n)^(-1/2)
       +C tau^2 sigma(t_n)^(2alpha-3/2), \
     & abs(exp(-t_n/T)-S_h^n)
@@ -1701,7 +1706,7 @@ so that $bold(e)_(bold(v))^0=0$ and $e_S^0=0$.
   and the discrete time differences satisfy
   $
     max_(1<=n<=N) lr(
-      (norm(overline(partial)_tau bold(v)_h^n)_(-1,h)
+      (norm(overline(partial)_tau bold(u)_h^n)_(-1,h)
         +abs(overline(partial)_tau S_h^n))
     )<=C.
   $ <uc-time-stability>
@@ -1712,19 +1717,21 @@ so that $bold(e)_(bold(v))^0=0$ and $e_S^0=0$.
   Under the hypotheses of @thm-original, for sufficiently small $tau$
   independent of $h$, both divergence regimes satisfy
   $
-    max_(1<=n<=N) norm(bold(e)_(bold(v))^n)_(L^infinity)
-    + max_(1<=n<=N) sigma(t_n)^(1/4) norm(bold(v)_h^n)_(L^infinity)<=C.
+    max_(1<=n<=N) norm(bold(e)_(bold(u))^n)_(L^infinity)
+    + max_(1<=n<=N) sigma(t_n)^(1/4) norm(bold(u)_h^n)_(L^infinity)<=C.
   $ <eq-main-nodes>
   Define the initial convective load and its weighted squared norm by
   $
-    G_1=B_h (bb(P)_h bold(v)^0,bb(P)_h bold(v)^0), quad
+    G_1=B_h (bb(P)_h bold(u)^0,bb(P)_h bold(u)^0), quad
     I_h=delta norm(G_1)^2,
   $ <eq-initial-load>
   and let $Q_n$ be the velocity stage from @eq-elimination. With
   $
-    cal(S)_N=sum_(n=1)^N tau_n lr((
-       norm(A_h Q_n)^2+norm(overline(partial)_tau bold(v)_h^n)^2
-       +abs(overline(partial)_tau S_h^n)^2)),
+    cal(S)_N=sum_(n=1)^N tau_n lr(
+      (
+        norm(A_h Q_n)^2+norm(overline(partial)_tau bold(u)_h^n)^2
+        +abs(overline(partial)_tau S_h^n)^2)
+    ),
   $ <eq-main-strong>
   there exist constants $c,C>0$, independent of $h$ and $tau$, such that
   $
@@ -1743,7 +1750,7 @@ $tau$ and $h$ (for sufficiently small $tau$ independent of $h$ under the stated
 grading assumptions), whereas the full strong sum $cal(S)_N$ (built from the
 startup nodes and the Crank–Nicolson midpoint averages) depends sharply on the
 single startup quantity $I_h$, because only the first explicit convective load
-acts on the unfiltered initial projection $bb(P)_h bold(v)^0$. Complementary
+acts on the unfiltered initial projection $bb(P)_h bold(u)^0$. Complementary
 error and strong-stability bounds expressed directly in terms of the computed
 numerical history (without a smallness threshold on $tau$) are given in
 @sec-history-error.
@@ -1763,13 +1770,13 @@ variables in @tab-error-notation.
       table.hline(stroke: 0.6pt),
       table.header([Quantity], [Startup, $n=1,2$], [Crank–Nicolson, $n>=3$]),
       table.hline(stroke: 0.4pt),
-      [$X_n$], [$bold(v)_h (t_(n-1))$], [$tilde(bold(v))_h (t_n)$],
-      [$Y_n$], [$bold(v)_h^(n-1)$], [$tilde(bold(v))_h^n$],
-      [$q_n$, $Q_n$], [$bold(v)_h (t_n)$, $bold(v)_h^n$], [$overline(bold(v))_h (t_n)$, $overline(bold(v))_h^n$],
+      [$X_n$], [$bold(u)_h (t_(n-1))$], [$tilde(bold(u))_h (t_n)$],
+      [$Y_n$], [$bold(u)_h^(n-1)$], [$tilde(bold(u))_h^n$],
+      [$q_n$, $Q_n$], [$bold(u)_h (t_n)$, $bold(u)_h^n$], [$overline(bold(u))_h (t_n)$, $overline(bold(u))_h^n$],
       [$zeta_n$, $Sigma_n$], [$S_h (t_n)$, $S_h^n$], [$overline(S)_h (t_n)$, $overline(S)_h^n$],
-      [$bold(e)_(bold(v))^(n,*)$, $e_S^(n,*)$],
-      [$bold(e)_(bold(v))^n$, $e_S^n$],
-      [$overline(bold(e))_(bold(v))^n$, $overline(e)_S^n$],
+      [$bold(e)_(bold(u))^(n,*)$, $e_S^(n,*)$],
+      [$bold(e)_(bold(u))^n$, $e_S^n$],
+      [$overline(bold(e))_(bold(u))^n$, $overline(e)_S^n$],
       table.hline(stroke: 0.6pt),
     ),
     caption: [Unified stage notation for the startup and Crank–Nicolson steps.],
@@ -1778,18 +1785,18 @@ variables in @tab-error-notation.
   ) <tab-error-notation>
 ]
 
-In this notation, $bold(e)_(bold(v))^(n,*)=q_n-Q_n$ and
+In this notation, $bold(e)_(bold(u))^(n,*)=q_n-Q_n$ and
 $e_S^(n,*)=zeta_n-Sigma_n$. Throughout this section we abbreviate
-$u(t)=bold(v)_h (t)$, $s(t)=S_h (t)$, and $F(t)=B_h (u(t),u(t))$, and denote
+$U(t)=bold(u)_h (t)$, $s(t)=S_h (t)$, and $F(t)=B_h (U(t),U(t))$, and denote
 the step average of a function $w$ by
-$ I_n w=frac(1,tau_n) integral_(t_(n-1))^(t_n) w(t) dif t. $
+$ I_n w=frac(1, tau_n) integral_(t_(n-1))^(t_n) w(t) dif t. $
 Substituting the exact semidiscrete samples into the numerical equations (with
 both coupling terms moved to the left-hand side) defines the consistency
-defects $R_(bold(v))^n$ and $R_S^n$. Because each backward difference quotient
+defects $R_(bold(u))^n$ and $R_S^n$. Because each backward difference quotient
 equals the integral average of the time derivative, averaging @eq-semidiscrete
 and $s'=-s/T$ over $[t_(n-1),t_n]$ yields the exact representations
 $
-  R_(bold(v))^n & =A_h (q_n-I_n u)+beta_n zeta_n B_h (X_n,X_n)-I_n F, \
+  R_(bold(u))^n & =A_h (q_n-I_n U)+beta_n zeta_n B_h (X_n,X_n)-I_n F, \
           R_S^n & =(zeta_n-I_n s)/T-beta_n b(X_n,X_n,q_n-X_n),
 $ <eq-averaged-residual>
 where the second identity uses $b(X_n,X_n,X_n)=0$. At the two startup steps we
@@ -1798,8 +1805,8 @@ exponential scalar differs slightly from its midpoint value:
 $ beta_n zeta_n=cosh(tau_n/(2T)), quad n>=3. $ <eq-scalar-factor>
 
 #statement([Lemma], title: [Localized residual bounds])[
-  For $tau<=min(1,T)$, set
-  $rho_n^2=norm(R_(bold(v))^n)_(-1,h)^2+abs(R_S^n)^2$. Then
+  For $tau<=min(1, T)$, set
+  $rho_n^2=norm(R_(bold(u))^n)_(-1,h)^2+abs(R_S^n)^2$. Then
   $
     rho_n<=C quad (n=1,2), quad
     rho_n<=C tau_n^2 sigma(t_(n-2))^(-2) quad (n>=3),
@@ -1825,15 +1832,15 @@ $ beta_n zeta_n=cosh(tau_n/(2T)), quad n>=3. $ <eq-scalar-factor>
     norm(P w-w(c))<=C tau_n^2 sup_(t in J) norm(w''(t))
   $ <eq-affine-remainder>
   in any Banach-space norm. Writing $a=sigma(t_(n-2))$, @lem-smoothing gives
-  $norm(u'')_1<=C a^(-2)$ on $J$, and bilinearity together with @eq-B111 yields
+  $norm(U'')_1<=C a^(-2)$ on $J$, and bilinearity together with @eq-B111 yields
   the same weight for the convective term:
   $
-    norm(F'')_(-1,h)<=C(norm(u'')_1 norm(u)_1+norm(u')_1^2)<=C a^(-2).
+    norm(F'')_(-1,h)<=C(norm(U'')_1 norm(U)_1+norm(U')_1^2)<=C a^(-2).
   $
-  Consequently, $q_n$, $X_n$, and $I_n u$ each lie within $C tau_n^2 a^(-2)$ of
-  $u(c)$ in $H^1$, and $I_n F$ lies within the same bound of $F(c)$ in
+  Consequently, $q_n$, $X_n$, and $I_n U$ each lie within $C tau_n^2 a^(-2)$ of
+  $U(c)$ in $H^1$, and $I_n F$ lies within the same bound of $F(c)$ in
   $norm(dot)_(-1,h)$. Expanding $B_h (X_n,X_n)-F(c)$ using the uniform $H^1$
-  bound on $u$ yields the same order, while @eq-scalar-factor and the
+  bound on $U$ yields the same order, while @eq-scalar-factor and the
   smoothness of $s$ give $abs(beta_n zeta_n-1)+abs(zeta_n-I_n s)<=C tau_n^2$.
   Combining these bounds in @eq-averaged-residual establishes
   @eq-residual-point.
@@ -1842,14 +1849,14 @@ $ beta_n zeta_n=cosh(tau_n/(2T)), quad n>=3. $ <eq-scalar-factor>
   exponent $alpha=3/4$, put $p=4alpha-3 in [0,1)$ and apply Cauchy–Schwarz to
   the integral remainder before taking the supremum over $t in J$. This bounds
   $norm(P w-w(c))^2$ by $C tau_n^3 integral_J norm(w''(r))^2 dif r$, and the
-  same substitutions for $u$, $F$, and $s$ give
+  same substitutions for $U$, $F$, and $s$ give
   $
     rho_n^2<=C tau_n^3 integral_J H(r) dif r, quad
-    H(r)=1+norm(u''(r))_1^2+norm(u'(r))_1^4.
+    H(r)=1+norm(U''(r))_1^2+norm(U'(r))_1^4.
   $
   By @eq-app-eta-L2, @eq-app-y-L2, and @eq-app-y-H1 in @sec-appendix, we have
   $integral_0^T r^3 H(r) dif r<=C$ (writing
-  $r^3 norm(u')_1^4=(r^2 norm(u')_1^2)(r norm(u')_1^2)$). Moreover, for $n<=m$
+  $r^3 norm(U')_1^4=(r^2 norm(U')_1^2)(r norm(U')_1^2)$). Moreover, for $n<=m$
   and $r in J$, the grading condition @eq-grading and node comparability imply
   $tau_n^4<=C tau^4 r^3 sigma(t_m)^p$. Since each point in $(0,t_m)$ belongs to
   at most two intervals $J$ (outside the grid nodes), summing over $3<=n<=m$
@@ -1867,8 +1874,10 @@ $ beta_n zeta_n=cosh(tau_n/(2T)), quad n>=3. $ <eq-scalar-factor>
 At $m=N$, @eq-residual-local-sum yields the global consistency bound
 $ sum_(n=1)^N tau_n rho_n^2<=C tau^4. $ <eq-residual-sum>
 From @eq-residual-point one also obtains the unweighted sum
-$ sum_(n=3)^N rho_n<=C tau integral_(t_2)^T sigma(t)^(alpha-2) dif t
-  <=C tau(1+delta^(alpha-1))<=C, $
+$
+  sum_(n=3)^N rho_n<=C tau integral_(t_2)^T sigma(t)^(alpha-2) dif t
+  <=C tau(1+delta^(alpha-1))<=C,
+$
 since $delta^(1-alpha) asymp tau$.
 
 = The joint velocity–scalar error estimate <sec-error>
@@ -1883,27 +1892,27 @@ $
 $ <eq-nonlinear-difference>
 Subtracting the numerical scheme from the exact consistency equations yields
 $
-  & overline(partial)_tau bold(e)_(bold(v))^n+A_h bold(e)_(bold(v))^(n,*) \
-  & quad =R_(bold(v))^n-beta_n zeta_n D_n-beta_n e_S^(n,*) B_h (Y_n,Y_n),
+  & overline(partial)_tau bold(e)_(bold(u))^n+A_h bold(e)_(bold(u))^(n,*) \
+  & quad =R_(bold(u))^n-beta_n zeta_n D_n-beta_n e_S^(n,*) B_h (Y_n,Y_n),
 $ <eq-error-velocity>
 $
   & overline(partial)_tau e_S^n+frac(1, T) e_S^(n,*) \
   & quad =R_S^n+beta_n lr(⟨D_n,q_n⟩)
-    +beta_n lr(⟨B_h (Y_n,Y_n),bold(e)_(bold(v))^(n,*)⟩),
+    +beta_n lr(⟨B_h (Y_n,Y_n),bold(e)_(bold(u))^(n,*)⟩),
 $ <eq-error-scalar>
 where the velocity error splitting is arranged so that the exact scalar
 $zeta_n$ multiplies $D_n$.
 
-Let $J_n^"err"=norm(bold(e)_(bold(v))^n-bold(e)_(bold(v))^(n-1))^2+abs(e_S^n-e_S^(n-1))^2$
+Let $J_n^"err"=norm(bold(e)_(bold(u))^n-bold(e)_(bold(u))^(n-1))^2+abs(e_S^n-e_S^(n-1))^2$
 for $n=1,2$ and $J_n^"err"=0$ for $n>=3$. Testing @eq-error-velocity by
-$2tau_n bold(e)_(bold(v))^(n,*)$, multiplying @eq-error-scalar by
+$2tau_n bold(e)_(bold(u))^(n,*)$, multiplying @eq-error-scalar by
 $2tau_n e_S^(n,*)$, and adding gives
 $
   & cal(E)^n-cal(E)^(n-1)+J_n^"err" \
-  & quad +2tau_n norm(bold(e)_(bold(v))^(n,*))_1^2
+  & quad +2tau_n norm(bold(e)_(bold(u))^(n,*))_1^2
     +frac(2tau_n, T) abs(e_S^(n,*))^2 \
-  & quad =2tau_n lr((lr(⟨R_(bold(v))^n,bold(e)_(bold(v))^(n,*)⟩)+R_S^n e_S^(n,*))) \
-  & quad quad -2tau_n beta_n zeta_n lr(⟨D_n,bold(e)_(bold(v))^(n,*)⟩)
+  & quad =2tau_n lr((lr(⟨R_(bold(u))^n,bold(e)_(bold(u))^(n,*)⟩)+R_S^n e_S^(n,*))) \
+  & quad quad -2tau_n beta_n zeta_n lr(⟨D_n,bold(e)_(bold(u))^(n,*)⟩)
     +2tau_n beta_n e_S^(n,*) lr(⟨D_n,q_n⟩),
 $ <eq-joint-identity>
 in which the terms involving $e_S^(n,*) B_h (Y_n,Y_n)$ cancel identically.
@@ -1912,7 +1921,7 @@ Young's inequality and absorbing into the viscous dissipation and positive
 scalar damping $1/T$ produces
 $
   & cal(E)^n-cal(E)^(n-1)+J_n^"err"
-    +tau_n norm(bold(e)_(bold(v))^(n,*))_1^2+frac(tau_n, T) abs(e_S^(n,*))^2 \
+    +tau_n norm(bold(e)_(bold(u))^(n,*))_1^2+frac(tau_n, T) abs(e_S^(n,*))^2 \
   & quad <=C tau_n lr((rho_n^2+norm(D_n)_(-1,h)^2)),
 $ <eq-joint-inequality>
 with a constant depending on $T$ but independent of the numerical velocity.
@@ -1923,15 +1932,15 @@ analyzing the velocity and scalar errors jointly.
 
 At the first step, $d_1=0$ and hence $D_1=0$, so @eq-joint-inequality and
 @eq-residual-point give
-$ cal(E)^1+delta norm(bold(e)_(bold(v))^1)_1^2+frac(delta, T) abs(e_S^1)^2<=C delta. $
-In particular, $cal(E)^1<=C delta$ and $norm(bold(e)_(bold(v))^1)_1<=C$, whence
-$norm(bold(v)_h^1)_1<=C$. At the second step, writing
-$ D_2=B_h (bold(e)_(bold(v))^1,bold(v)_h (t_1))+B_h (bold(v)_h^1,bold(e)_(bold(v))^1) $
+$ cal(E)^1+delta norm(bold(e)_(bold(u))^1)_1^2+frac(delta, T) abs(e_S^1)^2<=C delta. $
+In particular, $cal(E)^1<=C delta$ and $norm(bold(e)_(bold(u))^1)_1<=C$, whence
+$norm(bold(u)_h^1)_1<=C$. At the second step, writing
+$ D_2=B_h (bold(e)_(bold(u))^1,bold(u)_h (t_1))+B_h (bold(u)_h^1,bold(e)_(bold(u))^1) $
 and applying @eq-B111 gives $norm(D_2)_(-1,h)<=C$ without invoking any inverse
 inequality. Summing @eq-joint-inequality over $n=1,2$ therefore yields
 $
   cal(E)^1+cal(E)^2
-  +sum_(n=1)^2 tau_n (norm(bold(e)_(bold(v))^n)_1^2+frac(1, T) abs(e_S^n)^2)
+  +sum_(n=1)^2 tau_n (norm(bold(e)_(bold(u))^n)_1^2+frac(1, T) abs(e_S^n)^2)
   <=C delta<=C tau^4.
 $ <eq-startup-errors>
 Notice that @eq-startup-errors already gives the required $O(tau^2)$ $L^2$
@@ -1940,7 +1949,7 @@ $O(delta)$ startup bound is unnecessary.
 
 == A localized energy estimate
 
-For brevity we write $e_j=bold(e)_(bold(v))^j$,
+For brevity we write $e_j=bold(e)_(bold(u))^j$,
 $overline(e)_j=(e_j+e_(j-1))/2$, $p=4alpha-3$, and $mu=p/2$, and recall the
 cumulative dissipation $cal(D)_m$ from @uc-dissipation. The following discrete
 Gronwall bound serves both divergence regimes: whenever
@@ -1952,7 +1961,7 @@ holds with $a_n,b_n>=0$, we have for every $2<=j<=m$,
 $
   max_(0<=i<=j) cal(E)^i+cal(D)_j
   <=C exp(C sum_(n=3)^j tau_n a_n)
-    lr((tau^4 sigma(t_j)^p+sum_(n=3)^j tau_n b_n)).
+  lr((tau^4 sigma(t_j)^p+sum_(n=3)^j tau_n b_n)).
 $ <eq-prefix-energy>
 To see this, set $Z_j=max_(0<=i<=j) (cal(E)^i+cal(D)_i)$ with $cal(D)_0=0$.
 Adding the accumulated past dissipation to @eq-joint-inequality yields
@@ -1997,7 +2006,7 @@ with a constant independent of $m$, $h$, and $tau$.
 == From midpoint dissipation to nodal errors <sec-nodal-closure>
 
 #proof[
-  We now prove @thm-original. Let $tau<=min(1,T)$; since $tau$ is the largest
+  We now prove @thm-original. Let $tau<=min(1, T)$; since $tau$ is the largest
   step size, both startup nodes satisfy $t_1,t_2 in [0,2tau]$. We first extract
   an $H^1$ tail estimate from the prefix bound @eq-localized-induction, and
   then close the induction separately for the two divergence regimes.
@@ -2013,7 +2022,7 @@ with a constant independent of $m$, $h$, and $tau$.
   and Cauchy–Schwarz therefore implies
   $
     sum_(n in I_s) norm(overline(e)_n)_1<=C tau s^((p+1-2alpha)/2)
-      =C tau s^(alpha-1).
+    =C tau s^(alpha-1).
   $
   Summing over the geometric sequence of blocks $I_s,I_(2s),I_(4s),dots$
   converges because $alpha<1$, giving
@@ -2033,7 +2042,7 @@ with a constant independent of $m$, $h$, and $tau$.
   Thus @eq-D-majorant holds through $m$ with $b_n=0$ and
   $a_n=C(sigma(t_(n-2))^(-1/2)+K^2)$, so @eq-prefix-energy produces
   @eq-localized-induction with prefactor $C exp(C K^2 t_j)$, where $C$ is
-  independent of $K$, $h$, and $tau$. Set $s_0=min(T,K^(-2))$. Up to time
+  independent of $K$, $h$, and $tau$. Set $s_0=min(T, K^(-2))$. Up to time
   $s_0$, the exponential prefactor is bounded independently of $K$, so Step 1
   (combined with startup) yields a $K$-independent bound
   $norm(e_j)_1<=C_*$ for all $t_j<=s_0$. We fix $K>2C_*+1$ and restrict $tau$
@@ -2058,7 +2067,7 @@ with a constant independent of $m$, $h$, and $tau$.
   @eq-localized-induction at $ell$ and @eq-midpoint-tail with $s=2tau$ gives
   $
     norm(u_j)<=C tau^(2+mu), & quad norm(u_j)_1<=C, \
-    norm(w_j)<=C tau^2, & quad norm(w_j)_1<=C tau^alpha,
+         norm(w_j)<=C tau^2, & quad norm(w_j)_1<=C tau^alpha,
   $ <eq-two-errors>
   where the $L^2$ bound on $w_j$ follows from $w_j=e_j-u_j$. Thus the
   potentially oscillatory initial-layer mode $u_j$ enjoys an extra $tau^mu$
@@ -2072,12 +2081,13 @@ with a constant independent of $m$, $h$, and $tau$.
   $B_h (a,a)$, $B_h (a,b)$, and $B_h (b,a)$, and apply @eq-B-product to
   $B_h (b,b)$ as well. Setting $epsilon=mu/4$ gives
   $
-    norm(B_h (a+b,a+b))_(-1,h)
-    & <=C_epsilon norm(a)^(1-epsilon)norm(a)_1^epsilon
-       (norm(a)_1+norm(b)_1) \
-    & quad +C_epsilon norm(b)^(1-epsilon)norm(b)_1^(1+epsilon) \
-    & <=C_epsilon lr((tau^((2+mu)(1-epsilon))
-         +tau^(2(1-epsilon)+alpha(1+epsilon)))).
+    norm(B_h (a+b,a+b))_(-1,h) & <=C_epsilon norm(a)^(1-epsilon)norm(a)_1^epsilon
+                                 (norm(a)_1+norm(b)_1) \
+                               & quad +C_epsilon norm(b)^(1-epsilon)norm(b)_1^(1+epsilon) \
+                               & <=C_epsilon lr(
+                                   (tau^((2+mu)(1-epsilon))
+                                     +tau^(2(1-epsilon)+alpha(1+epsilon)))
+                                 ).
   $ <eq-quadratic-improvement>
   Both exponents exceed $2$: their excesses over $2$ are $mu(2-mu)/4$ and
   $alpha-(2-alpha)mu/4$, both strictly positive because $0<mu<1/2$ and
@@ -2097,10 +2107,8 @@ with a constant independent of $m$, $h$, and $tau$.
   in $H^1$ and $abs(Sigma_n)<=C$ by @prop-energy, the discrete equations and
   @eq-B111 immediately imply
   $
-    norm(overline(partial)_tau bold(v)_h^n)_(-1,h)
-    & <=norm(Q_n)_1+C norm(Y_n)_1^2<=C, \
-    abs(overline(partial)_tau S_h^n)
-    & <=abs(Sigma_n)/T+C norm(Y_n)_1^2 norm(Q_n)_1<=C,
+    norm(overline(partial)_tau bold(u)_h^n)_(-1,h) & <=norm(Q_n)_1+C norm(Y_n)_1^2<=C, \
+                  abs(overline(partial)_tau S_h^n) & <=abs(Sigma_n)/T+C norm(Y_n)_1^2 norm(Q_n)_1<=C,
   $
   which proves @uc-time-stability (and, upon summing the squares weighted by
   $tau_n$, the corresponding time-integrated bounds).
@@ -2120,10 +2128,10 @@ Here $Lambda_h$ is guaranteed to be uniformly bounded by @uc-nodal-stability
 for sufficiently small $tau$, while $Gamma_h$ tracks stronger spatial norms.
 
 #statement([Theorem], title: [Error estimate controlled by the numerical history])[
-  Assume the spatial hypotheses of @sec-space, $bold(v)^0 in dot(bold(X))$,
+  Assume the spatial hypotheses of @sec-space, $bold(u)^0 in dot(bold(X))$,
   the initialization of @sec-scheme, and the mesh assumptions
   @eq-alpha–@eq-grading with the stated step-ratio bounds. For
-  $0<tau<=min(1,T)$, define
+  $0<tau<=min(1, T)$, define
   $
     cal(R)_h=cases(
       Lambda_h & "when " dot(bold(X))_h subset dot(bold(X)),
@@ -2139,7 +2147,7 @@ for sufficiently small $tau$, while $Gamma_h$ tracks stronger spatial norms.
   $ <hist-error-bound>
   Consequently, for every $1<=n<=N$,
   $
-    & norm(bold(v)(t_n)-bold(v)_h^n)
+    & norm(bold(u)(t_n)-bold(u)_h^n)
       <=C_0 h^2 sigma(t_n)^(-1/2)+C_0 exp(C_1 cal(R)_h)tau^2, \
     & abs(exp(-t_n/T)-S_h^n)
       <=C_0 exp(C_1 cal(R)_h)tau^2.
@@ -2177,13 +2185,13 @@ for sufficiently small $tau$, while $Gamma_h$ tracks stronger spatial norms.
 ]
 
 Note that the unconditional energy identity @eq-energy-CN controls the midpoint
-averages $overline(bold(v))_h^n$, whereas the history quantity @hist-history
-involves the extrapolated predictors $tilde(bold(v))_h^n$; the two differ by
+averages $overline(bold(u))_h^n$, whereas the history quantity @hist-history
+involves the extrapolated predictors $tilde(bold(u))_h^n$; the two differ by
 $tau_n/2$ times the difference of consecutive discrete time difference
 quotients,
 $
-  tilde(bold(v))_h^n-overline(bold(v))_h^n
-  =tau_n/2 lr((overline(partial)_tau bold(v)_h^(n-1)-overline(partial)_tau bold(v)_h^n)), quad n>=3.
+  tilde(bold(u))_h^n-overline(bold(u))_h^n
+  =tau_n/2 lr((overline(partial)_tau bold(u)_h^(n-1)-overline(partial)_tau bold(u)_h^n)), quad n>=3.
 $ <hist-average-extrapolation>
 In @sec-nodal-closure, uniform nodal $H^1$ control
 was recovered by summing localized midpoint errors. Incorporating the two
@@ -2192,18 +2200,18 @@ for controlling the strong norms of the numerical solution.
 
 #block(breakable: false)[
   #statement([Proposition], title: [Strong stability under a full numerical-history bound])[
-    With $Y_1=bold(v)_h^0$, $Y_2=bold(v)_h^1$, and $Y_n=tilde(bold(v))_h^n$ for
+    With $Y_1=bold(u)_h^0$, $Y_2=bold(u)_h^1$, and $Y_n=tilde(bold(u))_h^n$ for
     $n>=3$, define
     $ hat(Gamma)_h=sum_(n=1)^N tau_n M(Y_n)^2. $ <hist-full-Gamma>
     Under the same spatial and temporal assumptions, there exist constants
     $C_0,C_1>0$, independent of $h$, $tau$, $N$, and the numerical history,
     such that
     $
-      & max_(0<=n<=N) (norm(bold(v)_h^n)_1^2+abs(S_h^n)^2) \
-      & quad +sum_(n=1)^2 tau_n norm(A_h bold(v)_h^n)^2
-        +sum_(n=3)^N tau_n norm(A_h overline(bold(v))_h^n)^2 \
+      & max_(0<=n<=N) (norm(bold(u)_h^n)_1^2+abs(S_h^n)^2) \
+      & quad +sum_(n=1)^2 tau_n norm(A_h bold(u)_h^n)^2
+        +sum_(n=3)^N tau_n norm(A_h overline(bold(u))_h^n)^2 \
       & quad +sum_(n=1)^N tau_n
-        (norm(overline(partial)_tau bold(v)_h^n)^2+abs(overline(partial)_tau S_h^n)^2)
+        (norm(overline(partial)_tau bold(u)_h^n)^2+abs(overline(partial)_tau S_h^n)^2)
         <=C_0 exp(C_1 hat(Gamma)_h).
     $ <hist-strong-bound>
     In particular, a uniform bound on $hat(Gamma)_h$ implies the displayed
@@ -2220,8 +2228,8 @@ for controlling the strong norms of the numerical solution.
     <=C norm(Y_n)_(L^infinity)norm(Y_n)_1
     <=C M(Y_n)norm(Y_n)_1.
   $ <hist-strong-load>
-  Write $H_n=norm(bold(v)_h^n)_1^2$ and $omega_n=M(Y_n)^2$, and let $J_(1,n)$ be
-  $norm(bold(v)_h^n-bold(v)_h^(n-1))_1^2$ for $n=1,2$ and $0$ for $n>=3$.
+  Write $H_n=norm(bold(u)_h^n)_1^2$ and $omega_n=M(Y_n)^2$, and let $J_(1,n)$ be
+  $norm(bold(u)_h^n-bold(u)_h^(n-1))_1^2$ for $n=1,2$ and $0$ for $n>=3$.
   Since @prop-energy uniformly bounds $abs(Sigma_n)$ and $norm(Q_n)$, testing
   the discrete velocity equation by $2tau_n A_h Q_n$ and applying Young's
   inequality gives
@@ -2239,7 +2247,7 @@ for controlling the strong norms of the numerical solution.
   history values, iterating without any step-size smallness assumption and
   invoking @eq-Ph-stable yields
   $
-    max_(0<=n<=N)norm(bold(v)_h^n)_1^2
+    max_(0<=n<=N)norm(bold(u)_h^n)_1^2
     <=H_0 exp(C hat(Gamma)_h)
     <=C exp(C hat(Gamma)_h).
   $ <hist-H1-bound>
@@ -2260,7 +2268,7 @@ for controlling the strong norms of the numerical solution.
 
   Finally, from the discrete velocity and scalar equations we read off
   $
-    norm(overline(partial)_tau bold(v)_h^n)^2
+    norm(overline(partial)_tau bold(u)_h^n)^2
     <=C(norm(A_h Q_n)^2+norm(G_n)^2),
   $ <hist-velocity-time>
   $
@@ -2277,7 +2285,7 @@ Because $Gamma_h$ begins at $n=3$ whereas @hist-strong-bound involves all
 steps, bounding the full discrete Stokes sum requires isolating the two startup
 convective loads. Note also that @prop-history-strong provides a sufficient
 condition for strong stability rather than asserting an a priori uniform bound
-on $hat(Gamma)_h$ itself, whose first term $delta M(bb(P)_h bold(v)^0)^2$
+on $hat(Gamma)_h$ itself, whose first term $delta M(bb(P)_h bold(u)^0)^2$
 probes the unfiltered initial projection in $W^(1,4)$.
 
 = Strong stability of the numerical solution <sec-strong>
@@ -2285,7 +2293,7 @@ probes the unfiltered initial projection in $W^(1,4)$.
 == Spectral bands and the initial convective load
 
 #proof[
-  We now prove @thm-main. Write $V_n=bold(v)_h^n$, $U_n=bold(v)_h (t_n)$,
+  We now prove @thm-main. Write $V_n=bold(u)_h^n$, $U_n=bold(u)_h (t_n)$,
   $e_n=U_n-V_n$, and $G_n=B_h (Y_n,Y_n)$. By @thm-original and the step-ratio
   bounds, $norm(Y_n)_1<=C$ for every $n$, and @prop-energy gives
   $abs(beta_n Sigma_n)<=C$.
@@ -2310,9 +2318,8 @@ probes the unfiltered initial projection in $W^(1,4)$.
   vanishes if $s>=t_j$). Applying the two inequalities of @eq-band-agmon
   separately and using $tau asymp delta^(1-alpha)$ gives
   $
-    norm(P_lambda e_j)_(L^infinity)
-    & <=C (sqrt(lambda) tau^2 s^mu + tau s^(alpha-1)) \
-    & <=C ((lambda delta)^(2(1-alpha))+(lambda delta)^(1-alpha)),
+    norm(P_lambda e_j)_(L^infinity) & <=C (sqrt(lambda) tau^2 s^mu + tau s^(alpha-1)) \
+                                    & <=C ((lambda delta)^(2(1-alpha))+(lambda delta)^(1-alpha)),
   $ <eq-band-low>
   which is summable over $lambda delta<=1$ since both exponents are positive.
 
@@ -2334,7 +2341,7 @@ probes the unfiltered initial projection in $W^(1,4)$.
   $L_n=I+theta_n tau_n A_h$, we rewrite the scheme as the endpoint recurrence
   $
     V_n=L_n^(-1)(I-(1-theta_n) tau_n A_h)V_(n-1)
-       -tau_n beta_n Sigma_n L_n^(-1) G_n.
+    -tau_n beta_n Sigma_n L_n^(-1) G_n.
   $
   On the spectral band $[lambda,2lambda)$, the homogeneous amplification factor
   has modulus at most $1$ for every $n$ and is bounded by $(1+delta lambda)^(-1)$
@@ -2373,10 +2380,10 @@ probes the unfiltered initial projection in $W^(1,4)$.
   reducing the mesh-independent threshold if necessary gives
   #unnum[$
     cal(S)_N >= sum_(n=1)^N tau_n abs(overline(partial)_tau S_h^n)^2
-      >= frac(abs(S_h^N-1)^2,T) >= frac((1-exp(-1))^2,4T).
+    >= frac(abs(S_h^N-1)^2, T) >= frac((1-exp(-1))^2, 4T).
   $]
   Combining these two lower bounds proves @eq-initial-criterion. All
-  estimates above use only an upper bound for $norm(bold(v)^0)_1$.
+  estimates above use only an upper bound for $norm(bold(u)^0)_1$.
   Finally, by Poincaré's inequality and @eq-inverse, the spectrum of $A_h$
   lies in $[c,C h^(-2)]$ and therefore intersects at most $C(1+abs(ln h))$
   dyadic bands. Applying Cauchy–Schwarz to @eq-band-agmon over these bands and
@@ -2401,19 +2408,19 @@ $cal(G)_h (u)=B_h (bb(P)_h u,bb(P)_h u)$. Both subsections use exact mass
 projection and the spatial estimates of @sec-space.
 
 #block(breakable: false)[
-#statement([Theorem], title: [Sharp order for the fixed singular velocity])[
-  The velocity in @eq-rough-datum belongs to $dot(bold(X))$. Under the
-  spatial assumptions of @sec-space, in either divergence regime,
-  $
-    norm(cal(G)_h (u_0))^2 asymp L^(1/3).
-  $ <eq-rough-order>
-  Under the time-mesh and small-step assumptions of @thm-main with
-  $bold(v)^0=u_0$ and zero forcing, $cal(S)_N asymp 1+delta L^(1/3)$.
-  Thus $delta L^(1/3)=O(1)$ is necessary and sufficient for boundedness
-  of the strong sum for this datum. On every such fixed time grid the
-  sum diverges as $h arrow 0$, while @uc-nodal-stability and @eq-main-nodes
-  remain uniform in $h$.
-] <thm-rough>
+  #statement([Theorem], title: [Sharp order for the fixed singular velocity])[
+    The velocity in @eq-rough-datum belongs to $dot(bold(X))$. Under the
+    spatial assumptions of @sec-space, in either divergence regime,
+    $
+      norm(cal(G)_h (u_0))^2 asymp L^(1/3).
+    $ <eq-rough-order>
+    Under the time-mesh and small-step assumptions of @thm-main with
+    $bold(u)^0=u_0$ and zero forcing, $cal(S)_N asymp 1+delta L^(1/3)$.
+    Thus $delta L^(1/3)=O(1)$ is necessary and sufficient for boundedness
+    of the strong sum for this datum. On every such fixed time grid the
+    sum diverges as $h arrow 0$, while @uc-nodal-stability and @eq-main-nodes
+    remain uniform in $h$.
+  ] <thm-rough>
 ]
 
 #proof[
@@ -2443,7 +2450,7 @@ projection and the spatial estimates of @sec-space.
   $w_j=nabla^perp [rho(x)sin(2theta)]$, extended by zero off its annulus.
   The first two derivatives of $rho$ vanish at both endpoints, so
   $w_j in dot(bold(X)) inter H^2 (Omega)^2$. The scaled polar components
-  $r w_j=(2rho cos(2theta),rho' sin(2theta))$ give, since $frac(dif r,r)=-dif s$,
+  $r w_j=(2rho cos(2theta),rho' sin(2theta))$ give, since $frac(dif r, r)=-dif s$,
   #unnum[$
     norm(w_j)^2=D^2:=pi integral_0^1 (4rho^2+(rho')^2) dif x>0, quad
     norm(w_j)_(H^2)+norm(w_j)_(W^(1,infinity))<=C exp(2j).
@@ -2455,19 +2462,19 @@ projection and the spatial estimates of @sec-space.
   *The convective moment.* For $a=(u_0 dot nabla)u_0$, differentiating the
   polar components, including the derivatives of the frame, gives
   #unnum[$
-    r a_r &= -F F' cos(2theta)-(F')^2 sin^2 theta, quad
-    r a_theta = ((F')^2-F F'') sin(2theta)/2.
+    r a_r & = -F F' cos(2theta)-(F')^2 sin^2 theta, quad
+            r a_theta = ((F')^2-F F'') sin(2theta)/2.
   $]
   Since $nabla dot u_0=0$, angular integration now yields
   $
     b(u_0,u_0,w_j)=pi integral_0^1
-      lr([rho(-2F F'+(F')^2)+rho'/2 ((F')^2-F F'')]) dif x,
+    lr([rho(-2F F'+(F')^2)+rho'/2 ((F')^2-F F'')]) dif x,
   $ <eq-rough-moment>
   with $F$ and its derivatives evaluated at $s=j+2+x$. Uniformly on
   $0<=x<=1$, $j^(1/3) F F' arrow 1/3$ and
   $j^(1/3)((F')^2+abs(F F'')) arrow 0$. Thus
   #unnum[$
-    j^(1/3)b(u_0,u_0,w_j) arrow -frac(2pi,3) integral_0^1 rho(x) dif x<0.
+    j^(1/3)b(u_0,u_0,w_j) arrow -frac(2pi, 3) integral_0^1 rho(x) dif x<0.
   $]
 
   *Passage to the discrete load.* Write $p=bb(P)_h u_0$, $d=p-u_0$.
@@ -2522,8 +2529,8 @@ projection and the spatial estimates of @sec-space.
   theorem gives $abs(F(s)-F(L))<=C(s-L)L^(-2/3)$. Differentiating the
   cutoff product and using the bounds on $F$ gives
   #unnum[$
-    abs(F-f)+abs(F'-f') &<=C(1+s-L)L^(-2/3) && (s>=L), \
-    abs(f) &<=C s^(1/3), quad J(f)<=C s^(-2/3) quad && (2<=s<=L+1).
+    abs(F-f)+abs(F'-f') & <=C(1+s-L)L^(-2/3)                      && (s>=L), \
+                 abs(f) & <=C s^(1/3), quad J(f)<=C s^(-2/3) quad && (2<=s<=L+1).
   $]
   Indeed derivatives of $chi$ occur only in the unit transition interval,
   where $s asymp L$ and the increment of $F$ is $O(L^(-2/3))$.
@@ -2535,17 +2542,21 @@ projection and the spatial estimates of @sec-space.
   Changing variables to $x=s-L$ in the inner disk gives
   #unnum[$
     norm(u_0-v)^2 <= C h^2 d_L^2 integral_0^infinity exp(-2x)(1+x)^2 dif x
-      <= C h^2 d_L^2.
+    <= C h^2 d_L^2.
   $]
   On the fixed outer annulus $1<s<2$ all derivatives are bounded.
   Using $norm(v)_(H^2)<=C norm(nabla^2 v)$ for zero boundary values,
   polar integration gives
   #unnum[$
-    h^2 norm(v)_(H^2)^2 &<= C lr((h^2+
-      integral_2^(L+1) exp(2(s-L)) s^(-4/3) dif s)) <= C d_L^2, \
-    norm(abs(v) thin abs(nabla v))^2 &<= C lr((1+
-      integral_2^(L+1) s^(-2/3) dif s)) <= C L^(1/3), quad
-    norm(v)_(L^infinity)<=C L^(1/3).
+                 h^2 norm(v)_(H^2)^2 & <= C lr(
+                                         (h^2+
+                                           integral_2^(L+1) exp(2(s-L)) s^(-4/3) dif s)
+                                       ) <= C d_L^2, \
+    norm(abs(v) thin abs(nabla v))^2 & <= C lr(
+                                         (1+
+                                           integral_2^(L+1) s^(-2/3) dif s)
+                                       ) <= C L^(1/3), quad
+                                       norm(v)_(L^infinity)<=C L^(1/3).
   $]
   For the first integral, the part below $L/2$ is $O(exp(-L))$
   since $s^(-4/3)$ is integrable at infinity. Above $L/2$ the power is
@@ -2566,9 +2577,11 @@ projection and the spatial estimates of @sec-space.
   $abs(p) thin abs(nabla p)<=abs(e) thin abs(nabla p)+abs(v) thin abs(nabla e)+abs(v) thin abs(nabla v)$,
   contraction of its mass projection gives
   #unnum[$
-    norm(G_1) &<= C lr((norm(e)_(L^4) norm(nabla p)_(L^4)
-        +norm(v)_(L^infinity) norm(e)_1 + norm(abs(v) thin abs(nabla v)))) \
-      &<= C (d_L + L^(1/3)d_L + L^(1/6)) <= C L^(1/6).
+    norm(G_1) & <= C lr(
+                  (norm(e)_(L^4) norm(nabla p)_(L^4)
+                    +norm(v)_(L^infinity) norm(e)_1 + norm(abs(v) thin abs(nabla v)))
+                ) \
+              & <= C (d_L + L^(1/3)d_L + L^(1/6)) <= C L^(1/6).
   $]
   Squaring proves the upper bound in @eq-rough-order. The assertion for
   $cal(S)_N$ follows from @eq-initial-criterion.
@@ -2588,22 +2601,22 @@ the strong sum for initial velocity $u$ and zero body force. The next result
 distinguishes the supremum over $cal(U)$ from the limit for one fixed datum.
 
 #block(breakable: false)[
-#statement([Theorem], title: [Sharp uniform logarithmic order])[
-  Under the spatial hypotheses of @thm-rough, for both divergence regimes,
-  $
-    sup_(u in cal(U)) norm(cal(G)_h (u))^2 asymp L, quad
-    norm(cal(G)_h (u))^2=o(L) quad "for each fixed" u in dot(bold(X)).
-  $ <eq-ball-order>
-  Under the grading assumptions of @thm-main, for sufficiently small $tau$
-  independently of $h$ and $u in cal(U)$,
-  $
-    sup_(u in cal(U)) cal(S)_N (u) asymp 1+delta L.
-  $ <eq-ball-strong>
-  Along any such sequence with $h arrow 0$, the following are equivalent:
-  $delta L$ stays bounded, the strong sum stays uniformly bounded on
-  $cal(U)$, and the strong sum stays bounded for each fixed $u in cal(U)$
-  with a bound allowed to depend on $u$.
-] <thm-ball>
+  #statement([Theorem], title: [Sharp uniform logarithmic order])[
+    Under the spatial hypotheses of @thm-rough, for both divergence regimes,
+    $
+      sup_(u in cal(U)) norm(cal(G)_h (u))^2 asymp L, quad
+      norm(cal(G)_h (u))^2=o(L) quad "for each fixed" u in dot(bold(X)).
+    $ <eq-ball-order>
+    Under the grading assumptions of @thm-main, for sufficiently small $tau$
+    independently of $h$ and $u in cal(U)$,
+    $
+      sup_(u in cal(U)) cal(S)_N (u) asymp 1+delta L.
+    $ <eq-ball-strong>
+    Along any such sequence with $h arrow 0$, the following are equivalent:
+    $delta L$ stays bounded, the strong sum stays uniformly bounded on
+    $cal(U)$, and the strong sum stays bounded for each fixed $u in cal(U)$
+    with a bound allowed to depend on $u$.
+  ] <thm-ball>
 ]
 
 #proof[
@@ -2659,7 +2672,7 @@ distinguishes the supremum over $cal(U)$ from the limit for one fixed datum.
   There $F_m=s/sqrt(m)$, $F'_m=1/sqrt(m)$ and $F''_m=0$. Substitution
   into @eq-rough-moment and $integral_0^1 rho' dif x=0$ give
   #unnum[$
-    b(u_m,u_m,w_j)=-frac(pi,m) integral_0^1 (2j+3+2x)rho(x) dif x
+    b(u_m,u_m,w_j)=-frac(pi, m) integral_0^1 (2j+3+2x)rho(x) dif x
     <= -pi integral_0^1 rho(x) dif x < 0.
   $]
   The constant in @eq-rough-transfer is uniform in $m$ because the
@@ -2685,7 +2698,7 @@ distinguishes the supremum over $cal(U)$ from the limit for one fixed datum.
   values in the space of bounded linear operators. The domain
   $dot(bold(X))$ is a closed subspace of $bold(X)$ and hence complete.
   Thus $sup_i norm(P_i)_"op"<infinity$, so the diagonal
-  $Q_i (u,u)=frac(1,2)P_i (u,u)$ is uniformly bounded on $cal(U)$.
+  $Q_i (u,u)=frac(1, 2)P_i (u,u)$ is uniformly bounded on $cal(U)$.
   The lower bound in @eq-ball-order forces $sup_i delta_i L_i<infinity$,
   where $L_i=ln(1/h_i)$.
 ]
@@ -2707,8 +2720,8 @@ Extending the interval-averaging operator $I_n$ from @sec-consistency, we
 define $I_n f in bold(X)'$ for an integrable weak load
 $f in L^1 (0,T;bold(X)')$ by
 $
-  lr(⟨I_n f,v⟩)=frac(1,tau_n) integral_(t_(n-1))^(t_n)
-    lr(⟨f(t),v⟩) dif t, quad v in bold(X),
+  lr(⟨I_n f,v⟩)=frac(1, tau_n) integral_(t_(n-1))^(t_n)
+  lr(⟨f(t),v⟩) dif t, quad v in bold(X),
 $
 and for a finite $L^2 (Omega)^2$-valued (or $bold(X)'$-valued) Borel measure
 $mu$ on $(0,T]$ by
@@ -2734,7 +2747,7 @@ the momentum equations in @eq-startup and @eq-CN while keeping the scalar
 equation unchanged. In the two-solve elimination @eq-elimination, only the
 first linear solve changes, becoming
 $
-  a=L_n^(-1)(bold(v)_h^(n-1)+theta_n tau_n F_n),
+  a=L_n^(-1)(bold(u)_h^(n-1)+theta_n tau_n F_n),
 $ <eq-force-solve>
 with the denominator untouched. Subtraction yields uniqueness just as in
 @prop-energy, since both equations continue to pair with the same velocity
@@ -2753,10 +2766,14 @@ stage $Q_n$.
   terms in @eq-energy-BE (and zero on Crank–Nicolson steps), we have
   $
     & max_(0<=j<=m) E^j+
-      sum_(n=1)^m lr((J_n^V+tau_n norm(Q_n)_1^2+
-        (2tau_n)/T abs(Sigma_n)^2)) \
-    & quad <=C lr((E^0+abs(f_0)((0,t_m])^2
-                  +norm(f_1)_(L^2 (0,t_m;bold(X)'))^2)),
+      sum_(n=1)^m lr(
+        (J_n^V+tau_n norm(Q_n)_1^2+
+          (2tau_n)/T abs(Sigma_n)^2)
+      ) \
+    & quad <=C lr(
+        (E^0+abs(f_0)((0,t_m])^2
+          +norm(f_1)_(L^2 (0,t_m;bold(X)'))^2)
+      ),
   $ <eq-forced-stability>
   where one may take the infimum over all such decompositions $f=f_0+f_1$. In
   particular, energy stability holds for integrable $L^2$ loads and for
@@ -2776,14 +2793,14 @@ stage $Q_n$.
 
 #statement([Proposition], title: [Two-sided strong estimate for arbitrary loads])[
   For any sequence of discrete loads $F_n in dot(bold(X))_h$, write
-  $V_n=bold(v)_h^n$, $G_n=B_h (Y_n,Y_n)$, and $D_n^S=overline(partial)_tau S_h^n$,
+  $V_n=bold(u)_h^n$, $G_n=B_h (Y_n,Y_n)$, and $D_n^S=overline(partial)_tau S_h^n$,
   and set
   $
     cal(W)_m=sum_(n=1)^m tau_n lr((norm(F_n-beta_n Sigma_n G_n)^2+abs(D_n^S)^2)).
   $
   With $cal(S)_m$ denoting the sum in @eq-main-strong truncated at $m$,
   $
-    & cal(S)_m+norm(V_m)_1^2+sum_(n=1)^(min(2,m)) norm(V_n-V_(n-1))_1^2
+    & cal(S)_m+norm(V_m)_1^2+sum_(n=1)^(min(2, m)) norm(V_n-V_(n-1))_1^2
       =norm(V_0)_1^2+cal(W)_m, \
     & 1/2 cal(W)_m<=cal(S)_m<=norm(V_0)_1^2+cal(W)_m.
   $ <eq-effective-load>
@@ -2837,7 +2854,7 @@ $a'=c+d$ on $(0,T)$ satisfying
 $
   & integral_0^T t^2 (norm(a)^2+norm(b)^2) dif t \
   & quad +integral_0^T t^3 (norm(c)_(bold(X)')^2+norm(b)_1^2+t norm(d)^2) dif t
-  < infinity, quad b(t) in dot(bold(X)) quad "a.e."
+    < infinity, quad b(t) in dot(bold(X)) quad "a.e."
 $ <eq-force-class>
 Notice that only the component $b$ must be solenoidal, and its time derivative
 is never invoked. Two simple sufficient special cases illustrate @eq-force-class:
@@ -2860,9 +2877,11 @@ $t=0$.
   mesh coupling. In place of @uc-time-stability, the discrete time differences
   satisfy
   $
-    max_n lr((norm(overline(partial)_tau bold(v)_h^n-F_n)_(-1,h)
-                  +abs(overline(partial)_tau S_h^n)))<=C, \
-    max_n sigma(t_n)^(1/2) norm(overline(partial)_tau bold(v)_h^n)_(-1,h)<=C.
+    max_n lr(
+      (norm(overline(partial)_tau bold(u)_h^n-F_n)_(-1,h)
+        +abs(overline(partial)_tau S_h^n))
+    )<=C, \
+    max_n sigma(t_n)^(1/2) norm(overline(partial)_tau bold(u)_h^n)_(-1,h)<=C.
   $ <eq-force-time>
   Moreover, with $I_h$ and $cal(S)_N$ as in @thm-main,
   $
@@ -2875,7 +2894,7 @@ $t=0$.
 ] <thm-forced>
 
 #proof[
-  *Step 1 (Weighted semidiscrete derivatives).* Set $U=bold(v)_h$, $y=U'$,
+  *Step 1 (Weighted semidiscrete derivatives).* Set $U=bold(u)_h$, $y=U'$,
   $eta=y'$, and $A=A_h$, with all time derivatives taken on positive-time
   subintervals. For $y+A U+B_h (U,U)=bb(P)_h f$, the standard $L^2$ energy test
   controls $sup_t norm(U)$ and $integral_0^T norm(U)_1^2 dif t$. Testing by
@@ -2938,13 +2957,13 @@ $t=0$.
   eigenfunction Galerkin approximations, since spectral projections contract
   the $H^1$ seminorm on solenoidal fields, so the compactness argument of
   @lem-spatial carries over with the fixed load $f$. Setting
-  $g=f-u_t-(u dot nabla)u$, we have $norm(g(t))<=C t^(-1/2)$ and, since $s g'$
-  is square-integrable (using $M(u)<=C t^(-1/4)$ and @eq-force-y for the
+  $g=f-bold(u)_t-(bold(u) dot nabla)bold(u)$, we have $norm(g(t))<=C t^(-1/2)$ and, since $s g'$
+  is square-integrable (using $M(bold(u))<=C t^(-1/4)$ and @eq-force-y for the
   convective derivative),
   $
     integral_(t/2)^t norm(g'(s)) dif s <= C t^(-1/2).
   $
-  Because $u_t in H^1 (H)$ on compact positive-time subintervals, $g$ is
+  Because $bold(u)_t in H^1 (H)$ on compact positive-time subintervals, $g$ is
   locally absolutely continuous in $H$, and this integral bound is precisely
   what the integration by parts in @lem-spatial requires; the spatial error
   bound @eq-spatial-error therefore follows unchanged.
@@ -2983,12 +3002,10 @@ $t=0$.
   completes @eq-force-criterion.
 ]
 
-In a pointwise divergence-free kernel, both the continuous and discrete
-velocities are unaffected by irrotational (gradient) body forces
-(pressure-robustness @JLMNR2017), so the hypotheses of @thm-forced need hold
-only for some representative of $f$ modulo gradients. For weakly
-divergence-free spaces, by contrast, the full body force enters the spatial
-comparison.
+For weakly divergence-free spaces the spatial comparison uses the full force.
+For pointwise divergence-free spaces the velocity and scalar estimates in
+@thm-forced require only one representative of $f$ modulo gradients to
+satisfy the hypotheses @JLMNR2017. Pressure recovery uses the full load.
 
 == Why energy regularity alone does not give second order
 
@@ -3006,7 +3023,7 @@ extrapolation after $s$ vanishes as well. Integrating over the step $[s,s+k]$
 gives the endpoint error
 $
   V-U(s+k)=(I+k A_h/2)^(-1)
-    lr(( (1/(r+1)-1/2) k^(r+1) A_h z + k^(2r+1)/(2r+1) B_h (z,z) )).
+  lr(( (1/(r+1)-1/2) k^(r+1) A_h z + k^(2r+1)/(2r+1) B_h (z,z) )).
 $
 Dividing by $k^(r+1)$ yields a nonzero limit proportional to $A_h z$, showing
 that even at fixed spatial resolution, exact interval averaging and
@@ -3038,8 +3055,8 @@ loads. We recover the pressure from the full mixed system
 
 == Recovery from the mixed equations
 
-Throughout this section we set $k_n=tau_n$, $V_n=bold(v)_h^n$,
-$U(t)=bold(v)_h (t)$, $u(t)=bold(v)(t)$, $D_n V=(V_n-V_(n-1))/k_n$, and retain
+Throughout this section we set $k_n=tau_n$, $V_n=bold(u)_h^n$,
+$U(t)=bold(u)_h (t)$, $U_n=U(t_n)$, $overline(partial)_tau V_n=(V_n-V_(n-1))/k_n$, and retain
 the half-open step intervals $J_n=(t_(n-1),t_n]$ and interval-averaging
 operator $I_n$ of @sec-force (so $I_n mu=mu(J_n)/k_n$ for a finite measure
 $mu$ on $(0,T]$, while $I_n$ agrees with the usual Lebesgue integral average
@@ -3053,8 +3070,8 @@ identically on $dot(bold(X))_h$ even when $f$ contains atomic measures
 supported at grid nodes $t_j$. Consequently, there exists a unique discrete
 pressure $P^n in Q_h$ satisfying
 $
-  (D_n V,v)+(nabla Q_n,nabla v)+beta_n Sigma_n b(Y_n,Y_n,v)
-       -(P^n,nabla dot v)=lr(⟨ell_n,v⟩)
+  (overline(partial)_tau V_n,v)+(nabla Q_n,nabla v)+beta_n Sigma_n b(Y_n,Y_n,v)
+  -(P^n,nabla dot v)=lr(⟨ell_n,v⟩)
 $ <eq-press-momentum>
 for every $v in bold(X)_h$: the kernel-vanishing residual factors uniquely
 through the $L^2$ projection of $nabla dot v$ onto $Q_h$, which is surjective
@@ -3072,16 +3089,15 @@ whenever $c=theta_n k_n$ is unchanged) for
 $(a,p_a),(d,p_d) in dot(bold(X))_h times Q_h$ satisfying, for every
 $v in bold(X)_h$,
 $
-  L(a,v)-(p_a,nabla dot v)
-    &=(V_(n-1),v)-(lambda-c)(nabla V_(n-1),nabla v)
-       +lambda lr(⟨ell_n,v⟩), \
-  L(d,v)-(p_d,nabla dot v)&=b(Y_n,Y_n,v).
+  L(a,v)-(p_a,nabla dot v) & =(V_(n-1),v)-(lambda-c)(nabla V_(n-1),nabla v)
+                             +lambda lr(⟨ell_n,v⟩), \
+  L(d,v)-(p_d,nabla dot v) & =b(Y_n,Y_n,v).
 $ <eq-press-solves>
 Notice that the full weak functionals $lr(⟨ell_n,v⟩)$ and $b(Y_n,Y_n,v)$ must
 be kept on the right-hand sides; replacing them by $L^2$ pairings with the
 kernel-projected loads $F_n,G_n$ from @eq-elimination and @eq-force-solve would
 discard the pressure contribution of any gradient force. With
-$D_n V=(a-V_(n-1))/lambda-r d$ and $Q_n=V_(n-1)+c D_n V$, subtracting
+$overline(partial)_tau V_n=(a-V_(n-1))/lambda-r d$ and $Q_n=V_(n-1)+c overline(partial)_tau V_n$, subtracting
 $lambda r$ times the second equation from the first and dividing by $lambda$
 recovers @eq-press-momentum with
 $
@@ -3117,13 +3133,15 @@ regularity hypotheses on the full load from @thm-original and @thm-forced.
 
 == A bound on every time window
 
-Set $e_n=u(t_n)-V_n$ and $overline(p)_n=I_n p$, and measure the momentum
+For comparison with the continuous pressure we assume a density
+$p in L^1 (0,T;Q)$ satisfying the averaged momentum equation.
+Set $e_n=bold(u)(t_n)-V_n$ and $overline(p)_n=I_n p$, and measure the momentum
 residual on the _full_ velocity space $bold(X)_h$ by
 $
-  r_n (v) & =(nabla (I_n u-Q_n),nabla v) \
-    & quad + I_n b(u,u,v)-beta_n Sigma_n b(Y_n,Y_n,v), \
-  R_n & =sup_(v in bold(X)_h, v!=0) abs(r_n (v))/norm(v)_1, quad
-  A_n=inf_(q in Q_h) norm(overline(p)_n-q),
+  r_n (v) & =(nabla (I_n bold(u)-Q_n),nabla v) \
+          & quad + I_n b(bold(u),bold(u),v)-beta_n Sigma_n b(Y_n,Y_n,v), \
+      R_n & =sup_(v in bold(X)_h, v!=0) abs(r_n (v))/norm(v)_1, quad
+            A_n=inf_(q in Q_h) norm(overline(p)_n-q),
 $ <eq-press-defect>
 where $A_n$ denotes the scalar best-approximation error on step $n$ (not to be
 confused with the discrete Stokes operator $A_h$). For any step-indexed
@@ -3131,17 +3149,20 @@ sequence $a$, write $norm(a)_(k,l,m)^2=sum_(n=l+1)^m k_n norm(a_n)^2$ and
 $norm(a)_k=norm(a)_(k,0,N)$. Subtracting @eq-press-momentum from the
 step-averaged continuous momentum equation gives
 $
-  (overline(p)_n-P^n,nabla dot v)=(D_n e,v)+r_n (v), quad v in bold(X)_h.
+  (overline(p)_n-P^n,nabla dot v)=(overline(partial)_tau e_n,v)+r_n (v), quad v in bold(X)_h.
 $ <eq-press-subtract>
-The same identity holds when comparing against the semidiscrete mixed Galerkin
-solution $(U,p_h)$, in which case $A_n=0$.
+On each fixed mesh, $f in L^1 (0,T;bold(X)')$ gives $U' in L^1 (0,T;bold(X)_h)$.
+The Galerkin residual vanishes on the kernel, so discrete inf-sup stability
+recovers $p_h in L^1 (0,T;Q_h)$. The same identity holds for $(U,p_h)$ with $A_n=0$.
 
 #statement([Theorem], title: [Pressure on arbitrary windows])[
   For any grid window $0<=l<m<=N$, let
   $cal(P)_(l,m)=integral_(t_l)^(t_m) p(t) dif t-sum_(n=l+1)^m k_n P^n$. Then
   $
-    norm(cal(P)_(l,m)) <= C lr((norm(e_m-e_l)
-      +sqrt(t_m-t_l) norm(R+A)_(k,l,m))).
+    norm(cal(P)_(l,m)) <= C lr(
+      (norm(e_m-e_l)
+        +sqrt(t_m-t_l) norm(R+A)_(k,l,m))
+    ).
   $ <eq-press-window>
   Under @prop-force-trajectory, the purely temporal window error relative to
   the mixed Galerkin pressure $p_h$ satisfies
@@ -3150,10 +3171,12 @@ solution $(U,p_h)$, in which case $A_n=0$.
     <= C tau^2 sigma(t_m)^(2alpha-3/2).
   $ <eq-press-temporal>
   Under @thm-original or @thm-forced (with the full force), setting $H_0=h$,
-  $H_j=min(h,h^2 sigma(t_j)^(-1/2))$ for $j>=1$, and $mu=2alpha-3/2$ gives
+  $H_j=min(h, h^2 sigma(t_j)^(-1/2))$ for $j>=1$, and $mu=2alpha-3/2$ gives
   $
-    norm(cal(P)_(l,m)) <= C lr((H_l+H_m+tau^2 sigma(t_m)^mu
-      +sqrt(t_m-t_l) (h+norm(A)_(k,l,m)))).
+    norm(cal(P)_(l,m)) <= C lr(
+      (H_l+H_m+tau^2 sigma(t_m)^mu
+        +sqrt(t_m-t_l) (h+norm(A)_(k,l,m)))
+    ).
   $ <eq-press-local>
   In particular, with the first-order pressure approximation of @sec-space for
   either divergence regime,
@@ -3168,14 +3191,16 @@ solution $(U,p_h)$, in which case $A_n=0$.
   over $l+1<=n<=m$ with weights $k_n$ and applying discrete inf-sup stability
   to $q_h-sum_(n=l+1)^m k_n P^n$ bounds $norm(cal(P)_(l,m))$ by
   $
-    C lr((norm(e_m-e_l)+sum_(n=l+1)^m k_n R_n+
-      norm(integral_(t_l)^(t_m) p(t) dif t-q_h))).
+    C lr(
+      (norm(e_m-e_l)+sum_(n=l+1)^m k_n R_n+
+        norm(integral_(t_l)^(t_m) p(t) dif t-q_h))
+    ).
   $
   Choosing $q_h$ as the weighted sum of stepwise best $L^2$ approximants and
   applying Cauchy–Schwarz yields @eq-press-window.
 
   *Step 2 (Temporal defects on the full space).* Denote by $r_n^t$ the defect
-  with $u$ replaced by $U$, and by $R_n^t$ its full dual norm over $bold(X)_h$.
+  with $bold(u)$ replaced by $U$, and by $R_n^t$ its full dual norm over $bold(X)_h$.
   We show that
   $
     norm(R^t)_(k,0,m)<=C tau^2 sigma(t_m)^mu.
@@ -3192,30 +3217,33 @@ solution $(U,p_h)$, in which case $A_n=0$.
   $v in bold(X)_h$; in the pointwise divergence-free case the quadratic term
   $b(d_n,d_n,v)$ uses only $nabla dot d_n=0$ (never $nabla dot v$), while in
   the weakly divergence-free case @eq-quadratic-improvement likewise holds over
-  all $v in bold(X)_h$. Combining @eq-D-majorant, @eq-integrable-coefficient,
-  @uc-local-error, and the $O(delta)$ startup contribution yields
-  @eq-press-temporal-defect and hence @eq-press-temporal.
+  all $v in bold(X)_h$. At startup, the $H^1$ bounds on $U,Q_n,Y_n$ and
+  boundedness of $beta_n Sigma_n$ give $R_n^t<=C$. Hence
+  $sum_(n=1)^min(2,m) k_n (R_n^t)^2<=C delta<=C tau^4 sigma(t_m)^(2mu)$
+  by @eq-grading, since $kappa(1-2mu)=4$. Combining this with @eq-D-majorant,
+  @eq-integrable-coefficient and @uc-local-error for the remaining steps
+  and taking square roots yields @eq-press-temporal-defect and hence @eq-press-temporal.
 
   *Step 3 (Spatial defects).* From the continuous and semidiscrete base
-  estimates, $u_t$ and $U'$ are uniformly bounded in $L^2 (0,T;L^2)$. For
+  estimates, $bold(u)_t$ and $U'$ are uniformly bounded in $L^2 (0,T;L^2)$. For
   $t<=h^2$, integrating these derivatives and using
-  $norm(u(0)-U(0))<=C h$ gives $norm(u(t_j)-U(t_j))<=C h$; for $t>h^2$,
+  $norm(bold(u)(0)-U(0))<=C h$ gives $norm(bold(u)(t_j)-U(t_j))<=C h$; for $t>h^2$,
   @eq-spatial-error gives $O(h^2 sigma(t_j)^(-1/2))$, establishing
-  $norm(u(t_j)-U(t_j))<=C H_j$. We also claim
+  $norm(bold(u)(t_j)-U(t_j))<=C H_j$. We also claim
   $
-    integral_0^T norm(u-U)_1^2 dif t<=C h^2.
+    integral_0^T norm(bold(u)-U)_1^2 dif t<=C h^2.
   $ <eq-press-spatial-energy>
-  With $g=f-u_t-(u dot nabla)u in L^2 (0,T;L^2)$ and $r,d$ as in @lem-spatial,
+  With $g=f-bold(u)_t-(bold(u) dot nabla)bold(u) in L^2 (0,T;L^2)$ and $r,d$ as in @lem-spatial,
   Stokes approximation, best $L^2$ approximation, and the inverse inequality
-  yield $norm(r)_1+norm(u-bb(P)_h u)_1<=C h norm(g)$. Testing the equation for
+  yield $norm(r)_1+norm(bold(u)-bb(P)_h bold(u))_1<=C h norm(g)$. Testing the equation for
   $d$ by $d$ and applying the individual bounds in @eq-B-linear gives
   $
     dif/(dif t) norm(d)^2+norm(d)_1^2
-      <=C h^2 norm(g)^2+C t^(-1/2)norm(u-U)^2.
+    <=C h^2 norm(g)^2+C t^(-1/2)norm(bold(u)-U)^2.
   $
-  Integrating from $d(0)=0$ using $norm(u-U)<=C h$ proves
+  Integrating from $d(0)=0$ using $norm(bold(u)-U)<=C h$ proves
   @eq-press-spatial-energy. By Jensen's inequality and the uniform $H^1$ bounds
-  on $u$ and $U$, the spatial part $r_n-r_n^t$ contributes at most $C h$ to the
+  on $bold(u)$ and $U$, the spatial part $r_n-r_n^t$ contributes at most $C h$ to the
   weighted $L^2$-in-time norm. Finally, since $p$ is the continuous Stokes
   pressure for the load $g$, we have $norm(p)_(L^2 (0,T;H^1))<=C$, whence
   $norm(A)_k<=C h$ under the pressure approximation hypothesis. Applying the
@@ -3236,7 +3264,7 @@ $norm(phi)_(H^2)<=C norm(v)_1$, which holds on every convex polygon
 for a weakly divergence-free kernel define
 $
   epsilon_h=h^(-1) sup_(norm(phi)_(H^2)=1)
-    inf_(q in Q_h) norm(phi-q)
+  inf_(q in Q_h) norm(phi-q)
 $ <eq-press-epsilon>
 over mean-zero Neumann potentials. For continuous piecewise-linear pressures
 (such as Taylor–Hood), nodal interpolation and mean subtraction give
@@ -3245,7 +3273,7 @@ $epsilon_h<=C h$.
 #statement([Theorem], title: [Mean pressure and velocity time differences])[
   Under @thm-original or @thm-forced (with the full force),
   $
-    sum_(n=1)^N k_n (norm(D_n V)^2+norm(P^n)^2)<=C,
+    sum_(n=1)^N k_n (norm(overline(partial)_tau V_n)^2+norm(P^n)^2)<=C,
   $ <eq-press-rate>
   without the Neumann regularity assumption. Under that Neumann assumption,
   writing $B=h+tau^2+norm(A)_k$, we have
@@ -3265,8 +3293,8 @@ $epsilon_h<=C h$.
   *Step 1 (Isolating the first interval).* From @eq-startup-errors and
   $U' in L^2 (0,T;L^2)$,
   $
-    delta norm(D_1 V)^2<=2/delta norm(V_1-U(delta))^2
-       +2 integral_0^delta norm(U')^2 dif t<=C.
+    delta norm(overline(partial)_tau V_1)^2<=2/delta norm(V_1-U(delta))^2
+    +2 integral_0^delta norm(U')^2 dif t<=C.
   $
   Summing the squared momentum identity of @prop-effective-load starting from
   $n=2$, where the initial $H^1$ seminorm is $norm(V_1)_1<=C$ and the loads for
@@ -3274,12 +3302,12 @@ $epsilon_h<=C h$.
   @sec-force, establishes the velocity bound in @eq-press-rate even when
   $delta norm(A_h V_1)^2$ is arbitrarily large. Discrete inf-sup stability in
   @eq-press-momentum then gives
-  $norm(P^n)<=C(1+norm(D_n V)+norm(ell_n)_(bold(X)'))$ by the uniform $H^1$
+  $norm(P^n)<=C(1+norm(overline(partial)_tau V_n)+norm(ell_n)_(bold(X)'))$ by the uniform $H^1$
   bounds on $Q_n,Y_n$ and the scalar bound, and Jensen's inequality completes
   @eq-press-rate.
 
   *Step 2 (Transfer from kernel tests to full tests).* Fix a step $n$ and
-  abbreviate $d=D_n e$, $M=norm(I_n u_t)+norm(D_n V)$, and $a=R_n+C A_n$.
+  abbreviate $d=overline(partial)_tau e_n$, $M=norm(I_n bold(u)_t)+norm(overline(partial)_tau V_n)$, and $a=R_n+C A_n$.
   Testing @eq-press-subtract against any $w_h in dot(bold(X))_h$ yields
   $abs((d,w_h))<=a norm(w_h)_1$. Let $z$ be the velocity of the continuous
   Dirichlet Stokes problem with right-hand side $d$. Writing
@@ -3295,13 +3323,13 @@ $epsilon_h<=C h$.
   formula, the auxiliary Stokes pressure drops out and
   $
     (d,v)=(d,nabla phi)+(nabla z,nabla w)
-      -integral_(partial Omega) partial_n z dot w dif s.
+    -integral_(partial Omega) partial_n z dot w dif s.
   $
-  Because $I_n u_t$ is solenoidal with zero normal trace, integrating the first
-  term by parts yields $(d,nabla phi)=(nabla dot D_n V,phi-q_h)$ for every
+  Because $I_n bold(u)_t$ is solenoidal with zero normal trace, integrating the first
+  term by parts yields $(d,nabla phi)=(nabla dot overline(partial)_tau V_n,phi-q_h)$ for every
   $q_h in Q_h$. This vanishes when $dot(bold(X))_h subset dot(bold(X))$, and is
   bounded by $C epsilon_h M norm(v)_1$ otherwise (applying the inverse
-  inequality only to $D_n V$). Hence
+  inequality only to $overline(partial)_tau V_n$). Hence
   $
     abs((d,v))<=C(Z+J+epsilon_h M) norm(v)_1,
   $
@@ -3315,7 +3343,7 @@ $epsilon_h<=C h$.
 ]
 
 When comparing against the same-space Galerkin pressure $p_h$ under
-@prop-force-trajectory alone, $d=D_n (U-V)$ lies in $dot(bold(X))_h$; testing
+@prop-force-trajectory alone, $d=overline(partial)_tau (U-V)_n$ lies in $dot(bold(X))_h$; testing
 by $d$ and applying the inverse inequality gives $norm(d)<=C h^(-1) R_n^t$, so
 full inf-sup stability yields the fixed-mesh second-order estimate
 $
@@ -3355,7 +3383,7 @@ follows from the first step of the proof. No value at $t=0$ is needed.
 #proof[
   *Step 1 (Time regularity of the continuous pressure).* Since the continuous
   Stokes pressure map is bounded from $L^2$ to $H^1 slash RR$ and the load
-  $g=f-u_t-(u dot nabla)u$ satisfies $norm(g(t))<=C t^(-1/2)$ and
+  $g=f-bold(u)_t-(bold(u) dot nabla)bold(u)$ satisfies $norm(g(t))<=C t^(-1/2)$ and
   $t g' in L^2 (0,T;L^2)$ by the weighted derivative argument of @sec-force
   (including $f=0$), we have
   $
@@ -3371,13 +3399,13 @@ follows from the first step of the proof. No value at $t=0$ is needed.
     norm(p'(t))<=C t^(-3/2) quad "a.e. in " (0,T).
   $ <eq-press-pt>
   From the decomposition @eq-force-class and the continuous limit of
-  @eq-force-eta, the shifted acceleration $z=u_(t t)-b$ satisfies
+  @eq-force-eta, the shifted acceleration $z=bold(u)_(t t)-b$ satisfies
   $norm(z(t))<=C t^(-3/2)$ a.e. (the spectral projections of $b$ converge
   strongly in $L^2$ on compact positive-time subintervals, and the bound on $z$
   passes by weak-star compactness). Thus the rough component $b$ cancels in the
   distributional identity
   $
-    g'=a-z-partial_t ((u dot nabla)u).
+    g'=a-z-partial_t ((bold(u) dot nabla)bold(u)).
   $
   Because $t^2 a' in L^2 (0,T;bold(X)')$, integrating from $t$ to $T$ yields
   $
@@ -3386,7 +3414,7 @@ follows from the first step of the proof. No value at $t=0$ is needed.
     <=C t^(-3/2),
   $
   where the trace at $T$ is controlled by the local $H^1 (T/2,T;bold(X)')$
-  norm, while $norm(partial_t ((u dot nabla)u))<=C M(u) norm(u_t)_1<=C t^(-5/4)$.
+  norm, while $norm(partial_t ((bold(u) dot nabla)bold(u)))<=C M(bold(u)) norm(bold(u)_t)_1<=C t^(-5/4)$.
   Since the Stokes pressure map is also bounded from $bold(X)'$ to $Q$ by the
   energy test and continuous inf-sup stability, applying it to $g'$ establishes
   @eq-press-pt.
@@ -3435,7 +3463,7 @@ follows from the first step of the proof. No value at $t=0$ is needed.
 
 The initial-layer weight $sigma^(1-alpha)$ in @eq-press-weight cannot be
 removed in general over the force class @eq-force-class. On the unit square,
-take $u=0$, $p(t)=t^(-1/2)(1+ln(T/t))^(-r)(x-1/2)$ with $r>1/2$, and
+take $bold(u)=0$, $p(t)=t^(-1/2)(1+ln(T/t))^(-r)(x-1/2)$ with $r>1/2$, and
 $f=nabla p$. This load belongs to @eq-force-class, and both mixed pairs
 reproduce every interval mean $I_n p$ exactly. Writing $L=1+ln(T/delta)$,
 however, we find $integral_0^delta norm(p(t))^2 dif t asymp L^(1-2r)$ whereas
@@ -3469,27 +3497,27 @@ on the pressure. In both settings,
 $h=max_(K in cal(T)_h) "diam"(K)=sqrt(2)/m$, since the Alfeld split preserves
 the longest original edges. Throughout the experiments we assemble the
 skew-symmetric form @eq-trilinear and initialize with the discrete $L^2$
-projection $bold(v)_h^0=bb(P)_h bold(v)^0$ and $S_h^0=1$.
+projection $bold(u)_h^0=bb(P)_h bold(u)^0$ and $S_h^0=1$.
 
 As a nonsmooth initial velocity, we take $beta=7/4$ and set
 $
   f(x)=[x(1-x)]^beta, quad psi(x, y)=f(x)f(y), quad
-  bold(v)^0 (x,y)=mat(f(x)f'(y); -f'(x)f(y)),
+  bold(u)^0 (x,y)=mat(f(x)f'(y); -f'(x)f(y)),
 $ <eq-numerical-initial>
 where $f'(x)=beta[x(1-x)]^(beta-1) (1-2x)$. This field belongs to
 $dot(bold(X)) inter L^infinity (Omega)^2$ but not to $H^2 (Omega)^2$: $f$ and
 $f'$ are continuous, bounded, and vanish at both endpoints, and $f''(x)$ has
 leading singularities proportional to $x^(-1/4)$ and $(1-x)^(-1/4)$ that are
-square-integrable, so $f in H^2 (0,1)$ and $bold(v)^0 in dot(bold(X))$.
+square-integrable, so $f in H^2 (0,1)$ and $bold(u)^0 in dot(bold(X))$.
 However, $f'''(x)$ behaves like $x^(-5/4)$ near $x=0$, so
-$partial_(x x) v_2^0=-f'''(x)f(y)$ fails to be square-integrable on the strip
+$partial_(x x) u_2^0=-f'''(x)f(y)$ fails to be square-integrable on the strip
 $1/4<y<3/4$.
 
 Unless stated otherwise, we use the explicit graded mesh @eq-explicit-grid with
 $kappa=5$ ($alpha=4/5$), where $N$ counts all steps including the two
 Euler–SAV startup steps and $tau$ denotes the actual largest step size. For
-runs terminating at an earlier time $t_*<1$, we rescale the time grid to $t_*$
-while retaining $S_h (t)=exp(-t)$.
+runs terminating at $t_*<1$, we rescale only the time grid to $[0,t_*]$.
+The scalar damping rate remains one, so $S_h (t)=exp(-t)$.
 
 For the Scott–Vogelius (SV) pair on an Alfeld split of the simply connected
 unit square, the exact discrete Stokes complex (see the final section of
@@ -3515,15 +3543,15 @@ trial nodes (including the initial node).
 == Error definitions and reference validation
 
 On each fixed finite element space, we compute a temporal reference trajectory
-$bold(v)_"ref"$ using the same spatial matrices, convective form, quadrature
+$bold(u)_"ref"$ using the same spatial matrices, convective form, quadrature
 rules, and initial projection, subdividing every trial step into $q$ equal
 subintervals (beginning at $q=8$ and doubling $q$ successively) while applying
 the same two-step startup on the refined grid. Because every trial node is a
 node of the reference grid, no temporal interpolation is needed. We monitor the
 final-time and maximum nodal errors
 $
-  E_v^T=norm(bold(v)_h^N-bold(v)_"ref" (T)), quad
-  E_v^"max"=max_(0<=n<=N) norm(bold(v)_h^n-bold(v)_"ref" (t_n)),
+  E_u^T=norm(bold(u)_h^N-bold(u)_"ref" (T)), quad
+  E_u^"max"=max_(0<=n<=N) norm(bold(u)_h^n-bold(u)_"ref" (t_n)),
 $ <eq-numerical-time-errors>
 $
   E_S^"max"=max_(0<=n<=N) abs(e_S^n)
@@ -3539,12 +3567,12 @@ $ <eq-numerical-rate>
 To ensure that reference errors do not contaminate the measured rates, we
 require for each element pair, spatial mesh, and grading exponent that the last
 two successive reference changes remain below $5%$ of the smallest nonzero error
-in that study, checked separately for $E_v^T$ and $E_v^"max"$.
+in that study, checked separately for $E_u^T$ and $E_u^"max"$.
 
 For piecewise quadratic velocities, degree-6 triangle quadrature integrates all
 bilinear and trilinear forms exactly; for the nonpolynomial initial velocity
 @eq-numerical-initial we use a degree-12 quadrature rule. At $m=32,64$, raising
-this initial quadrature degree to 24 changes $bold(v)_h^0$ by at most
+this initial quadrature degree to 24 changes $bold(u)_h^0$ by at most
 $1.43 times 10^(-8)$ for Taylor–Hood (TH) and $1.64 times 10^(-9)$ for SV,
 while at $N=32$ one extra step of iterative refinement in the mixed linear
 solves changes the velocity by less than $1.2 times 10^(-13)$. Each temporal
@@ -3564,9 +3592,19 @@ fields by less than $9.2 times 10^(-15)$ for both pairs.
 #let temporal = data("temporal")
 #let study = temporal.filter(r => r.kappa == "5")
 #result-table(
-  ([Pair], [$m$], [$N$], [$tau$], [$q$], [$E_v^T$], [$E_v^"max"$], [$q_v$], [$E_S^"max"$], [$q_S$]),
-  study.map(r => (r.pair,r.m,r.N,dec(r.tau,digits:5),r.q,sci(r.Ev_final),
-    sci(r.Ev_max),dec(r.order_v,digits:3),sci(r.Es_max),dec(r.order_s,digits:3))),
+  ([Pair], [$m$], [$N$], [$tau$], [$q$], [$E_u^T$], [$E_u^"max"$], [$q_u$], [$E_S^"max"$], [$q_S$]),
+  study.map(r => (
+    r.pair,
+    r.m,
+    r.N,
+    dec(r.tau, digits: 5),
+    r.q,
+    sci(r.Ev_final),
+    sci(r.Ev_max),
+    dec(r.order_v, digits: 3),
+    sci(r.Es_max),
+    dec(r.order_s, digits: 3),
+  )),
   [Temporal refinement at $kappa=5$. The reported convergence orders are based
     on the maximum nodal errors, with $q$ reference substeps per trial interval.],
 ) <tab-numerical-time>
@@ -3574,33 +3612,32 @@ fields by less than $9.2 times 10^(-15)$ for both pairs.
 @tab-numerical-time summarizes temporal refinement at $kappa=5$. On the finest
 refinement for $m=32$ and $m=64$, the observed velocity orders are $2.0230$ for
 TH and $2.0241$ for SV, while the scalar order is $2.0222$ in all four cases.
-Because the homogeneous velocity decays rapidly by $T=1$, $E_v^T$ at $N=256$
+Because the homogeneous velocity decays rapidly by $T=1$, $E_u^T$ at $N=256$
 approaches floating-point roundoff and becomes sensitive to solver tolerances;
-$E_v^"max"$, which captures the initial layer directly, provides the clean
+$E_u^"max"$, which captures the initial layer directly, provides the clean
 observable for comparing temporal convergence across meshes.
 
 #let fits = data("grading_fits")
 #result-table(
-  ([Pair], [$kappa$], [$tau$], [$E_v^"max"$], [Fitted $q_v$], [$E_S^"max"$]),
-  fits.map(r => (r.pair,r.kappa,dec(r.tau,digits:6),sci(r.Ev_max),
-    dec(r.fitted_order_v),sci(r.Es_max))),
+  ([Pair], [$kappa$], [$tau$], [$E_u^"max"$], [Fitted $q_u$], [$E_S^"max"$]),
+  fits.map(r => (r.pair, r.kappa, dec(r.tau, digits: 6), sci(r.Ev_max), dec(r.fitted_order_v), sci(r.Es_max))),
   [Effect of the grading parameter $kappa$ at $m=32$. Errors are reported at
     $N=256$, and least-squares slopes are fitted over $N=32,64,128,256$.],
 ) <tab-numerical-grading>
 
-#figure(image("GradedCNSAV/results/grading.png", width: 100%),
+#figure(
+  image("../GradedCNSAV/results/grading.png", width: 100%),
   caption: [Maximum nodal velocity errors at $m=32$ for TH (left) and SV (right),
     compared against dashed reference lines of slope two.],
 ) <fig-numerical-grading>
 
-The grading comparison in @tab-numerical-grading and @fig-numerical-grading
-illustrates the need for temporal refinement near $t=0$: the uniform grid
-($kappa=1$) suffers clear order reduction, whereas the graded grids recover
-second-order accuracy. At the critical exponent $kappa=4$ ($alpha=3/4$), SV
-achieves a fitted order of $2.0372$ and a finest-pair order of $2.0174$, in
-agreement with @thm-original. Although $kappa=3$ also behaves smoothly on this
-fixed mesh $m=32$, our mesh-independent convergence proof requires $kappa>=4$
-as in @eq-alpha.
+At $m=32$, @tab-numerical-grading and @fig-numerical-grading show order
+reduction on the uniform grid ($kappa=1$). For $kappa=3$ the fitted
+orders are $2.4844$ for TH and $2.4851$ for SV on this fixed mesh.
+The mesh-independent estimate in @thm-original requires $kappa>4$ for TH
+and allows $kappa=4$ ($alpha=3/4$) for the pointwise divergence-free
+SV pair. At this endpoint SV gives a fitted order of $2.0372$ and a
+finest-pair order of $2.0174$.
 
 == Spatial differences at positive times
 
@@ -3613,8 +3650,17 @@ of $4.63 times 10^(-10)$ and $1.02 times 10^(-8)$.
 
 #result-table(
   ([$t_*$], [$m$], [$m_"ref"$], [$N$], [Mesh difference], [Trial change], [Reference change]),
-  data("spatial_screen").filter(r => r.N=="64").map(r =>
-    (r.time,r.m,r.m_ref,r.N,sci(r.coarse_fine_difference),sci(r.time_change),sci(r.reference_time_change))),
+  data("spatial_screen")
+    .filter(r => r.N == "64")
+    .map(r => (
+      r.time,
+      r.m,
+      r.m_ref,
+      r.N,
+      sci(r.coarse_fine_difference),
+      sci(r.time_change),
+      sci(r.reference_time_change),
+    )),
   [Late-time spatial resolution screening for TH. The final two columns compare
     $N=32$ and $N=64$ on the trial and reference meshes.],
 ) <tab-numerical-screen>
@@ -3636,7 +3682,7 @@ its exact mass matrix.
 #let spatial = data("space_2_4_8_16")
 #result-table(
   ([$t_*$], [$m$], [$h$], [$N$], [$q$], [$m_"ref"$], [$p_"ref"$], [$E_x$], [$q_x$]),
-  spatial.map(r => (r.t,r.m,dec(r.h,digits:5),r.N,r.q,r.mref,r.pref,sci(r.Ev),dec(r.order))),
+  spatial.map(r => (r.t, r.m, dec(r.h, digits: 5), r.N, r.q, r.mref, r.pref, sci(r.Ev), dec(r.order))),
   [Spatial $L^2$ velocity differences and convergence orders at $t_*=1/40$ and
     $t_*=1/20$ for TH, using degree-$p_"ref"$ reference solutions on $m_"ref"=16$.],
 ) <tab-numerical-space>
@@ -3658,33 +3704,34 @@ order $O(h^2 sigma(t_n)^(-1/2))$ in @uc-total-error.
 
 To test the discrete energy dissipation identity of @prop-energy numerically
 for both pairs, we evaluate the joint energy
-$E^n=norm(bold(v)_h^n)^2+abs(S_h^n)^2$ on $m=16$ for $kappa=1,5$ and
+$E^n=norm(bold(u)_h^n)^2+abs(S_h^n)^2$ on $m=16$ for $kappa=1,5$ and
 $N=4,8,16,32$. Defining the nonnegative step dissipation
 $
-  D_n=cases(
-    norm(bold(v)_h^n-bold(v)_h^(n-1))^2+abs(S_h^n-S_h^(n-1))^2
-    +2tau_n norm(bold(v)_h^n)_1^2+2tau_n abs(S_h^n)^2 & quad 1<=n<=2,
-    2tau_n norm(overline(bold(v))_h^n)_1^2+2tau_n abs(overline(S)_h^n)^2 & quad n>=3,
+  D_n^E=cases(
+    norm(bold(u)_h^n-bold(u)_h^(n-1))^2+abs(S_h^n-S_h^(n-1))^2
+    +2tau_n norm(bold(u)_h^n)_1^2+2tau_n abs(S_h^n)^2 & quad 1<=n<=2,
+    2tau_n norm(overline(bold(u))_h^n)_1^2+2tau_n abs(overline(S)_h^n)^2 & quad n>=3,
   )
 $ <eq-numerical-dissipation>
-the discrete energy balance predicts $R_n=E^n-E^(n-1)+D_n=0$ in exact
+the discrete energy balance predicts $R_n^E=E^n-E^(n-1)+D_n^E=0$ in exact
 arithmetic for every positive step size, so $E^n$ is monotonically
 nonincreasing while the dissipation-compensated total
-$E^n+sum_(j=1)^n D_j$ equals $E^0$. We record the maximum one-step defect,
+$E^n+sum_(j=1)^n D_j^E$ equals $E^0$. We record the maximum one-step defect,
 cumulative defect, and maximum energy increase:
 $
-  eta_E=max_n abs(R_n)/E^0, quad
-  eta_C=abs(E^N+sum_(n=1)^N D_n-E^0)/E^0, quad
+  eta_E=max_n abs(R_n^E)/E^0, quad
+  eta_C=abs(E^N+sum_(n=1)^N D_n^E-E^0)/E^0, quad
   G_+=max_n max(0, E^n-E^(n-1))/E^0.
 $ <eq-numerical-energy-check>
 Note that both momentum and scalar equations use the same assembled convective
 term, and the exact monotonicity applies to the joint energy $E^n$ (not
-necessarily to the kinetic energy $norm(bold(v)_h^n)^2$ alone).
+necessarily to the kinetic energy $norm(bold(u)_h^n)^2$ alone).
 
 #result-table(
   ([Pair], [$kappa$], [$N$], [$tau$], [$eta_E$], [$eta_C$], [$G_+$]),
-  data("energy").filter(r => r.N=="8").map(r =>
-    (r.pair,r.kappa,r.N,dec(r.tau,digits:5),sci(r.eta_E),sci(r.eta_C),sci(r.Gplus))),
+  data("energy")
+    .filter(r => r.N == "8")
+    .map(r => (r.pair, r.kappa, r.N, dec(r.tau, digits: 5), sci(r.eta_E), sci(r.eta_C), sci(r.Gplus))),
   [Modified-energy dissipation diagnostics at $m=16$ and $N=8$.],
 ) <tab-numerical-energy>
 
@@ -3693,7 +3740,8 @@ Across all 16 combinations of pair, $kappa in {1,5}$, and $N in {4,8,16,32}$
 largest relative one-step defect is $9.33 times 10^(-16)$, the largest
 cumulative defect is $2.00 times 10^(-15)$, and $G_+=0$ on every run.
 
-#figure(image("GradedCNSAV/results/energy.png", width: 100%),
+#figure(
+  image("../GradedCNSAV/results/energy.png", width: 100%),
   caption: [Evolution of the normalized joint energy $E^n/E^0$. Adding the
     accumulated dissipation restores the horizontal reference line at unity.],
 ) <fig-numerical-energy>
@@ -3702,11 +3750,11 @@ Next, we examine the behavior of the temporal error under independent spatial
 and temporal refinement by fixing $kappa=5$ and running all 30 combinations of
 element pair, $m=16,32,64$, and $N=4,8,16,32,64$, comparing each trajectory
 against a temporal reference on the same spatial mesh
-(@tab-numerical-coupling). For all six spatial discretizations, $E_v^"max"$ increases by
+(@tab-numerical-coupling). For all six spatial discretizations, $E_u^"max"$ increases by
 $26.58%$–$26.75%$ from $N=4$ to $N=8$ in the pre-asymptotic regime before
 decreasing monotonically on subsequent refinements. At each fixed $N$ in this
 sweep, the relative spread
-$(max E_v^"max"-min E_v^"max")/(min E_v^"max")$ across all six spatial
+$(max E_u^"max"-min E_u^"max")/(min E_u^"max")$ across all six spatial
 discretizations remains small, peaking at $0.3544%$ (below $0.355%$) at $N=16$
 and staying below $0.101%$ at $N=4,8,32,64$. These 30 finite runs illustrate
 the mesh-insensitive behavior over the tested range; the absence of a $tau$–$h$
@@ -3715,9 +3763,14 @@ coupling is established analytically by @thm-original.
 #let sweep = data("coupling")
 #let history = data("history")
 #result-table(
-  ([Pair], [$m$], ..(4,8,16,32,64).map(n => [$N=#n$])),
-  ("TH","SV").map(pair => (16,32,64).map(m =>
-    (pair,str(m),..sweep.filter(r => r.pair==pair and int(r.m)==m).map(r=>sci(r.Ev_max))))).flatten(),
+  ([Pair], [$m$], ..(4, 8, 16, 32, 64).map(n => [$N=#n$])),
+  ("TH", "SV")
+    .map(pair => (16, 32, 64).map(m => (
+      pair,
+      str(m),
+      ..sweep.filter(r => r.pair == pair and int(r.m) == m).map(r => sci(r.Ev_max)),
+    )))
+    .flatten(),
   [Maximum nodal velocity errors under independent spatial and temporal refinement ($kappa=5$).],
 ) <tab-numerical-coupling>
 
@@ -3727,13 +3780,13 @@ To examine @thm-main, we fix $kappa=5$, take $m=16,32,64$, and choose $N=4m$ so
 that $tau asymp h$ and $delta asymp h^kappa$, which keeps $delta(1+abs(ln h))$
 bounded. We evaluate
 $
-  M_1=max_(0<=n<=N) norm(bold(v)_h^n)_1^2, quad
-  M_infinity=max_(1<=n<=N) sigma(t_n)^(1/2)norm(bold(v)_h^n)_(L^infinity)^2,
+  M_1=max_(0<=n<=N) norm(bold(u)_h^n)_1^2, quad
+  M_infinity=max_(1<=n<=N) sigma(t_n)^(1/2)norm(bold(u)_h^n)_(L^infinity)^2,
 $
 $
-  J_t=sum_(n=1)^N tau_n norm(overline(partial)_tau bold(v)_h^n)^2, quad
-  J_A=sum_(n=1)^2 tau_n norm(A_h bold(v)_h^n)^2
-  +sum_(n=3)^N tau_n norm(A_h overline(bold(v))_h^n)^2.
+  J_t=sum_(n=1)^N tau_n norm(overline(partial)_tau bold(u)_h^n)^2, quad
+  J_A=sum_(n=1)^2 tau_n norm(A_h bold(u)_h^n)^2
+  +sum_(n=3)^N tau_n norm(A_h overline(bold(u))_h^n)^2.
 $
 Whereas $M_1$ and $M_infinity$ are uniformly bounded without a coupling between
 $tau$ and $h$, uniform boundedness of $J_t$ and $J_A$ is governed by the
@@ -3748,8 +3801,16 @@ $dot(bold(X))_h$.
 
 #result-table(
   ([Pair], [$m$], [$N$], [$tau$], [$M_1$], [$M_infinity$], [$J_t$], [$J_A$]),
-  data("strong_16_32_64").map(r => (r.pair,r.m,r.N,dec(r.tau,digits:5),dec(r.M1,digits:6),
-    sci(r.M_inf),dec(r.J_t,digits:7),dec(r.J_A,digits:7))),
+  data("strong_16_32_64").map(r => (
+    r.pair,
+    r.m,
+    r.N,
+    dec(r.tau, digits: 5),
+    dec(r.M1, digits: 6),
+    sci(r.M_inf),
+    dec(r.J_t, digits: 7),
+    dec(r.J_A, digits: 7),
+  )),
   [Strong-stability diagnostics along $N=4m$ at $kappa=5$. The sampled
     $L^infinity$ diagnostics use nested barycentric lattices refined until two
     successive relative changes in the squared maximum fall below $10^(-3)$.],
@@ -3762,9 +3823,9 @@ balance in the momentum equation.
 
 == Numerical-history diagnostics
 
-For the same runs we record $Lambda_h$ from @hist-history, a sampled
+For the configurations in @tab-numerical-strong we record $Lambda_h$ from @hist-history, a sampled
 version $hat(Gamma)_h^"samp"$ of @hist-full-Gamma, and $I_h=delta norm(G_1)^2$.
-For each predictor $Y_n$, including $Y_1=bold(v)_h^0$ and $Y_2=bold(v)_h^1$,
+For each predictor $Y_n$, including $Y_1=bold(u)_h^0$ and $Y_2=bold(u)_h^1$,
 let $m_n$ be the maximum of $abs(Y_n)$ on the final sampling lattice chosen
 by the refinement rule in @tab-numerical-strong. We compute
 #unnum[
@@ -3778,15 +3839,16 @@ constrained mass solve on $dot(bold(X))_h$ once the initial projection is fixed.
 
 #result-table(
   ([Pair], [$m$], [$N$], [$Lambda_h$], [$hat(Gamma)_h^"samp"$], [$I_h$]),
-  history.filter(r => int(r.N)==4*int(r.m)).map(r =>
-    (r.pair,r.m,r.N,sci(r.Lambda_h),sci(r.Gamma_hat_h),sci(r.delta_G1_sq))),
-  [History diagnostics and weighted initial load for the runs in
+  history
+    .filter(r => int(r.N) == 4 * int(r.m))
+    .map(r => (r.pair, r.m, r.N, sci(r.Lambda_h), sci(r.Gamma_hat_h), sci(r.delta_G1_sq))),
+  [History diagnostics and weighted initial load for the configurations in
     @tab-numerical-strong. The predictor maxima are sampled.],
 ) <tab-numerical-history>
 
-Across all 34 distinct runs formed by combining the 30 independent-refinement
-cases of @tab-numerical-coupling with the six diagonal runs of
-@tab-numerical-history (which share two cases), the observed values satisfy
+The 30 configurations in @tab-numerical-coupling and the six in
+@tab-numerical-history overlap in two cases. Across the resulting
+34 history runs, the observed values satisfy
 $Lambda_h<=1.261 times 10^(-4)$, $hat(Gamma)_h^"samp"<=6.790 times 10^(-3)$,
 and $I_h<=5.202 times 10^(-9)$. The sampled values do not certify an
 upper bound on the exact history sum. For sufficiently small $tau$ independent of $h$,
@@ -3796,14 +3858,14 @@ $hat(Gamma)_h$ is sufficient for strong stability by @prop-history-strong.
 
 Consider now the exact $L^2$ projection of the bounded initial velocity
 @eq-numerical-initial. Since $f''(x) asymp x^(-1/4)$ as $x arrow 0^+$,
-$partial_x v_2^0=-f''(x)f(y)$ fails to belong to $L^4$ on the strip
-$1/4<y<3/4$. Yet $bb(P)_h bold(v)^0$ converges to $bold(v)^0$ in $L^2$ by
+$partial_x u_2^0=-f''(x)f(y)$ fails to belong to $L^4$ on the strip
+$1/4<y<3/4$. Yet $bb(P)_h bold(u)^0$ converges to $bold(u)^0$ in $L^2$ by
 best approximation and @eq-fortin-approx. If the projected gradients
 had a bounded subsequence in $L^4$, Poincaré's inequality and weak
 compactness would give a subsequential weak limit in $W^(1,4) (Omega)^2$.
-The $L^2$ limit identifies it with $bold(v)^0$, a contradiction. Thus on
+The $L^2$ limit identifies it with $bold(u)^0$, a contradiction. Thus on
 any fixed time grid with $delta>0$,
-$hat(Gamma)_h>=delta norm(nabla bb(P)_h bold(v)^0)_(L^4)^2 arrow infinity$
+$hat(Gamma)_h>=delta norm(nabla bb(P)_h bold(u)^0)_(L^4)^2 arrow infinity$
 as $h arrow 0$. This divergence does not imply that $cal(S)_N$ diverges.
 In the computations with $N=4$, $hat(Gamma)_h^"samp"$ increases for both
 pairs as $m$ runs through $16,32,64$.
@@ -3822,10 +3884,10 @@ $L^infinity$ norm, $norm(G_1)$, $I_h$, and the full strong sum $cal(S)_N$
 
 #let rough = data("rough_initial")
 #result-table(
-  ([Pair], [$m$], [$norm(bb(P)_h u_0)_1$], [$norm(bb(P)_h u_0)_(L^infinity)$],
-   [$norm(G_1)$], [$I_h$], [$cal(S)_N$]),
-  rough.filter(r=>r.initial_degree=="48").map(r =>
-    (r.pair,r.m,dec(r.u0_h1),dec(r.u0_linf_sample),dec(r.G1_l2),sci(r.delta_G1_sq),dec(r.strong_sum))),
+  ([Pair], [$m$], [$norm(bb(P)_h u_0)_1$], [$norm(bb(P)_h u_0)_(L^infinity)$], [$norm(G_1)$], [$I_h$], [$cal(S)_N$]),
+  rough
+    .filter(r => r.initial_degree == "48")
+    .map(r => (r.pair, r.m, dec(r.u0_h1), dec(r.u0_linf_sample), dec(r.G1_l2), sci(r.delta_G1_sq), dec(r.strong_sum))),
   [Initial-load diagnostics for the unbounded velocity $u_0 in dot(bold(X))$ at
     $N=12$, $kappa=5$, computed with degree-48 initial quadrature. The
     $L^infinity$ column reports the maximum velocity magnitude sampled on
@@ -3862,14 +3924,13 @@ in the homogeneous study, and subtract the discrete external work
 $2tau_n (F_n,Q_n)$ from each step residual in @eq-numerical-energy-check so
 that the work-corrected energy balance reads
 $
-  E^N+sum_(n=1)^N D_n-sum_(n=1)^N 2tau_n (F_n,Q_n)=E^0.
+  E^N+sum_(n=1)^N D_n^E-sum_(n=1)^N 2tau_n (F_n,Q_n)=E^0.
 $
 
 #let singular = data("singular_TH") + data("singular_SV")
 #result-table(
-  ([Pair], [$N$], [$q$], [$E_v^"max"$], [Order], [$E_S^"max"$], [Order], [$eta_E$]),
-  singular.map(r => (r.pair,r.N,r.q,sci(r.Ev_max),dec(r.order_v),
-    sci(r.Es_max),dec(r.order_s),sci(r.eta_E))),
+  ([Pair], [$N$], [$q$], [$E_u^"max"$], [Order], [$E_S^"max"$], [Order], [$eta_E$]),
+  singular.map(r => (r.pair, r.N, r.q, sci(r.Ev_max), dec(r.order_v), sci(r.Es_max), dec(r.order_s), sci(r.eta_E))),
   [Maximum nodal errors and work-corrected energy residuals for the singular
     forcing $f(t)=t^(-1/4) g$ ($m=4$, $kappa=5$).],
 ) <tab-singular>
@@ -3885,7 +3946,7 @@ To test @prop-force-trajectory and the exact strong identity
 @eq-effective-load directly against an analytical solution, let
 $p(s)=(1-abs(s-1))_+$ and define the $C^1$ streamfunction and velocity
 $
-  psi(x,y)=integral_0^1 p(3x-r)p(3y-r) dif r, quad
+  psi(x, y)=integral_0^1 p(3x-r)p(3y-r) dif r, quad
   z=(partial_y psi,-partial_x psi).
 $
 Differentiating the piecewise linear factors under the integral shows that $psi$
@@ -3900,7 +3961,7 @@ $
   lr(⟨f(t),v⟩)=a'(t)(z,v)+a(t)(nabla z,nabla v)+a(t)^2 b(z,z,v)
 $
 includes the distributional jumps of the normal derivative of $z$ in the
-diffusive functional, making $u(t)=U(t)=a(t)z$ (with $p=0$ and $bold(v)^0=0$)
+diffusive functional, making $bold(u)(t)=U(t)=a(t)z$ (with $p=0$ and $bold(u)^0=0$)
 the exact continuous and Galerkin solution. Near $t=0$, the weighted
 second-derivative integrand in @eq-force-trajectory behaves like $t^(3/2)$, and
 all three powers of $t$ in the load are integrated analytically on each step.
@@ -3911,9 +3972,17 @@ $W=2 integral_0^1 lr(⟨f(t),a(t)z⟩) dif t=19/15+396/7$, which we compare agai
 the discrete work $W_h=2 sum_n tau_n (F_n,Q_n)$.
 
 #result-table(
-  ([Pair], [$N$], [$E_v^"max"$], [Order], [$E_S^"max"$], [Order], [$abs(W_h-W)$], [$eta_E$]),
-  data("forced_study").map(r => (r.pair,r.N,sci(r.Ev_max),dec(r.order_v),
-    sci(r.Es_max),dec(r.order_s),sci(r.work_error),sci(r.eta_E))),
+  ([Pair], [$N$], [$E_u^"max"$], [Order], [$E_S^"max"$], [Order], [$abs(W_h-W)$], [$eta_E$]),
+  data("forced_study").map(r => (
+    r.pair,
+    r.N,
+    sci(r.Ev_max),
+    dec(r.order_v),
+    sci(r.Es_max),
+    dec(r.order_s),
+    sci(r.work_error),
+    sci(r.eta_E),
+  )),
   [Maximum nodal errors against the exact dual-load solution, discrete work
     errors, and work-corrected energy residuals ($m=6$, $kappa=5$).],
 ) <tab-forced>
@@ -3953,7 +4022,7 @@ and $epsilon_h<=C h$, which holds here since $epsilon_h=0$ for SV and
 $epsilon_h<=C h$ for the continuous piecewise-linear TH pressure space). For the off-grid error $E_M$,
 comparing the piecewise-affine discrete primitive with the piecewise-linear
 nodal interpolant of the explicit exact primitive
-$Phi(t,x,y)=4/3 t^(3/4)(x-2y+1/2)$ bounds $E_M$ by $E_I$ plus the linear
+$Phi(t, x, y)=4/3 t^(3/4)(x-2y+1/2)$ bounds $E_M$ by $E_I$ plus the linear
 interpolation error of $4/3 t^(3/4)$: on the two startup cells $[0,2delta]$,
 monotonicity yields an interpolation error of $O(delta^(3/4))=O(tau^(15/4))$
 for $kappa=5$ ($alpha=4/5$), while on each regular cell $[t_(n-1),t_n]$
@@ -3961,17 +4030,32 @@ for $kappa=5$ ($alpha=4/5$), while on each regular cell $[t_(n-1),t_n]$
 $O(k_n^2 t_(n-1)^(-5/4))=O(tau^2 t_(n-1)^(2alpha-5/4))=O(tau^2 t_(n-1)^(7/20))=O(tau^2)$.
 Thus $E_M=O(tau^2)$ holds for this example on $m=6$. Second, to isolate spatial
 pressure approximation and pressure-robustness in a setting covered directly by
-@thm-forced and @thm-press-window–@thm-press-time, we take $u=0$,
+@thm-forced and @thm-press-window–@thm-press-time, we take $bold(u)=0$,
 $p=t^(-1/4)(x^2 y-1/6)$, and $f=nabla p$ with $N=16$ fixed and refine $m$.
 
 #let pressure-data = data("pressure")
-#let pressure-table(study,header,caption) = result-table(
-  ([Pair], header, [$E_p$], [Order], [$E_I$], [Order], [$E_M$], [Order], [$E_v^"max"$]),
-  pressure-data.filter(r=>r.study==study).map(r=>(
-    r.pair,if study=="time" { r.N } else { r.m },sci(r.mean_error),dec(r.mean_order),
-    sci(r.primitive_error),dec(r.primitive_order),sci(r.mid_error),dec(r.mid_order),sci(r.max_velocity_error))),
-  caption)
-#pressure-table("time",[$N$],[Temporal pressure errors on $m=6$ for the exact nonzero velocity with singular affine pressure.]) <tab-pressure-time>
+#let pressure-table(study, header, caption) = result-table(
+  ([Pair], header, [$E_p$], [Order], [$E_I$], [Order], [$E_M$], [Order], [$E_u^"max"$]),
+  pressure-data
+    .filter(r => r.study == study)
+    .map(r => (
+      r.pair,
+      if study == "time" { r.N } else { r.m },
+      sci(r.mean_error),
+      dec(r.mean_order),
+      sci(r.primitive_error),
+      dec(r.primitive_order),
+      sci(r.mid_error),
+      dec(r.mid_order),
+      sci(r.max_velocity_error),
+    )),
+  caption,
+)
+#pressure-table(
+  "time",
+  [$N$],
+  [Temporal pressure errors on $m=6$ for the exact nonzero velocity with singular affine pressure.],
+) <tab-pressure-time>
 
 In the temporal study (@tab-pressure-time), the finest-level orders for $E_p$
 and $E_I$ round to $2.0213$ and $2.0215$ for both pairs, and the off-grid
@@ -3980,7 +4064,11 @@ and the explicit off-grid primitive bound above. As noted after @thm-press-mean,
 this fixed-mesh experiment illustrates fixed-space second-order temporal
 convergence rather than a mesh-independent $O(tau^2)$ bound for $E_p$.
 
-#pressure-table("space",[$m$],[Spatial pressure errors and spurious velocity response to a pure gradient force ($N=16$).]) <tab-pressure-space>
+#pressure-table(
+  "space",
+  [$m$],
+  [Spatial pressure errors and spurious velocity response to a pure gradient force ($N=16$).],
+) <tab-pressure-space>
 
 In the spatial study (@tab-pressure-space), the cubic potential lies outside
 both pressure spaces, and on the finest mesh the spatial convergence orders for
@@ -3988,7 +4076,7 @@ $E_p$ and $E_I$ approach two. At fixed $N=16$, refining the spatial mesh
 leaves the interpolation error of the exact pressure primitive unchanged.
 The midpoint error $E_M$ includes this contribution, and its observed order
 on the last refinement falls to $1.4141$ (TH) and $0.6786$ (SV). The
-contrast in $E_v^"max"$ reflects pressure-robustness @JLMNR2017: for SV, every
+contrast in $E_u^"max"$ reflects pressure-robustness @JLMNR2017: for SV, every
 discrete solenoidal test function annihilates the gradient load so the discrete
 velocity stays at roundoff (at most $1.721 times 10^(-15)$, attained at $m=8$),
 whereas for TH the spurious velocity decays from $1.39 times 10^(-4)$ to
@@ -4178,50 +4266,50 @@ in @sec-pressure remain outside the formalization.
 
 In this appendix we prove @lem-smoothing in full, including the divergence
 correction present in weakly divergence-free spaces. Write
-$y=partial_t bold(v)_h$ and $eta=partial_(t t) bold(v)_h$. On any fixed mesh,
+$y=partial_t bold(u)_h$ and $eta=partial_(t t) bold(u)_h$. On any fixed mesh,
 @eq-semidiscrete is a smooth finite-dimensional ODE system whose $L^2$ energy
-identity prevents finite-time blowup, so $bold(v)_h$ and its time derivatives
+identity prevents finite-time blowup, so $bold(u)_h$ and its time derivatives
 exist smoothly on $[0,T]$. Consequently, all positive-power time-weighted
 initial terms vanish at $t=0$ for fixed $h$; we show below that the resulting
 estimates hold with constants independent of $h$, without presuming any
-$h$-uniform bound on $partial_t bold(v)_h (0)$ or $partial_(t t) bold(v)_h (0)$.
+$h$-uniform bound on $partial_t bold(u)_h (0)$ or $partial_(t t) bold(u)_h (0)$.
 
 == Basic energy and the first unweighted integral
 
-Testing @eq-semidiscrete by $bold(v)_h$ yields the energy identity
-$ 1/2 dif/(dif t) norm(bold(v)_h)^2+norm(bold(v)_h)_1^2=0. $ <eq-app-energy>
+Testing @eq-semidiscrete by $bold(u)_h$ yields the energy identity
+$ 1/2 dif/(dif t) norm(bold(u)_h)^2+norm(bold(u)_h)_1^2=0. $ <eq-app-energy>
 From @eq-B-L2 with equal arguments,
 $
-  norm(B_h (bold(v)_h,bold(v)_h))<=C norm(bold(v)_h)^(1/2)norm(bold(v)_h)_1 norm(A_h bold(v)_h)^(1/2).
+  norm(B_h (bold(u)_h,bold(u)_h))<=C norm(bold(u)_h)^(1/2)norm(bold(u)_h)_1 norm(A_h bold(u)_h)^(1/2).
 $ <eq-app-convection>
-Testing @eq-semidiscrete by $A_h bold(v)_h$ and applying Young's inequality
-gives, for $g(t)=norm(bold(v)_h (t))_1^2$,
-$ g'(t)+norm(A_h bold(v)_h)^2<=C norm(bold(v)_h)^2 g(t)^2. $ <eq-app-H1-diff>
-Because $g'<=f(t)g$ with $f(t)=C norm(bold(v)_h (t))^2 g(t)$ integrable on
-$[0,T]$ by @eq-app-energy and $g(0)<=C norm(bold(v)^0)_1^2$ by @eq-Ph-stable,
+Testing @eq-semidiscrete by $A_h bold(u)_h$ and applying Young's inequality
+gives, for $g(t)=norm(bold(u)_h (t))_1^2$,
+$ g'(t)+norm(A_h bold(u)_h)^2<=C norm(bold(u)_h)^2 g(t)^2. $ <eq-app-H1-diff>
+Because $g'<=f(t)g$ with $f(t)=C norm(bold(u)_h (t))^2 g(t)$ integrable on
+$[0,T]$ by @eq-app-energy and $g(0)<=C norm(bold(u)^0)_1^2$ by @eq-Ph-stable,
 Gronwall's inequality controls $sup_(0<=t<=T) g(t)$ without any smallness
 assumption on the data; integrating @eq-app-H1-diff then gives
-$ sup_(0<=t<=T) norm(bold(v)_h (t))_1^2+integral_0^T norm(A_h bold(v)_h (t))^2 dif t<=C. $ <eq-app-base>
+$ sup_(0<=t<=T) norm(bold(u)_h (t))_1^2+integral_0^T norm(A_h bold(u)_h (t))^2 dif t<=C. $ <eq-app-base>
 Substituting @eq-app-convection and @eq-app-base into @eq-semidiscrete yields
 $
   integral_0^T norm(y(t))^2 dif t
-  <=C integral_0^T lr((norm(A_h bold(v)_h (t))^2+norm(B_h (bold(v)_h (t),bold(v)_h (t)))^2)) dif t<=C.
+  <=C integral_0^T lr((norm(A_h bold(u)_h (t))^2+norm(B_h (bold(u)_h (t),bold(u)_h (t)))^2)) dif t<=C.
 $ <eq-app-y-integral>
 
 == The first time derivative
 
 Differentiating @eq-semidiscrete once in time gives
-$ y'+A_h y+B_h (bold(v)_h,y)+B_h (y,bold(v)_h)=0. $ <eq-app-y-equation>
+$ y'+A_h y+B_h (bold(u)_h,y)+B_h (y,bold(u)_h)=0. $ <eq-app-y-equation>
 For any $v in dot(bold(X))_h$, the skew form @eq-trilinear, two-dimensional
 interpolation, and @eq-app-base imply
 $
-  abs(b(v,bold(v)_h,v))
-  <=C norm(bold(v)_h)_1 norm(v)norm(v)_1
-  +C norm(bold(v)_h)_(L^4)norm(v)^(1/2)norm(v)_1^(3/2)
+  abs(b(v,bold(u)_h,v))
+  <=C norm(bold(u)_h)_1 norm(v)norm(v)_1
+  +C norm(bold(u)_h)_(L^4)norm(v)^(1/2)norm(v)_1^(3/2)
   <=1/2 norm(v)_1^2+C norm(v)^2,
 $ <eq-app-linear-energy>
 retaining the divergence correction in the weakly divergence-free case. Since
-$b(bold(v)_h,y,y)=0$, testing @eq-app-y-equation by $y$ gives
+$b(bold(u)_h,y,y)=0$, testing @eq-app-y-equation by $y$ gives
 $ dif/(dif t)norm(y)^2+norm(y)_1^2<=C norm(y)^2. $
 Multiplying by $t$ and integrating over $[0,t]$ produces the weight-derivative
 term $integral_0^t norm(y(s))^2 dif s$, which is bounded by @eq-app-y-integral,
@@ -4231,12 +4319,12 @@ $ t norm(y(t))^2+integral_0^t s norm(y(s))_1^2 dif s<=C. $ <eq-app-y-L2>
 To lift this estimate to $H^1$, observe that @eq-B-L2, Poincaré's inequality,
 and @eq-app-base bound the linearized convective operator by
 $
-  norm(B_h (bold(v)_h,v)+B_h (v,bold(v)_h))
+  norm(B_h (bold(u)_h,v)+B_h (v,bold(u)_h))
   <=C norm(v)_1^(1/2)norm(A_h v)^(1/2), quad v in dot(bold(X))_h,
 $ <eq-app-linear-strong>
-where the divergence term $(nabla dot v)bold(v)_h$ is estimated via
-$norm(nabla v)_(L^4)norm(bold(v)_h)_(L^4)$ without requiring a uniform
-$L^infinity$ bound on $bold(v)_h$. Testing @eq-app-y-equation by $A_h y$ and
+where the divergence term $(nabla dot v)bold(u)_h$ is estimated via
+$norm(nabla v)_(L^4)norm(bold(u)_h)_(L^4)$ without requiring a uniform
+$L^infinity$ bound on $bold(u)_h$. Testing @eq-app-y-equation by $A_h y$ and
 applying Young's inequality therefore gives
 $ dif/(dif t)norm(y)_1^2+norm(A_h y)^2<=C norm(y)_1^2. $
 Multiplying by $t^2$, integrating, and using @eq-app-y-L2 to control the weight
@@ -4249,7 +4337,7 @@ $ integral_0^T s^2 norm(eta(s))^2 dif s<=C. $ <eq-app-eta-integral>
 == The second time derivative in the $L^2$ norm
 
 Differentiating @eq-app-y-equation once more gives
-$ eta'+A_h eta+B_h (bold(v)_h,eta)+B_h (eta,bold(v)_h)=-2B_h (y,y). $ <eq-app-eta-equation>
+$ eta'+A_h eta+B_h (bold(u)_h,eta)+B_h (eta,bold(u)_h)=-2B_h (y,y). $ <eq-app-eta-equation>
 For a general weakly divergence-free space, Hölder's inequality applied to the
 skew form yields
 $
@@ -4302,33 +4390,35 @@ Multiplying by $t^4$ and integrating (using @eq-app-eta-L2 to control both the
 weight derivative and the $s^4<=T s^3$ term, while the forcing becomes a
 bounded constant) gives
 $ t^4 norm(eta(t))_1^2+integral_0^t s^4 norm(A_h eta(s))^2 dif s<=C, $ <eq-app-eta-H1>
-which establishes $norm(partial_(t t) bold(v)_h (t))_1<=C_T t^(-2)$.
+which establishes $norm(partial_(t t) bold(u)_h (t))_1<=C_T t^(-2)$.
 
 Finally, @eq-semidiscrete and @eq-app-convection give
-$ norm(A_h bold(v)_h)<=norm(y)+C norm(A_h bold(v)_h)^(1/2), $
+$ norm(A_h bold(u)_h)<=norm(y)+C norm(A_h bold(u)_h)^(1/2), $
 so absorption and @eq-app-y-L2 yield
-$ norm(A_h bold(v)_h (t))+norm(partial_t bold(v)_h (t))<=C_T t^(-1/2). $
+$ norm(A_h bold(u)_h (t))+norm(partial_t bold(u)_h (t))<=C_T t^(-1/2). $
 Combining this estimate with @eq-app-base, @eq-app-y-H1, and @eq-app-eta-H1
-proves @lem-smoothing after replacing $t$ by $sigma(t)=min(1,t)$. The
+proves @lem-smoothing after replacing $t$ by $sigma(t)=min(1, t)$. The
 constants may depend on $T$, the uniform spatial inequalities and
-$norm(bold(v)^0)_1$. They are independent of $h$ and of the initial values
-of $partial_t bold(v)_h$ and $partial_(t t) bold(v)_h$. #h(0.5em)#h(1fr)$square$
+$norm(bold(u)^0)_1$. They are independent of $h$ and of the initial values
+of $partial_t bold(u)_h$ and $partial_(t t) bold(u)_h$. #h(0.5em)#h(1fr)$square$
 
-#heading(numbering: none)[Contributions]
+// #heading(numbering: none)[Use of artificial intelligence]
 
-The author proposed the extrapolated CN–SAV discretization for smooth initial
-velocities. GPT (6.2 Astra and 6.3 Astra) contributed to extending the analysis
-to solenoidal $H_0^1$ initial data on graded time meshes, including the
-weighted Galerkin smoothing estimates, time-averaged consistency, the joint
-velocity–scalar error identity, and the dyadic midpoint-dissipation splitting
-that extends mesh-uncoupled second-order convergence from pointwise to weakly
-divergence-free finite element spaces. GPT also contributed to the
-fixed-datum counterexample, the sharp logarithmic estimates and their
-optimality on the initial energy ball, the pressure-retaining
-spatial comparison, the extensions to singular body forces
-and mixed pressure recovery, manuscript drafting and revision, the Julia
-implementation of the Taylor–Hood and Scott–Vogelius experiments, and the Lean
-formalization within the scope outlined in @sec-conclusions.
+// The author proposed the extrapolated CN–SAV discretization for smooth initial
+// velocities, developed the main ideas and proof strategies, and drafted the
+// manuscript. Following these strategies, GPT (6.2 Astra and 6.3 Astra) worked
+// out the details of the proofs for solenoidal $H_0^1$ initial data, including the
+// weighted Galerkin smoothing estimates, time-averaged consistency, the joint
+// velocity–scalar error identity, and the dyadic midpoint-dissipation splitting
+// that extends mesh-uncoupled second-order convergence from pointwise to weakly
+// divergence-free finite element spaces. GPT also contributed to the
+// fixed-datum counterexample, the sharp logarithmic estimates and their
+// optimality on the initial energy ball, the pressure-retaining
+// spatial comparison, the extensions to singular body forces
+// and mixed pressure recovery. GPT also assisted with manuscript revision and
+// reorganization, the Julia implementation, numerical tables and the Lean
+// formalization outlined in @sec-conclusions. Gemini 4 Neon was used for
+// English-language editing. The submission statement is in ../latex/disclosure.tex.
 
 #bibliography(bytes(bib-data.text), style: "springer-mathphys")
 

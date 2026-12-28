@@ -1,0 +1,507 @@
+\section{Functional setting and spatial approximation}\label{sec-space}
+
+\subsection{Continuous problem and notation}
+Let $\Omega\subset\mathbb R^2$ be a bounded polygon with Dirichlet Stokes regularity
+$\norm{v}_{H^2}+\norm{\pi}_{H^1/\mathbb R}\le C\norm{f}$, as on convex polygons
+\citep{KelloggOsborn1976}. For fixed $T>0$, the equations on $\Omega\times(0,T]$ are
+\begin{equation}\label{eq-pde}
+  \partial_t\bu-\Delta\bu+(\bu\cdot\nabla)\bu+\nabla p=f,\qquad
+  \nabla\cdot\bu=0,
+\end{equation}
+with $\bu|_{\partial\Omega}=0$ and $\bu(0)=\bu^0\in\dot{\bX}$, where
+\begin{equation}\label{eq-spaces}
+  \bX=H_0^1(\Omega)^2,\qquad Q=L_0^2(\Omega),\qquad
+  \dot{\bX}=\{v\in\bX:\nabla\cdot v=0\}.
+\end{equation}
+We take $f=0$ through \cref{sec-strong}. No $L^\infty$ regularity of $\bu^0$ is
+assumed. Write $(\cdot,\cdot)$ and $\norm{\cdot}$ for the $L^2$ inner product
+and norm, and $\norm{v}_1=\norm{\nabla v}$. Constants may depend on
+$\Omega,T,\norm{\bu^0}_1$, the grading parameter and uniform mesh and
+approximation constants, independently of $h$ and the time steps. The skew form is
+\begin{equation}\label{eq-trilinear}
+  b(a,b,c)=\tfrac12\bigl(((a\cdot\nabla)b,c)-((a\cdot\nabla)c,b)\bigr)
+   =((a\cdot\nabla)b,c)+\tfrac12((\nabla\cdot a)b,c).
+\end{equation}
+
+\subsection{Finite element assumptions}
+Let $\bX_h\times Q_h\subset\bX\times Q$ be a fixed-degree conforming pair on
+shape-regular, quasi-uniform triangulations \citep{GiraultRaviart1986,BoffiBrezziFortin2013}.
+Assume uniform inverse and discrete inf-sup estimates and a Fortin projection
+$\Pi_h:\bX\to\bX_h$ with $(\nabla\cdot(\Pi_hv-v),q_h)=0$ for $q_h\in Q_h$ and
+\begin{equation}\label{eq-fortin-approx}
+  \norm{v-\Pi_h v}+h\norm{v-\Pi_h v}_1\le C h^s\norm{v}_{H^s},\qquad s=1,2.
+\end{equation}
+For a weakly divergence-free kernel assume that the zero-mean representative
+of each $\pi\in H^1/\mathbb R$ has an approximant $\pi_h\in Q_h$ with
+$\norm{\pi-\pi_h}\le Ch\norm{\pi}_{H^1/\mathbb R}$. The kernel is
+\begin{equation}\label{eq-Vh}
+  \dot{\bX}_h=\{v_h\in\bX_h:(\nabla\cdot v_h,q_h)=0\ \forall q_h\in Q_h\}.
+\end{equation}
+It is pointwise divergence-free if
+\begin{equation}\label{eq-original-divergence-inclusion}
+  \nabla\cdot\bX_h\subset Q_h,
+\end{equation}
+by taking $q_h=\nabla\cdot v_h$. Taylor--Hood $P_2$--$P_1$ imposes divergence
+weakly \citep{TaylorHood1973,John2016}. On the $m\times m$ grids of \cref{sec-numerics}, $m\ge2$, the corner triangles are excluded by the
+interior-vertex hypothesis of \citet{DieningStornTscherpel2022}. We use the Fortin
+operator of \citet[Section~5]{Chen2014} and the projection of \citet{ScottZhang1990}.
+Scott--Vogelius pairs satisfy \cref{eq-original-divergence-inclusion}, with inf-sup
+stability at degree $k\ge4$ under the vertex nondegeneracy condition on general meshes
+\citep{ScottVogelius1985,GuzmanScott2019}, or at degree $k=2$ on Alfeld splits
+\citep{ArnoldQin1992,JLMNR2017,GuzmanNeilan2018}. \Cref{sec-fe-details} gives the constructions.
+
+For $v\in H^2\cap\dot{\bX}$ and $\pi\in H^1/\mathbb R$, let
+$R_h(v,\pi)\in\dot{\bX}_h$ satisfy
+$(\nabla e,\nabla w_h)=(\pi,\nabla\cdot w_h)$ for all $w_h\in\dot{\bX}_h$, where
+$e=v-R_h(v,\pi)$. Testing with $\Pi_hv-R_h(v,\pi)$ and subtracting $\pi_h$ gives
+$\norm{e}_1\le Ch(\norm{v}_{H^2}+\norm{\pi}_{H^1/\mathbb R})$.
+The dual Stokes solution $(z,\xi)$ with load $e$ gives
+\[
+  \begin{aligned}
+    \norm{e}^2
+    &= (\nabla e,\nabla(z-\Pi_h z))-(\xi-\xi_h,\nabla\cdot e)
+       +(\pi-\pi_h,\nabla\cdot(\Pi_h z-z))\\
+    &\le C\bigl(h\norm{e}_1+h^2\norm{\pi}_{H^1/\mathbb R}\bigr)\norm{e}
+  \end{aligned}
+\]
+by Fortin orthogonality, approximation and Stokes regularity. Thus
+\begin{equation}\label{eq-stokes-approx}
+  \norm{e}+h\norm{e}_1\le Ch^2\bigl(\norm{v}_{H^2}+\norm{\pi}_{H^1/\mathbb R}\bigr).
+\end{equation}
+Pressure terms vanish for pointwise divergence-free kernels. Given
+\cref{eq-stokes-approx} directly, velocity estimates require only $s=1$ in
+\cref{eq-fortin-approx} and no separate pressure approximation. In particular
+$Z_h z=R_h(z,0)$ approximates each $z\in\dot{\bX}\cap H^2(\Omega)^2$ by
+\cref{eq-stokes-approx} with $\pi=0$ and Stokes load $-\Delta z$.
+
+On $\dot{\bX}_h$ define the operators and the dual norm by
+\begin{align}
+  (A_h v_h,w_h)&=(\nabla v_h,\nabla w_h),&
+  (B_h(a_h,b_h),w_h)&=b(a_h,b_h,w_h),\label{eq-operators}\\
+  \norm{f}_{-1,h}&=\sup_{0\ne v_h\in\dot{\bX}_h}
+       \frac{\abs{\langle f,v_h\rangle}}{\norm{v_h}_1},&
+       \norm{A_hv_h}_{-1,h}&=\norm{v_h}_1.\label{eq-dual}
+\end{align}
+For the $L^2$ projector $\Ph:L^2(\Omega)^2\to\dot{\bX}_h$ we have
+\begin{align}
+  \norm{\Ph v}_1&\le C\norm{v}_1\qquad(v\in\dot{\bX}),\label{eq-Ph-stable}\\
+  \norm{v_h}_1&\le Ch^{-1}\norm{v_h},\quad
+  \norm{A_hv_h}\le Ch^{-1}\norm{v_h}_1\le Ch^{-2}\norm{v_h}.\label{eq-inverse}
+\end{align}
+Indeed $\norm{\Ph v-\Pi_hv}\le\norm{v-\Pi_hv}$, so the inverse and Fortin
+estimates give \cref{eq-Ph-stable}.
+
+\begin{lemma}[Discrete interpolation and convection estimates]\label{lem-discrete}\label{sec-discrete-proof}
+Under the spatial assumptions above, for $v_h,a,b,d,x\in\dot{\bX}_h$ and
+$r=2/(1-\epsilon)$, $0<\epsilon<1$,
+\begin{gather}
+ \norm{\nabla v_h}_{L^4}\le C\norm{v_h}_1^{1/2}\norm{A_hv_h}^{1/2},\qquad
+ \norm{v_h}_{L^\infty}\le C\norm{v_h}^{1/2}\norm{A_hv_h}^{1/2},
+ \label{eq-discrete-GN}\\
+ \norm{B_h(a,b)}_{-1,h}\le C\norm{a}_1\norm{b}_1,\label{eq-B111}\\
+ \norm{B_h(d,x)+B_h(x,d)}_{-1,h}
+   \le C\bigl(\norm{x}_{L^\infty}+\norm{\nabla x}_{L^4}\bigr)\norm{d},
+   \label{eq-B-linear}\\
+ \norm{B_h(a,b)}+\norm{B_h(b,a)}
+   \le C\bigl(\norm{a}^{1/2}\norm{a}_1^{1/2}\norm{b}_1^{1/2}
+     +\norm{a}_1\norm{b}^{1/2}\bigr)\norm{A_h b}^{1/2},\label{eq-B-L2}\\
+ \norm{B_h(a,b)}_{-1,h}+\norm{B_h(b,a)}_{-1,h}
+   \le C_\epsilon \norm{a}_{L^r}\norm{b}_1
+     \le C_\epsilon\norm{a}^{1-\epsilon}\norm{a}_1^\epsilon\norm{b}_1.
+  \label{eq-B-product}
+\end{gather}
+The bound \cref{eq-B-linear} holds also for the sum of the separate dual norms.
+\end{lemma}
+
+\begin{proof}
+For \cref{eq-discrete-GN}, we use the Stokes-lift argument of
+\citet[Lemma~3.2]{LMW2021}. Elementwise averaging gives the gradient estimate
+without requiring $L^\infty$ stability of the finite element projections.
+Let $(z,\xi)$ solve the stationary Dirichlet Stokes problem with load
+$A_h\bv_h$; by \cref{eq-operators}, its mixed Stokes projection has velocity
+$R_h(z,\xi)=\bv_h$. Writing $D=\norm{A_h\bv_h}$, Stokes regularity,
+\cref{eq-stokes-approx}, and \cref{eq-inverse} yield
+\[
+  \begin{gathered}
+    \norm{z}_{H^2}\le C D,\quad \norm{z-\bv_h}_1\le C h D,\\
+    \norm{z}_1\le\norm{\bv_h}_1+C h D\le C\norm{\bv_h}_1.
+  \end{gathered}
+\]
+Denote by $P_0$ the elementwise mean operator. It is contractive on $L^4$ and
+satisfies $\norm{\nabla z-P_0\nabla z}\le C h D$ by the local Poincaré inequality.
+Applying the elementwise polynomial inverse inequality to
+$\nabla\bv_h-P_0\nabla z$, summing over elements, and invoking continuous
+interpolation gives
+\[
+  \begin{aligned}
+    \norm{\nabla\bv_h}_{L^4}
+    &\le \norm{\nabla z}_{L^4}+C h^{-1/2}\norm{\nabla\bv_h-P_0\nabla z}\\
+    &\le C\norm{z}_1^{1/2}D^{1/2}+C h^{1/2}D
+    \le C\norm{\bv_h}_1^{1/2}D^{1/2}.
+  \end{aligned}
+\]
+For the $L^\infty$ bound, the two-dimensional Gagliardo--Nirenberg inequality
+and the estimate just proved imply
+\[
+  \begin{aligned}
+    \norm{\bv_h}_{L^\infty}
+    &\le C\norm{\bv_h}^{1/3}\norm{\nabla\bv_h}_{L^4}^{2/3}\\
+    &\le C\norm{\bv_h}^{1/3}\norm{\bv_h}_1^{1/3}\norm{A_h\bv_h}^{1/3},
+  \end{aligned}
+\]
+which yields the second inequality of \cref{eq-discrete-GN} upon using
+\[
+  \norm{\bv_h}_1^2=(A_h\bv_h,\bv_h)\le\norm{A_h\bv_h}\norm{\bv_h}.
+\]
+
+The dual bound \cref{eq-B111} follows directly from the Sobolev embedding
+$H_0^1(\Omega)\hookrightarrow L^4(\Omega)$ and the skew form \cref{eq-trilinear}.
+For \cref{eq-B-linear}, the estimate of $b(d,x,\bv)$ uses the skew
+representation as in \citet[Lemma~3.3]{LMW2021}. Writing
+\[
+  b(d,x,\bv)=\tfrac12\bigl(((d\cdot\nabla)x,\bv)-((d\cdot\nabla)\bv,x)\bigr)
+\]
+and applying Hölder's inequality bounds the two terms by
+\[
+  C\norm{d}\bigl(\norm{\nabla x}_{L^4}+\norm{x}_{L^\infty}\bigr)\norm{\bv}_1,
+\]
+while integrating by parts in the reverse order gives
+\[
+  b(x,d,\bv)=-((x\cdot\nabla)\bv,d)-\tfrac12((\nabla\cdot x)\bv,d).
+\]
+Hence \cref{eq-B-linear} holds even with the sum of the two individual dual norms on
+the left-hand side, and both pairing estimates remain valid for continuous
+arguments in $\bX$ whenever the right-hand side is finite. The $L^2$
+bound \cref{eq-B-L2} then follows from
+\[
+  \norm{B_h(a,b)}+\norm{B_h(b,a)}
+  \le C\bigl(\norm{a}_{L^4}\norm{\nabla b}_{L^4}
+    +\norm{a}_1\norm{b}_{L^\infty}\bigr)
+\]
+together with \cref{eq-discrete-GN}.
+
+Finally, to prove \cref{eq-B-product}, apply the same two identities with $d=a$ and
+$x=b$, and set $q=2/\epsilon$ so that $1/r+1/2+1/q=1$. Terms carrying a
+gradient on $b$ are bounded by $C\norm{a}_{L^r}\norm{b}_1\norm{\bv}_{L^q}$,
+and terms carrying a gradient on $\bv$ by
+$C\norm{a}_{L^r}\norm{b}_{L^q}\norm{\bv}_1$. Invoking the embedding
+$H_0^1(\Omega)\hookrightarrow L^q(\Omega)$ together with two-dimensional
+interpolation for $\norm{a}_{L^r}$ completes the proof; keeping $\epsilon>0$
+avoids the borderline failure of $H_0^1(\Omega)\hookrightarrow L^\infty(\Omega)$
+in two dimensions.
+\end{proof}
+
+\subsection{Semidiscrete solution and initial-layer estimates}
+Write $U=\bu_h$ for the semidiscrete solution and $S_h$ for the exact scalar:
+\begin{align}
+ U'+A_h U+B_h(U,U)&=0,\qquad U(0)=\Ph\bu^0,\label{eq-semidiscrete}\\
+ S_h(t)&=\exp(-t/T).\label{eq-scalar-exact}
+\end{align}
+The skew cancellation gives $S_h'=-S_h/T$ with $S_h(0)=1$.
+
+\begin{lemma}[Uniform semidiscrete smoothing]\label{lem-smoothing}\label{sec-appendix}
+Let $\bu^0\in\dot{\bX}$ and $\sigma(t)=\min(1,t)$. Uniformly in $h$,
+\begin{align}
+ \sup_{0\le t\le T}\norm{U(t)}_1
+    +\sup_{0<t\le T}\sigma(t)^{1/2}
+       \bigl(\norm{A_h U(t)}+\norm{U'(t)}\bigr)&\le C,\label{eq-smoothing-base}\\
+ \norm{U'(t)}_1\le C\sigma(t)^{-1},\qquad \norm{U''(t)}_1\le C\sigma(t)^{-2}
+    &\qquad (0<t\le T),\label{eq-smoothing-high}\\
+ \int_0^T t^3\bigl(\norm{U''(t)}_1^2+\norm{U'(t)}_1^4\bigr)\dd t
+    &\le C.\label{eq-smoothing-integral}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+\citet[Lemma~2.2]{LMW2021} state the corresponding pointwise $H^1$ estimates
+for $U$ and its first two time derivatives, together with the bound on
+$t^{1/2}\norm{A_hU}$, under their finite element hypotheses. We give the
+weighted argument with the divergence correction and derive
+\cref{eq-smoothing-integral}. For related initial-layer estimates, see
+\citet{HeywoodRannacher1982,HeywoodRannacher1988}.
+
+Write $y=U'$ and $\eta=U''$. On any fixed mesh,
+\cref{eq-semidiscrete} is a smooth finite-dimensional ODE system whose $L^2$ energy
+identity prevents finite-time blowup, so $\bu_h$ and its time derivatives
+exist smoothly on $[0,T]$. Consequently, all positive-power time-weighted
+initial terms vanish at $t=0$ for fixed $h$; we show below that the resulting
+estimates hold with constants independent of $h$, without presuming any
+$h$-uniform bound on $\partial_t\bu_h(0)$ or $\partial_{tt}\bu_h(0)$.
+
+\textbf{Basic energy and the first unweighted integral.}
+Testing \cref{eq-semidiscrete} by $\bu_h$ yields the energy identity
+\begin{equation}\label{eq-app-energy}
+  \frac12\frac{\mathrm{d}}{\mathrm{d}t}\norm{\bu_h}^2+\norm{\bu_h}_1^2=0.
+\end{equation}
+From \cref{eq-B-L2} with equal arguments,
+\begin{equation}\label{eq-app-convection}
+  \norm{B_h(\bu_h,\bu_h)}\le C\norm{\bu_h}^{1/2}\norm{\bu_h}_1\norm{A_h\bu_h}^{1/2}.
+\end{equation}
+Testing \cref{eq-semidiscrete} by $A_h\bu_h$ and applying Young's inequality
+gives, for $g(t)=\norm{\bu_h(t)}_1^2$,
+\begin{equation}\label{eq-app-H1-diff}
+  g'(t)+\norm{A_h\bu_h}^2\le C\norm{\bu_h}^2 g(t)^2.
+\end{equation}
+Because $g'\le f(t)g$ with $f(t)=C\norm{\bu_h(t)}^2 g(t)$ integrable on
+$[0,T]$ by \cref{eq-app-energy} and $g(0)\le C\norm{\bu^0}_1^2$ by \cref{eq-Ph-stable},
+Gronwall's inequality controls $\sup_{0\le t\le T}g(t)$ without any smallness
+assumption on the data; integrating \cref{eq-app-H1-diff} then gives
+\begin{equation}\label{eq-app-base}
+  \sup_{0\le t\le T}\norm{\bu_h(t)}_1^2+\int_0^T\norm{A_h\bu_h(t)}^2\dd t\le C.
+\end{equation}
+Substituting \cref{eq-app-convection,eq-app-base} into \cref{eq-semidiscrete} yields
+\begin{equation}\label{eq-app-y-integral}
+  \int_0^T\norm{y(t)}^2\dd t
+  \le C\int_0^T\bigl(\norm{A_h\bu_h(t)}^2+\norm{B_h(\bu_h(t),\bu_h(t))}^2\bigr)\dd t
+  \le C.
+\end{equation}
+
+\textbf{The first time derivative.}
+Differentiating \cref{eq-semidiscrete} once in time gives
+\begin{equation}\label{eq-app-y-equation}
+  y'+A_h y+B_h(\bu_h,y)+B_h(y,\bu_h)=0.
+\end{equation}
+For any $v\in\dot{\bX}_h$, the skew form \cref{eq-trilinear}, two-dimensional
+interpolation, and \cref{eq-app-base} imply
+\begin{equation}\label{eq-app-linear-energy}
+  \begin{aligned}
+    \abs{b(v,\bu_h,v)}
+    &\le C\norm{\bu_h}_1\norm{v}\norm{v}_1
+      +C\norm{\bu_h}_{L^4}\norm{v}^{1/2}\norm{v}_1^{3/2} \\
+    &\le \tfrac12\norm{v}_1^2+C\norm{v}^2,
+  \end{aligned}
+\end{equation}
+where we keep the divergence correction for weakly divergence-free spaces.
+Testing \cref{eq-app-y-equation} by $y$ and using $b(\bu_h,y,y)=0$ gives
+\[
+  \frac{\mathrm{d}}{\mathrm{d}t}\norm{y}^2+\norm{y}_1^2\le C\norm{y}^2.
+\]
+Multiplying by $t$ and integrating over $[0,t]$ produces the weight-derivative
+term $\int_0^t\norm{y(s)}^2\dd s$, which is bounded by \cref{eq-app-y-integral},
+yielding
+\begin{equation}\label{eq-app-y-L2}
+  t\norm{y(t)}^2+\int_0^t s\norm{y(s)}_1^2\dd s\le C.
+\end{equation}
+
+To lift this estimate to $H^1$, observe that \cref{eq-B-L2}, Poincar\'e's inequality,
+and \cref{eq-app-base} bound the linearized convective operator by
+\begin{equation}\label{eq-app-linear-strong}
+  \norm{B_h(\bu_h,v)+B_h(v,\bu_h)}
+  \le C\norm{v}_1^{1/2}\norm{A_h v}^{1/2},\qquad v\in\dot{\bX}_h,
+\end{equation}
+where the divergence term $(\nabla\cdot v)\bu_h$ is estimated via
+$\norm{\nabla v}_{L^4}\norm{\bu_h}_{L^4}$ without requiring a uniform
+$L^\infty$ bound on $\bu_h$. Testing \cref{eq-app-y-equation} by $A_h y$ and
+applying Young's inequality therefore gives
+\[
+  \frac{\mathrm{d}}{\mathrm{d}t}\norm{y}_1^2+\norm{A_h y}^2\le C\norm{y}_1^2.
+\]
+Multiplying by $t^2$, integrating, and using \cref{eq-app-y-L2} to control the weight
+derivative $2t\norm{y}_1^2$ yields
+\begin{equation}\label{eq-app-y-H1}
+  t^2\norm{y(t)}_1^2+\int_0^t s^2\norm{A_h y(s)}^2\dd s\le C.
+\end{equation}
+From \cref{eq-app-y-equation,eq-app-linear-strong},
+$\norm{\eta}^2\le C(\norm{A_h y}^2+\norm{y}_1^2)$, whence
+\begin{equation}\label{eq-app-eta-integral}
+  \int_0^T s^2\norm{\eta(s)}^2\dd s\le C.
+\end{equation}
+
+\textbf{The second time derivative in the $L^2$ norm.}
+Differentiating \cref{eq-app-y-equation} once more gives
+\begin{equation}\label{eq-app-eta-equation}
+  \eta'+A_h\eta+B_h(\bu_h,\eta)+B_h(\eta,\bu_h)=-2B_h(y,y).
+\end{equation}
+For a general weakly divergence-free space, H\"older's inequality applied to the
+skew form yields
+\[
+  \norm{B_h(y,y)}_{-1,h}\le C(\norm{y}_{L^4}\norm{y}_1+\norm{y}_{L^4}^2),
+\]
+and hence
+\begin{equation}\label{eq-app-forcing-dual}
+  \norm{B_h(y,y)}_{-1,h}^2\le C(\norm{y}\norm{y}_1^3+\norm{y}^2\norm{y}_1^2).
+\end{equation}
+Using the pointwise bounds $\norm{y(t)}\le C t^{-1/2}$ and
+$\norm{y(t)}_1\le C t^{-1}$ from \cref{eq-app-y-L2,eq-app-y-H1}, we obtain
+\begin{equation}\label{eq-app-forcing-weight}
+  t^3\norm{B_h(y(t),y(t))}_{-1,h}^2\le C(t^{-1/2}+1),
+\end{equation}
+which is integrable near $t=0$.
+
+Testing \cref{eq-app-eta-equation} by $\eta$, repeating \cref{eq-app-linear-energy} with
+coefficient $1/4$ in place of $1/2$, and absorbing the right-hand side into
+another quarter of the dissipation yields
+\[
+  \frac{\mathrm{d}}{\mathrm{d}t}\norm{\eta}^2+\norm{\eta}_1^2
+  \le C\norm{\eta}^2+C\norm{B_h(y,y)}_{-1,h}^2.
+\]
+Multiplying by $t^3$ and integrating over $[0,t]$, the weight derivative
+$3\int_0^t s^2\norm{\eta(s)}^2\dd s$ and the lower-order integral
+$\int_0^t s^3\norm{\eta(s)}^2\dd s\le T\int_0^t s^2\norm{\eta(s)}^2\dd s$
+are both bounded by \cref{eq-app-eta-integral}, while \cref{eq-app-forcing-weight} controls
+the forcing. Thus
+\begin{equation}\label{eq-app-eta-L2}
+  t^3\norm{\eta(t)}^2+\int_0^t s^3\norm{\eta(s)}_1^2\dd s\le C.
+\end{equation}
+
+\textbf{The second time derivative in the $H^1$ norm.}
+From \cref{eq-app-y-equation,eq-app-linear-strong},
+\[
+  \norm{A_h y}\le\norm{\eta}+C\norm{y}_1^{1/2}\norm{A_h y}^{1/2},
+\]
+and absorbing the last term together with \cref{eq-app-eta-L2,eq-app-y-H1} gives
+\begin{equation}\label{eq-app-Ay}
+  \norm{A_h y(t)}\le C(\norm{\eta(t)}+\norm{y(t)}_1)\le C_T t^{-3/2}.
+\end{equation}
+Applying \cref{eq-B-L2} then yields
+\begin{equation}\label{eq-app-forcing-strong}
+  \norm{B_h(y(t),y(t))}
+  \le C\norm{y(t)}^{1/2}\norm{y(t)}_1\norm{A_h y(t)}^{1/2}
+  \le C_T t^{-2}.
+\end{equation}
+Testing \cref{eq-app-eta-equation} by $A_h\eta$ and applying
+\cref{eq-app-linear-strong,eq-app-forcing-strong} and Young's inequality produces
+\[
+  \frac{\mathrm{d}}{\mathrm{d}t}\norm{\eta}_1^2+\norm{A_h\eta}^2
+  \le C\norm{\eta}_1^2+C_T t^{-4}.
+\]
+Multiplying by $t^4$ and integrating (using \cref{eq-app-eta-L2} to control both the
+weight derivative and the $s^4\le T s^3$ term, while the forcing becomes a
+bounded constant) gives
+\begin{equation}\label{eq-app-eta-H1}
+  t^4\norm{\eta(t)}_1^2+\int_0^t s^4\norm{A_h\eta(s)}^2\dd s\le C,
+\end{equation}
+which establishes $\norm{\partial_{tt}\bu_h(t)}_1\le C_T t^{-2}$.
+
+Finally, \cref{eq-semidiscrete,eq-app-convection} give
+\[
+  \norm{A_h\bu_h}\le\norm{y}+C\norm{A_h\bu_h}^{1/2},
+\]
+so absorption and \cref{eq-app-y-L2} yield
+\[
+  \norm{A_h\bu_h(t)}+\norm{\partial_t\bu_h(t)}\le C_T t^{-1/2}.
+\]
+Combining this estimate with \cref{eq-app-base,eq-app-y-H1,eq-app-eta-H1}
+gives \cref{eq-smoothing-base,eq-smoothing-high} with $\sigma(t)=\min(1,t)$.
+For \cref{eq-smoothing-integral}, the $U''$ term is bounded by
+\cref{eq-app-eta-L2}. The product
+$t^3\norm{y}_1^4=(t^2\norm{y}_1^2)(t\norm{y}_1^2)$ is integrable uniformly in $h$
+by the supremum estimate in \cref{eq-app-y-H1} and the integral in
+\cref{eq-app-y-L2}. The constants may depend on $T$, the uniform spatial inequalities and
+$\norm{\bu^0}_1$. They are independent of $h$ and of the initial values
+of $\partial_t\bu_h$ and $\partial_{tt}\bu_h$.
+\end{proof}
+
+\begin{lemma}[Semidiscrete spatial error]\label{lem-spatial}\label{sec-spatial-proof}
+Under the spatial approximation and Stokes regularity assumptions,
+\begin{equation}\label{eq-spatial-error}
+ \norm{\bu(t)-U(t)}+h\norm{\bu(t)-U(t)}_1
+   \le C h^2\sigma(t)^{-1/2},\qquad 0<t\le T.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+\citet[Theorem~4.5]{HillSuli2000} prove the same order under their
+finite element approximation hypotheses on convex polygons or $C^2$ domains
+with time-independent $L^2$ forcing. We prove the homogeneous estimate
+under the Stokes regularity and approximation hypotheses of \cref{sec-space},
+keeping the pressure contribution in the mixed comparison.
+
+\textbf{Step 1 (Continuous regularity bounds).} Write $U=\bu_h$,
+$F=(\bu\cdot\nabla)\bu$, and $M(a)=\norm{a}_{L^\infty}+\norm{\nabla a}_{L^4}$.
+We first verify that on $0<t\le T$ the continuous solution satisfies
+\begin{equation}\label{eq-continuous-weights}
+  \norm{\bu}_1+t^{1/2}\bigl(\norm{\bu}_{H^2}+\norm{\bu_t}\bigr)
+  +t\norm{\bu_t}_1+t^{3/2}\norm{\bu_{tt}}\le C.
+\end{equation}
+We apply the weighted tests from the proof of \cref{lem-smoothing} through
+\cref{eq-app-eta-L2} to the Galerkin approximations spanned by the first Stokes
+eigenfunctions. Their
+projections contract the $H^1$ seminorm and the discrete Stokes operator
+coincides with the continuous one, so standard interpolation and Stokes
+regularity yield \cref{eq-discrete-GN}. This provides uniform bounds on the
+approximations; absorption in the momentum equation then gives the $H^2$
+bound by the same absorption as in the proof of \cref{lem-smoothing}. The bounds in
+$L^\infty(0,T;H_0^1)$ and \cref{eq-app-y-integral} imply precompactness in
+$C([0,T];L^2)$ via spatial compactness and equicontinuity, and interpolation
+with the $L^2(0,T;H^2)$ bound yields strong convergence along a subsequence
+in $L^2(0,T;H^1)$. This passes the convective term against every Stokes
+eigenfunction and identifies the initial condition; uniqueness follows from
+the difference energy estimate as in \cref{eq-app-linear-energy}, and weak
+compactness on subintervals bounded away from zero gives
+\cref{eq-continuous-weights} almost everywhere. On any compact positive-time
+subinterval, repeating the same spectral argument through \cref{eq-app-eta-H1}
+bounds $\bu_t$ in $L^\infty(H^2)$ and $\bu_{tt}$ in
+$L^\infty(H^1)\cap L^2(H^2)$, whence the twice-differentiated equation
+gives $\bu_{ttt}\in L^2(L^2)$. Consequently $\bu_{tt}$ is continuous in $L^2$
+and $\bu_t$ is continuous in $H^1$ on $(0,T]$, extending across $T$ by
+considering the unforced evolution on a slightly longer interval.
+
+By interpolation and \cref{lem-smoothing}, $M(\bu)+M(U)\le C t^{-1/4}$. Set
+$g=-\bu_t-F$, retaining the full right-hand side of the Stokes system. Since
+$\norm{F'}\le C M(\bu)\norm{\bu_t}_1$, \cref{eq-continuous-weights} gives
+\[
+  \norm{g(t)}\le C t^{-1/2},\qquad \norm{g'(t)}\le C t^{-3/2}.
+\]
+Let $K$ be the continuous Dirichlet Stokes velocity solution operator on $L^2$
+loads (so that $K g=\bu$), and set $K_h=A_h^{-1}\Ph$. If $(u_g,p_g)$ is the
+continuous Stokes solution for a load $g$, testing with any
+$w_h\in\dot{\bX}_h$ gives
+\[
+  (\nabla K_h g,\nabla w_h)=(g,w_h)
+  =(\nabla u_g,\nabla w_h)-(p_g,\nabla\cdot w_h),
+\]
+so $K_h g=R_h(u_g,p_g)$ retains the pressure contribution for weakly
+divergence-free spaces. Stokes regularity, \cref{eq-stokes-approx}, and best
+$L^2$ approximation give $\norm{K_h-\Ph K}_{L^2\to L^2}\le C h^2$.
+
+\textbf{Step 2 (Time integration of the projection error).} Define
+$r=(K_h-\Ph K)g$ and $d=U-\Ph \bu$. Then
+\[
+  \begin{aligned}
+    d'+A_h d &= A_h r+\Ph F-B_h(U,U), \qquad d(0)=0, \\
+    \norm{r(t)}+t\norm{r'(t)} &\le C h^2 t^{-1/2}.
+  \end{aligned}
+\]
+The time-derivative bound supplies a locally absolutely continuous
+representative of $g$ on $(0,T]$, so $\bu=K g$ is continuous in $H^2$, $r$ is
+continuous in $L^2$, and $F'$ and $g'$ are continuous in $L^2$ at positive
+times. Writing $E_h(s)=\exp(-s A_h)$ in the mild representation of $d$ and
+integrating by parts only on the second half-interval $(t/2,t)$, we find
+\[
+  \begin{aligned}
+    \int_0^t A_h E_h(t-s)r(s)\dd s
+    &= \int_0^{t/2} A_h E_h(t-s)r(s)\dd s + r(t)\\
+    &\quad {}-E_h(t/2)r(t/2)-\int_{t/2}^t E_h(t-s)r'(s)\dd s.
+  \end{aligned}
+\]
+Using the analytic semigroup smoothing bound $\norm{A_h E_h(s)}\le C/s$, the
+$L^2$ norm of this expression is bounded by
+\[
+  C h^2\biggl(t^{-1}\int_0^{t/2}s^{-1/2}\dd s+t^{-1/2}
+    +\int_{t/2}^t s^{-3/2}\dd s\biggr)\le C h^2 t^{-1/2}.
+\]
+
+\textbf{Step 3 (Nonlinear perturbation and $H^1$ error).} Let $e=U-\bu$. Pairing the
+convective difference with $w_h\in\dot{\bX}_h$ yields
+$-b(e,\bu,w_h)-b(U,e,w_h)$, whose discrete dual norm is at most
+$C t^{-1/4}\norm{e}$ by the individual pairing estimates in the proof of
+\cref{eq-B-linear}. Since spectral calculus gives
+$\norm{E_h(s)z}\le C s^{-1/2}\norm{z}_{-1,h}$, adding
+$\norm{\bu-\Ph \bu}\le C h^2 t^{-1/2}$ yields the Volterra inequality
+\[
+  \norm{e(t)}\le C h^2 t^{-1/2}
+  +C\int_0^t (t-s)^{-1/2}s^{-1/4}\norm{e(s)}\dd s.
+\]
+Setting $Z(t)=\sup_{0<s\le t}s^{1/2}\norm{e(s)}$ and rescaling the integral to
+$(0,1)$ gives $Z(t)\le C h^2+C t^{1/4} Z(t)$, since
+$\int_0^1 (1-r)^{-1/2}r^{-3/4}\dd r<\infty$. Absorbing the last term
+controls $Z(t)$ up to a fixed positive time $t_*$. For $t\ge t_*$, the integral
+over $(0,t_*)$ is $O(h^2)$ and $s^{-1/4}$ is bounded on $(t_*,t)$; iterating
+the inequality once convolves $s^{-1/2}$ with itself (yielding the constant
+$\pi$), after which Gronwall's inequality gives $Z(T)\le C h^2$. Finally,
+applying \cref{eq-stokes-approx} to the Stokes load $g(t)$ gives
+$\norm{\bu-K_h g}+h\norm{\bu-K_h g}_1\le C h^2 t^{-1/2}$; applying \cref{eq-inverse} to
+$U-K_h g$ and combining with the projection error completes the gradient
+bound.
+\end{proof}
