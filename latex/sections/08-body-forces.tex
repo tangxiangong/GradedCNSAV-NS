@@ -1,25 +1,30 @@
 \section{Body forces and initial singularities}\label{sec-force}
 
-In \cref{eq-discrete-system}, add $F_n$ to the momentum equation.
-For a density set $I_n f=\tau_n^{-1}\int_{J_n}f\dd t$, and for a measure
-set $I_n f=f(J_n)/\tau_n$, with
+To accommodate a body force $f$ in \cref{eq-discrete-system}, we add a
+discrete load $F_n\in\dot{\bX}_h$ to the right-hand side of the momentum
+equation while keeping the scalar equation unchanged. Partitioning $(0,T]$
+into the half-open step intervals $J_n$ in \cref{eq-step-intervals}, we set
+$I_n f=\tau_n^{-1}\int_{J_n}f\dd t$ for an integrable density and
+$I_n f=f(J_n)/\tau_n$ for a finite Borel measure on $(0,T]$, and define
+$F_n\in\dot{\bX}_h$ as the discrete $L^2$ representative of $I_n f$
+restricted to $\dot{\bX}_h$:
 \begin{align}
  J_n&=(t_{n-1},t_n],\qquad 1\le n\le N, \label{eq-step-intervals}\\
  (F_n,z_h)&=\pair{I_n f}{z_h}\qquad(z_h\in\dot{\bX}_h).
  \label{eq-force-average}
 \end{align}
-Only the first solve in \cref{sec-scheme} changes. Its right-hand side
-becomes $\bu_h^{n-1}+\theta_n\tau_n F_n$ as in \cref{eq-force-solve}.
-The denominator in \cref{eq-elimination} is unchanged, and uniqueness
-follows as in \cref{prop-energy}.
+In the two-solve elimination of \cref{sec-scheme}, only the first linear solve
+changes, acquiring the right-hand side $\bu_h^{n-1}+\theta_n\tau_n F_n$ (see
+\cref{eq-force-solve}). The denominator in \cref{eq-elimination} is unchanged,
+and unique solvability follows just as in \cref{prop-energy}.
 
 \subsection{Stability at energy regularity}
 
 \begin{proposition}[Work identity and energy bound]\label{prop-force}
-For $f=f_0+f_1$, with $f_0$ a finite $L^2(\Omega)^2$-valued measure
-of variation $\abs{f_0}$ and $f_1\in L^2(0,T;\bX')$,
-\cref{eq-energy-BE,eq-energy-CN} acquire $2\tau_n(F_n,Q_n)$ on the right.
-On any positive grid,
+Let $f=f_0+f_1$, where $f_0$ is a finite $L^2(\Omega)^2$-valued measure on
+$(0,T]$ with total variation $\abs{f_0}$ and $f_1\in L^2(0,T;\bX')$. Then
+\cref{eq-energy-BE,eq-energy-CN} acquire the work term $2\tau_n(F_n,Q_n)$ on
+the right-hand side. On any grid with positive step sizes,
 \begin{equation}\label{eq-forced-stability}
 \begin{aligned}
  &\max_{0\le j\le m} E^j + \sum_{n=1}^m
@@ -28,190 +33,222 @@ On any positive grid,
  \norm{f_1}_{L^2(0,t_m;\bX')}^2\bigr).
 \end{aligned}
 \end{equation}
-One may take the infimum over decompositions.
+One may take the infimum over all such decompositions $f=f_0+f_1$. In
+particular, energy stability holds for integrable $L^2$ loads and for
+impulses at arbitrary positive times (including grid nodes).
 \end{proposition}
 
 \begin{proof}
-SAV cancellation leaves the work. With $M=\max_{j\le m}\sqrt{E^j}$,
-$\norm{Q_n}\le M$ bounds measure work by $2M\abs{f_0}((0,t_m])$.
-Young and Jensen bound $f_1$ work by half the viscous term plus
-$C\norm{f_1}_{L^2(0,t_m;\bX')}^2$. Sum first to a maximizer and absorb $M^2/2$,
-then sum to $m$.
+The SAV cancellation in \cref{prop-energy} leaves precisely the external work
+term $2\tau_n(F_n,Q_n)$. With $M=\max_{0\le j\le m}\sqrt{E^j}$, the bound
+$\norm{Q_n}\le M$ controls the cumulative measure work by
+$2M\abs{f_0}((0,t_m])$, while Young's and Jensen's inequalities bound the
+$f_1$ work term by half of the viscous dissipation plus
+$C\norm{f_1}_{L^2(0,t_m;\bX')}^2$. Summing first up to an index attaining $M$,
+absorbing $M^2/2$, and then summing through $m$ yields
+\cref{eq-forced-stability}.
 \end{proof}
 
 \begin{proposition}[Two-sided strong estimate for arbitrary loads]%
 \label{prop-effective-load}
-For any $F_n\in\dot{\bX}_h$ on a positive grid, set
-$V_n=\bu_h^n$ and $G_n=B_h(Y_n,Y_n)$. Define
+For any sequence of discrete loads $F_n\in\dot{\bX}_h$ on a grid with positive
+step sizes, write $V_n=\bu_h^n$ and $G_n=B_h(Y_n,Y_n)$, and set
 $\mathcal W_m=
 \sum_{n=1}^m\tau_n(\norm{F_n-\beta_n\Sigma_n G_n}^2+
 \abs{\overline{\partial}_\tau S_h^n}^2)$.
-With $\mathcal S_m$ the prefix in \cref{eq-main-strong},
+With $\mathcal S_m$ denoting the sum in \cref{eq-main-strong} truncated at $m$,
 \begin{equation}\label{eq-effective-load}
 \begin{aligned}
  \mathcal S_m+\norm{V_m}_1^2+\sum_{n=1}^{\min(2,m)}\norm{V_n-V_{n-1}}_1^2
    &=\norm{V_0}_1^2+\mathcal W_m,\\
- \tfrac12\mathcal W_m\le\mathcal S_m&\le\norm{V_0}_1^2+\mathcal W_m .
+ \tfrac12\mathcal W_m\le\mathcal S_m&\le\norm{V_0}_1^2+\mathcal W_m.
 \end{aligned}
 \end{equation}
 \end{proposition}
 
 \begin{proof}
-Square $F_n-\beta_n\Sigma_n G_n=\overline{\partial}_\tau V_n+A_h Q_n$.
-With weight $\tau_n$, the cross term telescopes up to the startup
-jumps $(2\theta_n-1)\norm{V_n-V_{n-1}}_1^2$. Add the scalar square and
-sum. The lower bound is the squared triangle inequality.
+Squaring $F_n-\beta_n\Sigma_n G_n=\overline{\partial}_\tau V_n+A_h Q_n$ and
+multiplying by $\tau_n$ produces a cross term that telescopes up to the
+startup jumps $(2\theta_n-1)\norm{V_n-V_{n-1}}_1^2$. Adding
+$\tau_n\abs{\overline{\partial}_\tau S_h^n}^2$ and summing over $1\le n\le m$
+gives the identity and the upper bound, while the lower bound follows from
+$\norm{\overline{\partial}_\tau V_n+A_h Q_n}^2
+\le 2(\norm{\overline{\partial}_\tau V_n}^2+\norm{A_h Q_n}^2)$.
 \end{proof}
 
 \subsection{A temporal criterion for weak loads}
 
 \begin{proposition}[Second order from the Galerkin trajectory]%
 \label{prop-force-trajectory}
-Under the data, space and grid hypotheses of \cref{thm-original},
-let $f\in L^1(0,T;\bX')$ and the forced Galerkin solution
-$U\in H^2_{\mathrm{loc}}((0,T];\bX)$ satisfy, uniformly in $h$,
+Under the data, space, and grid hypotheses of \cref{thm-original}, suppose
+that $f\in L^1(0,T;\bX')$ and that the forced Galerkin solution
+$U\in H^2_{\mathrm{loc}}((0,T];\bX)$ satisfies, uniformly in $h$,
 \begin{equation}\label{eq-force-trajectory}
- \sup_{t>0}\bigl(\norm{U}_1+t^{1/4}M(U)\bigr)
- +\int_0^T t^3\bigl(\norm{U''}_1^2+\norm{U'}_1^4\bigr)\dd t\le C .
+ \sup_{0<t\le T}\bigl(\norm{U}_1+t^{1/4}M(U)\bigr)
+ +\int_0^T t^3\bigl(\norm{U''}_1^2+\norm{U'}_1^4\bigr)\dd t\le C.
 \end{equation}
 Then \cref{uc-nodal-stability,uc-local-error} hold for sufficiently small
 $\tau$ independent of $h$.
 \end{proposition}
 
 \begin{proof}
-Averaging cancels $f$ in \cref{eq-averaged-residual}. The $H^1$ bound
-controls startup and local absolute continuity of $U'$ gives
-\cref{eq-residual-integral}. The weighted integral bounds the residual
-budget, and $M(U)$ supplies \cref{eq-X-d}, so \cref{sec-nodal-closure} applies.
+Exact interval averaging cancels $f$ in \cref{eq-averaged-residual}. The
+uniform $H^1$ bound controls the two startup defects, while local absolute
+continuity of $U'$ on $(0,T]$ justifies the integral remainder in
+\cref{eq-residual-integral}, whose budget is controlled by the weighted
+integral in \cref{eq-force-trajectory}. Since the weighted bound on $M(U)$
+supplies \cref{eq-X-d}, the closure arguments of \cref{sec-nodal-closure}
+apply directly.
 \end{proof}
 
 \subsection{Second order under weighted regularity}
 
-Write $H=L^2(\Omega)^2$. Let $f\in L^2(0,T;H)$,
-$f'=a+b$ and $a'=c+d$ in distributions on $(0,T)$, where
+Write $H=L^2(\Omega)^2$ throughout this section. We assume $f\in L^2(0,T;H)$
+with distributional decompositions $f'=a+b$ and $a'=c+d$ on $(0,T)$ satisfying
 \begin{equation}\label{eq-force-class}
- \int_0^T \bigl[t^2(\norm a^2+\norm b^2)
- +t^3(\norm{c}_{\bX'}^2+\norm b_1^2+t\norm d^2)\bigr]\dd t<\infty,
+ \int_0^T \bigl[t^2(\norm{a}^2+\norm{b}^2)
+ +t^3(\norm{c}_{\bX'}^2+\norm{b}_1^2+t\norm{d}^2)\bigr]\dd t<\infty,
  \quad b(t)\in\dot{\bX}\ \text{a.e.}
 \end{equation}
-This includes $f(t)=t^{-q}g$, $g\in H$, $0<q<1/2$
-(see \cref{sec-force-details}).
+This class covers singular body forces such as $f(t)=t^{-q}g$ with $g\in H$
+and $0<q<1/2$ (see \cref{sec-force-details}).
 
 \begin{theorem}[Forced convergence and strong stability]\label{thm-forced}
-Assume \cref{eq-force-average,eq-force-class} and the data, space and grid
-hypotheses of \cref{thm-original}. For sufficiently small $\tau$ independently
-of $h$, \cref{uc-nodal-stability,uc-local-error,uc-total-error,eq-main-nodes}
-hold, with \cref{uc-time-stability} replaced by
+Assume $f\in L^2(0,T;H)$ satisfies \cref{eq-force-class}, together with
+\cref{eq-force-average} and the data, space, and grid hypotheses of
+\cref{thm-original}. Then, for sufficiently small
+$\tau$ independent of $h$, the estimates
+\cref{uc-nodal-stability,uc-local-error,uc-total-error,eq-main-nodes} remain
+valid, with \cref{uc-time-stability} replaced by
 \begin{equation}\label{eq-force-time}
 \begin{aligned}
  \max_n\bigl(\norm{\overline{\partial}_\tau\bu_h^n-F_n}_{-1,h}
  +\abs{\overline{\partial}_\tau S_h^n}\bigr)&\le C,\\
- \max_n\sigma(t_n)^{1/2}\norm{\overline{\partial}_\tau\bu_h^n}_{-1,h}&\le C .
+ \max_n\sigma(t_n)^{1/2}\norm{\overline{\partial}_\tau\bu_h^n}_{-1,h}&\le C.
 \end{aligned}
 \end{equation}
-For $I_h,\mathcal S_N$ as in \cref{thm-main},
+Moreover, with $I_h$ and $\mathcal S_N$ as in \cref{thm-main},
 \begin{equation}\label{eq-force-criterion}
  I_h\le C\left(\mathcal S_N+\int_0^\delta\norm{f(t)}^2\dd t\right),
  \qquad \mathcal S_N\le C(1+I_h).
 \end{equation}
-The constants and step threshold may also depend on the force norms.
+The constants and the small-step threshold may also depend on
+$\norm{f}_{L^2(0,T;H)}$ and the weighted norms in \cref{eq-force-class}.
 \end{theorem}
 
 \begin{proof}
-\emph{Weighted energy.} Set $y=U'$, $\eta=y'$, $A=A_h$.
-Testing the Galerkin ODE with $U$ gives $\sup_t\norm U^2+
-\int_0^T\norm U_1^2\dd t\le C$ and continuation. Testing with $AU$
-and using \cref{eq-B-L2} gives $(\norm U_1^2)'+\norm{AU}^2\le
-C\norm U^2\norm U_1^4+C\norm f^2$. Gronwall and the equation give
+\textbf{Weighted energy.} Set $y=U'$, $\eta=y'$, and $A=A_h$. Testing the
+Galerkin ODE with $U$ controls $\sup_t\norm{U}^2+\int_0^T\norm{U}_1^2\dd t$
+and guarantees global continuation. Testing with $AU$ and applying
+\cref{eq-B-L2} yields
+$(\norm{U}_1^2)'+\norm{AU}^2\le C\norm{U}^2\norm{U}_1^4+C\norm{f}^2$, so
+Gronwall's inequality and the semidiscrete equation give
 \begin{equation}\label{eq-force-base}
- \sup_t\norm U_1^2+\int_0^T(\norm{AU}^2+\norm y^2)\dd t\le C .
+ \sup_t\norm{U}_1^2+\int_0^T(\norm{AU}^2+\norm{y}^2)\dd t\le C.
 \end{equation}
-For $L_U v=B_h(U,v)+B_h(v,U)$, \cref{eq-B-L2} gives
-$\norm{L_U v}\le C\norm v_1^{1/2}\norm{Av}^{1/2}$.
-Test $\eta+Ay+L_U y=\Ph(a+b)$ with $t^2Ay$.
-Absorb lower-order and weight-derivative terms by
-$t\norm y_1^2=t(Ay,y)\le\varepsilon t^2\norm{Ay}^2+C_\varepsilon\norm y^2$
-and use the equation for $\eta$ to get
+For the linearized operator $L_U v=B_h(U,v)+B_h(v,U)$, \cref{eq-B-L2} yields
+$\norm{L_U v}\le C\norm{v}_1^{1/2}\norm{Av}^{1/2}$. Testing the differentiated
+equation $\eta+Ay+L_U y=\Ph(a+b)$ with $t^2Ay$, absorbing both the
+lower-order and weight-derivative terms via
+$t\norm{y}_1^2=t(Ay,y)\le\varepsilon t^2\norm{Ay}^2+C_\varepsilon\norm{y}^2$,
+and substituting back into the differentiated equation to bound $\eta$ gives
 \begin{equation}\label{eq-force-y}
- \sup_t t^2\norm y_1^2+
- \int_0^T \bigl[t^2(\norm{Ay}^2+\norm\eta^2)+t\norm y_1^2\bigr]\dd t\le C .
+ \sup_t t^2\norm{y}_1^2+
+ \int_0^T \bigl[t^2(\norm{Ay}^2+\norm{\eta}^2)+t\norm{y}_1^2\bigr]\dd t\le C.
 \end{equation}
-For $v=f,y$, integrating $(t\norm v^2)'$ gives $\sup_t t\norm v^2\le C$
-since $v,tv'\in L^2(0,T;H)$. Absorption in the equation gives
-$\sup_t t\norm{AU}^2\le C$. With $b_h=\Ph b$, $z=\eta-b_h$ and the discrete
-representative $c_h$ of $c$,
+For both $v=f$ and $v=y$, integrating $(t\norm{v}^2)'$ yields
+$\sup_t t\norm{v}^2\le C$ because $v,tv'\in L^2(0,T;H)$; absorption in the
+semidiscrete equation then gives $\sup_t t\norm{AU}^2\le C$. Setting
+$b_h=\Ph b$, $z=\eta-b_h$, and letting $c_h$ denote the discrete
+representative of $c$, we obtain
 \begin{equation}\label{eq-force-shift}
  z'+Az+L_U z=c_h+\Ph d-Ab_h-L_U b_h-2B_h(y,y).
 \end{equation}
-By \cref{eq-B-product}, $\abs{(L_U z,z)}\le\norm z_1^2/4+C\norm z^2$
-and $t^3\norm{B_h(y,y)}_{-1,h}^2\le Ct^3\norm y\norm y_1^3\le Ct^{-1/2}$.
-By \cref{eq-Ph-stable,eq-B111}, the $b_h$ dual norms are square-integrable
-against $t^3$. Test with $t^3z$, using $2t^3\abs{(d,z)}\le
-t^4\norm d^2+t^2\norm z^2$. The bound $\int_0^T t^2\norm z^2\dd t\le C$
-also controls the weight and coefficient terms. Restoring $b_h$ in the
-dissipation gives
+By \cref{eq-B-product}, $\abs{(L_U z,z)}\le\norm{z}_1^2/4+C\norm{z}^2$ and
+$t^3\norm{B_h(y,y)}_{-1,h}^2\le Ct^3\norm{y}\norm{y}_1^3\le Ct^{-1/2}$, while
+\cref{eq-Ph-stable,eq-B111} imply that the dual norms of the $b_h$ terms are
+square-integrable against $t^3$. Testing \cref{eq-force-shift} with $t^3 z$,
+using $2t^3\abs{(d,z)}\le t^4\norm{d}^2+t^2\norm{z}^2$ together with
+$\int_0^T t^2\norm{z}^2\dd t\le C$ to control the weight and coefficient
+terms, and adding $b_h$ back into the dissipation yields
 \begin{equation}\label{eq-force-eta}
- \sup_t t^3\norm z^2+\int_0^T t^3\norm\eta_1^2\dd t\le C.
+ \sup_t t^3\norm{z}^2+\int_0^T t^3\norm{\eta}_1^2\dd t\le C.
 \end{equation}
-On a fixed space local absolute continuity justifies the tests away from
-zero. Each boundary term divided by $t$ is integrable (use fixed-space norm
-equivalence for $t^2\norm y_1^2$), so it vanishes along a suitable sequence.
+On each fixed finite element space, local absolute continuity justifies these
+tests away from $t=0$. Because each weighted boundary term divided by $t$ is
+integrable (using fixed-space norm equivalence for $t^2\norm{y}_1^2$), the
+boundary terms vanish along a suitable sequence tending to $0$.
 
-\emph{Spatial comparison.} Repeat the tests on Stokes eigenfunction spaces.
-Spatial compactness and the $L^2$ time-derivative bound give convergence in
-$C([0,T];H)$. Interpolation with the $L^2(H^2)$ bound gives strong
-$L^2(H^1)$ convergence, so the nonlinear term passes to the limit.
-For $g=f-\bu_t-(\bu\cdot\nabla)\bu$, $\norm{g(t)}\le Ct^{-1/2}$ and
-$tg'\in L^2$ since $\norm{((\bu\cdot\nabla)\bu)'}\le Ct^{-1/4}\norm{\bu_t}_1$.
-Thus $\int_{t/2}^t\norm{g'}\dd s\le Ct^{-1/2}$. For the Stokes velocity
-operators $K$ and $K_h=A_h^{-1}\Ph$, $K_hg=R_h(\bu,p)$ by
-\cref{eq-operators}, retaining the full Stokes load. Set
-$r=(K_h-\Ph K)g$, $d=U-\Ph\bu$.
-Then $d'+A_h d=A_h r+\Ph((\bu\cdot\nabla)\bu)-B_h(U,U)$, $d(0)=0$.
-\Cref{eq-stokes-approx} gives $\norm{K_h-\Ph K}_{H\to H}\le Ch^2$.
-The convolution with $A_h r$ is $O(h^2t^{-1/2})$ by
-$\norm{A_h e^{-sA_h}}\le C/s$ before $t/2$ and integration by parts
-after $t/2$, bounding the two endpoints and $\int_{t/2}^t\norm{r'}\dd s$.
+\textbf{Spatial comparison.} Repeating these weighted tests on the Stokes
+eigenfunction Galerkin spaces yields uniform bounds; spatial compactness and
+the $L^2$ time-derivative bound give convergence in $C([0,T];H)$, while
+interpolation with the $L^2(H^2)$ bound yields strong $L^2(H^1)$ convergence,
+allowing passage to the limit in the nonlinear term. For
+$g=f-\bu_t-(\bu\cdot\nabla)\bu$, we have $\norm{g(t)}\le Ct^{-1/2}$ and
+$tg'\in L^2$ because
+$\norm{((\bu\cdot\nabla)\bu)'}\le Ct^{-1/4}\norm{\bu_t}_1$, whence
+$\int_{t/2}^t\norm{g'}\dd s\le Ct^{-1/2}$. With the Stokes velocity operators
+$K$ and $K_h=A_h^{-1}\Ph$, \cref{eq-operators} gives $K_h g=R_h(\bu,p)$,
+retaining the full Stokes load. Setting $r=(K_h-\Ph K)g$ and $d=U-\Ph\bu$, we
+obtain $d'+A_h d=A_h r+\Ph((\bu\cdot\nabla)\bu)-B_h(U,U)$ with $d(0)=0$, where
+$\norm{K_h-\Ph K}_{H\to H}\le Ch^2$ by \cref{eq-stokes-approx}. The convolution $\int_0^t A_h e^{-(t-s)A_h}r(s)\dd s$ is $O(h^2 t^{-1/2})$:
+on $(0,t/2)$ we use $\norm{A_h e^{-(t-s)A_h}}\le C/(t-s)\le 2C/t$, while on
+$(t/2,t)$ integration by parts bounds the remaining contribution by the two
+endpoint terms and $\int_{t/2}^t\norm{r'(s)}\dd s$, as in the proof of
+\cref{lem-spatial}.
 The nonlinear pairings in \cref{eq-B-linear} and dual-norm semigroup smoothing
-give the error inequality for $e=\norm{U-\bu}$ with free term
-$Ch^2t^{-1/2}$ and kernel $C(t-s)^{-1/2}s^{-1/4}$. In the weighted
-$t^{1/2}$ supremum this kernel has norm $O(t^{1/4})$, allowing absorption
-up to a fixed small time. Beyond this cutoff, the integral before it is
-$O(h^2)$ and two convolutions of $(t-s)^{-1/2}$ give a bounded kernel for
-Gronwall's inequality. Stokes approximation and the inverse bound on $U-K_hg$ give
+then give a Volterra inequality for $\norm{U-\bu}$ with free term
+$Ch^2 t^{-1/2}$ and kernel $C(t-s)^{-1/2}s^{-1/4}$. In the weighted $t^{1/2}$
+supremum norm this kernel has size $O(t^{1/4})$, permitting absorption up to a
+fixed small positive time. Beyond this cutoff, the integral over the initial
+subinterval is $O(h^2)$, and iterating once convolves $(t-s)^{-1/2}$ with
+itself to yield a bounded kernel for Gronwall's inequality. Combining the
+Stokes approximation estimate with the inverse bound on $U-K_h g$ establishes
 \cref{eq-spatial-error}.
 
-\emph{Time and strong norms.} Apply \cref{prop-force-trajectory}, since
-$t^3\norm y_1^4=(t^2\norm y_1^2)(t\norm y_1^2)$ and \cref{eq-discrete-GN}
-gives $t^{1/4}M(U)\le C$. The discrete equations give bounded force-corrected
-velocity and scalar rates by the nodal $H^1$ bound and \cref{eq-B111}.
-Since $\norm{f(t)}\le Ct^{-1/2}$, averaging gives
-$\norm{F_n}\le2Ct_n^{-1/2}$ and hence the second rate in \cref{eq-force-time}.
-The low-band estimate \cref{eq-band-low} is unchanged. For $\lambda\delta>1$,
-the force adds $\tau_n L_n^{-1}F_n$ to the endpoint recurrence.
-The bound $\tau_n\norm{L_n^{-1}P_\lambda}\le2/\lambda$ and
-\cref{eq-band-agmon} give $C\lambda^{-1/2}\sum_n\norm{F_n}$ in the band
-$L^\infty$ norm.
-Grading gives $\sum_n\tau_n^{-1}\le2/\delta+
-C\tau^{-2}\int_{2\delta}^T t^{-2\alpha}\dd t\le C/\delta$.
-Jensen gives $\sum_n\tau_n\norm{F_n}^2\le\norm f_{L^2(0,T;H)}^2$.
-Cauchy--Schwarz thus gives the summable bound $C(\lambda\delta)^{-1/2}
-\norm f_{L^2(0,T;H)}$. Now \cref{eq-main-nodes,main-hist-strong-load}
-give $\sum_n\tau_n\norm{G_n}^2\le I_h+C$ and \cref{eq-effective-load} gives
-the upper bound. For small $\tau$, \cref{eq-force-time} gives
-$\beta_1 S_h^1\ge1/2$, so $I_h\le8\delta\norm{F_1}^2+8\mathcal W_N$.
-Jensen and \cref{eq-effective-load} finish.
+\textbf{Time and strong norms.} Writing
+$t^3\norm{y}_1^4=(t^2\norm{y}_1^2)(t\norm{y}_1^2)$ and noting that
+\cref{eq-discrete-GN} gives $t^{1/4}M(U)\le C$, we may invoke
+\cref{prop-force-trajectory} to obtain
+\cref{uc-nodal-stability,uc-local-error}. The discrete equations, the nodal
+$H^1$ bound, and \cref{eq-B111} yield the first bound in \cref{eq-force-time},
+while $\norm{f(t)}\le Ct^{-1/2}$ implies $\norm{F_n}\le2Ct_n^{-1/2}$ upon
+averaging, giving the second bound. The low-frequency estimate
+\cref{eq-band-low} is unchanged. On high bands ($\lambda\delta>1$), the body
+force adds $\tau_n L_n^{-1}F_n$ to the endpoint recurrence; combining
+$\tau_n\norm{L_n^{-1}P_\lambda}\le2/\lambda$ with \cref{eq-band-agmon}
+contributes $C\lambda^{-1/2}\sum_n\norm{F_n}$ to the band $L^\infty$ norm.
+Since mesh grading yields
+$\sum_n\tau_n^{-1}\le2/\delta+C\tau^{-2}\int_{2\delta}^T t^{-2\alpha}\dd t
+\le C/\delta$ and Jensen's inequality gives
+$\sum_n\tau_n\norm{F_n}^2\le\norm{f}_{L^2(0,T;H)}^2$, the Cauchy--Schwarz
+inequality supplies the summable bound
+$C(\lambda\delta)^{-1/2}\norm{f}_{L^2(0,T;H)}$, establishing
+\cref{eq-main-nodes}. Together with \cref{main-hist-strong-load}, this gives
+$\sum_n\tau_n\norm{G_n}^2\le I_h+C$, so \cref{eq-effective-load} yields the
+upper bound in \cref{eq-force-criterion}. Conversely, for sufficiently small
+$\tau$, \cref{eq-force-time} guarantees $\beta_1 S_h^1\ge1/2$, whence the
+first momentum equation gives $I_h\le8\delta\norm{F_1}^2+8\mathcal W_N$.
+Applying Jensen's inequality to $\delta\norm{F_1}^2$ together with
+\cref{eq-effective-load} completes the proof of \cref{eq-force-criterion}.
 \end{proof}
 
-For weakly divergence-free spaces the spatial comparison uses the full force.
-For pointwise divergence-free spaces the velocity and scalar estimates in
-\cref{thm-forced} require only one representative of $f$ modulo gradients
-to satisfy the hypotheses \citep{JLMNR2017}. Pressure recovery uses the full load.
+For weakly divergence-free pairs the spatial comparison uses the full force,
+whereas for pointwise divergence-free pairs the velocity and scalar estimates
+in \cref{thm-forced} require only one representative of $f$ modulo gradients
+to satisfy the hypotheses \citep{JLMNR2017}. Pressure recovery always uses
+the full load.
 
 \subsection{Why energy regularity alone does not give second order}
 
-On a fixed mesh take $0\ne z\in\dot{\bX}_h$, $s\in(0,T)$ and $a(t)=(t-s)_+^r$,
-$1/2<r<1$. The $L^2$ force $f=a'z+aA_hz+a^2B_h(z,z)$ gives $U=az$.
-Grade up to $s$, then use steps $k\asymp\tau$. With zero extrapolation on the first step
-after $s$, $(V-U(s+k))/k^{r+1}$, where $V$ is the computed velocity at $s+k$, tends to $(1/(r+1)-1/2)A_hz\ne0$,
-ruling out second order even with exact averages. See \cref{sec-force-details}.
+To see that $L^2(0,T;H)$ regularity of $f$ alone cannot guarantee second-order
+nodal convergence, fix a nonzero vector $z\in\dot{\bX}_h$ on a fixed mesh, an
+interior time $s\in(0,T)$, and $a(t)=(t-s)_+^r$ with $1/2<r<1$. The $L^2$ load
+$f=a'z+aA_h z+a^2 B_h(z,z)$ produces the exact Galerkin solution $U(t)=a(t)z$
+with zero initial datum. Grade the time mesh on $[0,s]$ and continue with uniform steps of size
+$k\asymp\tau$ on $[s,T]$. Because the numerical velocity vanishes up to $s$,
+its linear extrapolation on the first step $[s,s+k]$ vanishes as well, and
+the computed velocity $V$ at $s+k$ satisfies
+$(V-U(s+k))/k^{r+1}\to(1/(r+1)-1/2)A_h z\ne0$ as $k\to0$. This rules out
+second-order nodal accuracy even with exact interval averaging (see
+\cref{sec-force-details}).

@@ -1,66 +1,74 @@
 \section{Introduction}\label{sec-intro}
 
-Can one extrapolate both velocity factors in the Navier--Stokes
-nonlinearity and still obtain second-order accuracy for nonsmooth data
-without coupling the time step to the mesh size? For the scheme considered here, each step then uses a
-symmetric Stokes matrix independent of the computed velocity. The difficulty is that the convective load no
-longer cancels when tested against the current velocity. Even if a scalar
-auxiliary variable (SAV) restores energy dissipation, Crank--Nicolson
-dissipates the gradient of the midpoint average, whereas extrapolation
-uses nodal values. Alternating nodal errors can escape this control.
+In linearly implicit time discretizations of the two-dimensional incompressible
+Navier--Stokes equations, extrapolating both convective velocity factors
+reduces each step to linear Stokes solves with a velocity-independent symmetric
+matrix. The challenge is to retain second-order temporal accuracy for nonsmooth
+initial data without coupling the time step to the spatial mesh size. Full extrapolation destroys the skew cancellation in the momentum equation.
+Although a scalar auxiliary variable (SAV) restores a discrete energy balance,
+Crank--Nicolson dissipation controls only midpoint averages, whereas explicit
+extrapolation uses past nodal values. Alternating nodal errors can therefore
+escape viscous damping.
 
-The initial layer makes this distinction important. For solenoidal
-$H_0^1$ data, higher derivatives can be singular at zero even on a
-convex polygon \citep{HeywoodRannacher1982,HeywoodRannacher1988,HeywoodRannacher1990,HillSuli2000}.
-Backward Euler startup damps high frequencies \citep{Rannacher1984}.
-For smooth solutions, \citet{HeSun2007} analysed a
-Crank--Nicolson finite element scheme with extrapolated convection.
-With nonsmooth initial data, the order of accuracy can deteriorate. Under a logarithmic
-step restriction, \citet{He2008,He2012} obtained first order for
-implicit--explicit Euler and order $3/2$ for uniform-step
-Crank--Nicolson/Adams--Bashforth with $H^1$ data.
-\citet{LMW2021} recovered second order on graded grids
-without mesh coupling by extrapolating the advecting velocity and
-retaining the transported velocity at the midpoint. Their velocity matrix therefore depends on the extrapolated field.
-Extrapolating both factors removes that dependence but also removes the
-skew cancellation in the momentum energy balance. Related time refinements
-give high-order BDF methods \citep{ChuWangWangZhang2023,YuChen2025}.
-At the critical regularity $L^2$, \citet{LMU2022} proved first-order
-convergence at fixed positive times on graded grids. The analysis of
-\citet{LiRaoZhangZhou2025} uses a graded implicit--explicit Runge--Kutta
-method and a divergence-free Raviart--Thomas projection.
+The initial layer makes this distinction acute. For solenoidal $H_0^1$
+initial data, higher spatial and temporal derivatives can be singular at
+$t=0$ even on a convex polygon
+\citep{HeywoodRannacher1982,HeywoodRannacher1988,HeywoodRannacher1990,HillSuli2000}.
+Because Crank--Nicolson lacks strong high-frequency damping, backward Euler
+startup steps are used to damp the initial layer \citep{Rannacher1984}. For
+smooth solutions, \citet{HeSun2007} analysed a Crank--Nicolson finite element
+scheme with extrapolated convection, whereas nonsmooth initial data can cause
+order reduction and step restrictions. Under a logarithmic step condition,
+\citet{He2008,He2012} obtained first-order accuracy for implicit--explicit
+Euler and order $3/2$ for uniform-step Crank--Nicolson/Adams--Bashforth with
+$H^1$ data. On graded time grids, \citet{LMW2021} recovered second-order
+accuracy without mesh coupling by extrapolating the advecting velocity while
+retaining the transported velocity at the midpoint, leaving the velocity matrix
+dependent on the extrapolated field; extrapolating both factors removes this
+dependence at the cost of losing skew cancellation. Related local time
+refinements yield second- and third-order BDF methods
+\citep{ChuWangWangZhang2023,YuChen2025}. At the critical regularity $L^2$,
+\citet{LMU2022} proved first-order convergence at fixed positive times on
+graded grids, while \citet{LiRaoZhangZhou2025} combined a graded
+implicit--explicit Runge--Kutta method with a divergence-free Raviart--Thomas
+projection.
 
 SAV methods originated in gradient flows \citep{SXY2018} and were
-adapted to incompressible flow \citep{LYD2019,LS2020}. We use the
-exponential scalar of \citet{LLS2022}. In a related approach,
-\citet{Qi2025} used a constant exact scalar and BDF2 with explicit
-convection. Variable-step filtering \citep{ZhangHuang2025}, startup
-regularization \citep{ChangShiue2024,LinShiue2025}, and corrected
-predictors for forced problems \citep{HuangShenWang2026} address
-different regularity and stability questions. For pressure estimates
-with startup or multistep methods, see
-\citet{SonnerRichter2020,GarciaArchillaJohnNovo2026}.
+subsequently adapted to incompressible Navier--Stokes flow
+\citep{LYD2019,LS2020}. Here we adopt the prescribed exponential scalar of
+\citet{LLS2022}; in a related formulation, \citet{Qi2025} paired a constant
+exact scalar with BDF2 and explicit convection. Variable-step filtering
+\citep{ZhangHuang2025}, startup regularization
+\citep{ChangShiue2024,LinShiue2025}, and corrected predictors for forced
+problems \citep{HuangShenWang2026} address complementary regularity and
+stability questions, while pressure error estimates for startup and
+multistep methods are studied by \citet{SonnerRichter2020} and
+\citet{GarciaArchillaJohnNovo2026}.
 
-Our method uses two backward Euler--SAV steps and grades the time mesh
-near zero. We take unit viscosity throughout. Averaging the equations
-in time avoids third derivatives in the consistency error. Summing the
-midpoint dissipation on dyadic time intervals then controls the nodal
-errors. The argument works even when incompressibility holds only
-weakly, so that convection contains a divergence correction. At the
-critical grading exponent $3/4$ we use pointwise divergence freedom.
+We take unit viscosity and combine two backward Euler--SAV startup steps with
+Crank--Nicolson--SAV stepping on a time mesh graded near $t=0$. Averaging the
+semidiscrete equations over each step avoids third time derivatives in the
+consistency residuals, and summing the localized midpoint dissipation over
+dyadic time blocks recovers uniform nodal $H^1$ control. The proof covers
+weakly divergence-free pairs with the skew divergence correction; at the
+critical grading exponent $\alpha=3/4$, it requires the discrete velocity
+kernel to be pointwise divergence-free.
 
-The same splitting on spectral bands separates convergence from
-strong stability. The first convective load alone determines whether
-the discrete Stokes and time-difference sum stays bounded. With
-$L=\ln(1/h)$ and startup step $\delta$, its sharp order is
-$1+\delta L^{1/3}$ for one fixed unbounded datum and $1+\delta L$ on
-the unit energy ball. A bound for each fixed datum, even with a
-datum-dependent constant, forces $\delta L$ to stay bounded.
+Applying the same nodal splitting across dyadic spectral bands of the discrete
+Stokes operator bounds the temporal error uniformly in $L^\infty$ and shows
+that the first convective load governs strong stability: with $L=\ln(1/h)$ and
+startup step $\delta$, the combined discrete Stokes and time-difference sum has
+sharp order $1+\delta L^{1/3}$ for a fixed unbounded initial velocity and
+$1+\delta L$ in the worst case on the solenoidal $H_0^1$ unit ball. Even
+datum-dependent boundedness for every velocity in the unit ball forces
+$\delta L$ to remain bounded.
 
-\Cref{sec-space,sec-scheme,sec-main} give the setting, method and main
-estimates. \Cref{sec-consistency,sec-error,sec-strong} prove them and
-establish sharpness. \Cref{sec-force,sec-pressure,sec-numerics} treat
-forcing, pressure and computations. The supplementary material gives the finite element constructions,
-bounds in terms of the numerical history, the full numerical studies,
-the scope of the Lean~4 verification, additional force and pressure
-calculations and details of the two Stokes solves.
+\Cref{sec-space,sec-scheme,sec-main} set out the functional setting, the fully
+discrete scheme, and the main results; \cref{sec-consistency,sec-error,sec-strong}
+prove them and establish the sharp logarithmic bounds.
+\Cref{sec-force,sec-pressure,sec-numerics} treat singular body forces, mixed
+pressure recovery, and numerical experiments, and \cref{sec-conclusions}
+concludes. The supplementary material provides the finite element constructions,
+complementary history-based bounds, additional numerical studies and validation
+details, the scope of the Lean~4 formalization, supplementary forcing and
+pressure derivations, and solver implementation details.

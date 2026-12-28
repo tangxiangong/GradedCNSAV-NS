@@ -1,16 +1,17 @@
-\section{Detailed scope of the Lean 4 formalization}\label{sec-lean}
+\section{Detailed scope of the Lean~4 formalization}\label{sec-lean}
 
 Alongside the Julia numerical
 package, the core algebraic, stability, and temporal-error arguments have been
-machine-checked in Lean 4, where the scalar damping parameter $\gamma>0$ is kept
+machine-checked in Lean~4, where the scalar damping parameter $\gamma>0$ is kept
 general (specialized to $\gamma=1/T$ here) and the $N-2$ Crank--Nicolson steps
 are indexed separately from the two startup steps. For the homogeneous problem,
 \leanid{CNSAV.main_on_graded_mixed_mesh} uses the two-sided grading, startup,
 step-ratio and node comparability assumptions of \cref{sec-scheme}.
 \leanid{CNSAV.main_on_explicit_mixed_mesh} specializes the result to \cref{eq-explicit-grid}.
 Both theorems assume $\tau\le \tau_0$ with $\tau_0$ independent of $h$ for fixed
-mesh and approximation constants. At $\alpha=3/4$ they require pointwise
-divergence freedom. They construct a semidiscrete Galerkin trajectory
+mesh and approximation constants, and at $\alpha=3/4$ they require the
+discrete velocity kernel to be pointwise divergence-free
+($\dot{\bX}_h\subset\dot{\bX}$). They construct a semidiscrete Galerkin trajectory
 and a fully discrete velocity--scalar pair and prove uniqueness of the pair
 at every grid node. The separate theorem
 \leanid{CNSAV.global_semidiscrete_trajectory} proves uniqueness of the semidiscrete
@@ -57,17 +58,17 @@ the radial integrals enter through \leanid{CapRealization}.
 uses $(a\cdot \nabla)b+\tfrac12(\nabla\cdot b)a$, whose diagonal includes the
 weak-divergence correction in \cref{eq-trilinear}.
 
-For \cref{thm-ball}, \leanid{band_gradient_bound} controls the radial energy uniformly
-in the dilation parameter. Given its identification with the physical
-gradient integral, \leanid{sharp_ball_lower} uses this bound, the annular
-moments and a block of orthogonal tests. The spectral estimate gives
-\leanid{sharp_ball_upper}. Given the load and strong-sum comparisons,
-\leanid{ball_strong_order} and \leanid{strong_mesh_criterion} prove the supremum
-estimate and the three equivalent boundedness properties.
-\leanid{fixed_datum_little_o} formalizes the density argument. The physical
-realization of the velocity family, the dense regular class and the
-spatial estimates on that class and on the bilinear map are supplied
-by the analysis in \cref{sec-ball}.
+For \cref{thm-ball}, \leanid{band_gradient_bound} controls the radial energy
+uniformly in the dilation parameter. Given its identification with the
+physical gradient integral, \leanid{sharp_ball_lower} combines this bound
+with the annular moments and a block of orthogonal tests, while the spectral
+estimate yields \leanid{sharp_ball_upper}. Given the load and strong-sum
+comparisons, \leanid{ball_strong_order} and \leanid{strong_mesh_criterion}
+establish the supremum estimate and the three equivalent boundedness
+properties, and \leanid{fixed_datum_little_o} formalizes the density argument.
+The physical realization of the velocity family, the dense regular class, and
+the spatial estimates on that class and on the bilinear map are supplied by
+the analysis in \cref{sec-ball}.
 
 The earlier theorem \leanid{CNSAV.main_from_finite_element_assumptions} takes both
 trajectories as inputs and assumes $\alpha>3/4$ and $\tau^2\le c h^\chi$.
@@ -77,7 +78,7 @@ strong-sum bounds. Its total velocity estimate assumes \leanid{HillSuliSpatialEr
 
 In the two main theorems, concrete finite element spaces and local
 inequalities enter abstractly through
-\leanid{SobolevInputs} (supplying Poincaré, $H^1 \hookrightarrow L^4$ embedding, $L^4$ and
+\leanid{SobolevInputs} (supplying Poincar\'e's inequality, the $H^1 \hookrightarrow L^4$ embedding, $L^4$ and
 continuous Gagliardo--Nirenberg inequalities, the $L^2$-to-$L^\infty$ inverse
 estimate, and the exact or weak divergence regime) and
 \leanid{MixedStokesLiftAssumptions} (separating the first-order Fortin approximation
@@ -116,7 +117,7 @@ transfer from kernel tests, fixed-space and uniform mean-pressure estimates,
 time-test summation, the weighted derivative estimate for $a$, and the
 gradient-shift and impulse identities. Primitive interpolation on each cell
 uses endpoint error and local pressure bounds. The divergence lift, velocity
-and consistency estimates, Stokes and Neumann regularity, trace and Green
+and consistency estimates, Stokes and Neumann regularity, trace and Green's
 formula bounds, and local time estimates enter as hypotheses. The passage
 from the PDE assumptions to these bounds and the logarithmic counterexample
 in \cref{sec-pressure} remain outside the formalization.

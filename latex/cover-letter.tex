@@ -24,23 +24,26 @@ Dear Editors,
 Please consider my manuscript, \emph{\PaperTitle}, for publication in the
 \textit{IMA Journal of Numerical Analysis}.
 
-Extrapolating both velocity factors in the convection term lets two linear
-Stokes solves share a matrix at each step. The analytical difficulty is
-that Crank--Nicolson controls midpoint averages while the extrapolation uses
-nodal values. For solenoidal initial velocities in $H_0^1$, I prove
-second-order temporal accuracy on graded meshes without coupling the time
-step to the spatial mesh size. The proof covers weakly divergence-free
-mixed elements as well as pointwise divergence-free elements.
+Extrapolating both convective velocity factors reduces each step of the
+Crank--Nicolson--SAV finite element method to two linear Stokes solves with a
+shared, velocity-independent symmetric matrix. The main analytical difficulty
+is that Crank--Nicolson dissipation controls midpoint averages, whereas
+explicit extrapolation uses nodal values. For solenoidal $H_0^1(\Omega)^2$
+initial data, I establish uniform nodal $H^1$ stability and second-order
+temporal accuracy on graded meshes without time--space mesh coupling, covering
+both weakly and pointwise divergence-free mixed pairs.
 
-A separate result identifies exactly when the discrete Stokes and
-time-difference sum remains bounded. Its sharp logarithmic growth differs
-for a fixed singular datum and for the worst case on the unit energy ball.
-The paper also treats singular forces and pressure recovery.
+A spectral-band analysis characterizes exactly when the combined discrete
+Stokes and time-difference sum remains uniformly bounded, establishing distinct
+sharp logarithmic growth rates for a fixed singular datum and for the worst
+case on the solenoidal $H_0^1$ unit ball. The manuscript also extends the
+scheme and analysis to singular body forces and mixed pressure recovery.
 
-The accompanying file, \emph{Supplementary numerical analysis}, contains
-finite element constructions, further estimates, numerical checks and the
-scope of the Lean~4 proofs. The numerical data, Julia code and Lean
-sources are available at \ProjectLink.
+The accompanying file, \emph{Supplementary numerical analysis}, provides the
+finite element constructions, complementary history-based estimates, additional
+numerical studies and validation details, and the scope of the Lean~4
+formalization. The numerical data, Julia code, and Lean~4 proofs are publicly
+available at \ProjectLink.
 
 \textbf{Disclosure of AI use.} \input{disclosure}
 

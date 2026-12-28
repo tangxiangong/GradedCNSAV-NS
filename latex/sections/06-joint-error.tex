@@ -1,11 +1,13 @@
 \section{The joint velocity--scalar error estimate}\label{sec-error}
 
 \subsection{Error identity and cancellation}
-Set
+Using the stage notation of \cref{tab-error-notation}, define the predictor
+error and nonlinear difference
 \begin{equation}\label{eq-nonlinear-difference}
   d_n=X_n-Y_n,\qquad D_n=B_h(X_n,X_n)-B_h(Y_n,Y_n).
 \end{equation}
-Subtracting the numerical scheme from the residual equations gives
+Subtracting the numerical scheme \cref{eq-discrete-system} from the exact
+consistency equations yields
 \begin{gather}
   \overline{\partial}_\tau\be_{\bu}^n+A_h\be_{\bu}^{n,*}
   =R_{\bu}^n-\beta_n\zeta_n D_n-\beta_n e_S^{n,*}B_h(Y_n,Y_n),\label{eq-error-velocity}\\
@@ -13,10 +15,11 @@ Subtracting the numerical scheme from the residual equations gives
   =R_S^n+\beta_n\pair{D_n}{q_n}+\beta_n\pair{B_h(Y_n,Y_n)}{\be_{\bu}^{n,*}}.
   \label{eq-error-scalar}
 \end{gather}
-Define $J_n^{\mathrm{err}}=\norm{\be_{\bu}^n-\be_{\bu}^{n-1}}^2+
-\abs{e_S^n-e_S^{n-1}}^2$ for $n=1,2$, and zero thereafter.
-Testing by $2\tau_n\be_{\bu}^{n,*}$ and $2\tau_ne_S^{n,*}$ gives the joint identity
-with the $B_h(Y_n,Y_n)$ coupling cancelled.
+Set $J_n^{\mathrm{err}}=\norm{\be_{\bu}^n-\be_{\bu}^{n-1}}^2+
+\abs{e_S^n-e_S^{n-1}}^2$ for $n=1,2$ and $J_n^{\mathrm{err}}=0$ for $n\ge3$.
+Testing \cref{eq-error-velocity} by $2\tau_n\be_{\bu}^{n,*}$, multiplying
+\cref{eq-error-scalar} by $2\tau_ne_S^{n,*}$, and adding cancels the
+$B_h(Y_n,Y_n)$ coupling identically and gives the joint error identity
 \begin{equation}\label{eq-joint-identity}
   \begin{aligned}
     &\mathcal E^n-\mathcal E^{n-1}+J_n^{\mathrm{err}}
@@ -25,65 +28,68 @@ with the $B_h(Y_n,Y_n)$ coupling cancelled.
            +e_S^{n,*}(R_S^n+\beta_n\pair{D_n}{q_n})\bigr).
   \end{aligned}
 \end{equation}
-With $\norm{q_n}_1\le C$, $|\zeta_n|\le1$ and $\beta_n\le\exp(1)$, Young's inequality
-absorbs half the dissipation and yields
+Since $\norm{q_n}_1\le C$, $\abs{\zeta_n}\le1$, and $\beta_n\le\exp(1)$,
+applying Young's inequality to absorb half of the dissipation yields
 \begin{equation}\label{eq-joint-inequality}
   \mathcal E^n-\mathcal E^{n-1}+J_n^{\mathrm{err}}
   +\tau_n\bigl(\norm{\be_{\bu}^{n,*}}_1^2+\abs{e_S^{n,*}}^2/T\bigr)
   \le C\tau_n\bigl(\rho_n^2+\norm{D_n}_{-1,h}^2\bigr),
 \end{equation}
-with $C$ depending on $T$ and independent of the numerical velocity.
+with a constant $C$ depending on $T$ but independent of the numerical velocity.
 
 \subsection{The two startup errors}
-Since $D_1=0$ and $\rho_1\le C$, \cref{eq-joint-inequality} gives
-$\mathcal E^1+\delta(\norm{\be_{\bu}^1}_1^2+\abs{e_S^1}^2/T)\le C\delta$.
-Thus $\norm{\be_{\bu}^1}_1+\norm{\bu_h^1}_1\le C$.
-Use \cref{eq-B111} on
-$D_2=B_h(\be_{\bu}^1,\bu_h(t_1))+B_h(\bu_h^1,\be_{\bu}^1)$ to obtain
-$\norm{D_2}_{-1,h}\le C$. Apply \cref{eq-joint-inequality} at $n=2$ and use the first-step bounds to get
+At the first step, $D_1=0$ and $\rho_1\le C$, so \cref{eq-joint-inequality}
+implies $\mathcal E^1+\delta(\norm{\be_{\bu}^1}_1^2+\abs{e_S^1}^2/T)\le C\delta$,
+whence $\norm{\be_{\bu}^1}_1+\norm{\bu_h^1}_1\le C$. At the second step,
+applying \cref{eq-B111} to
+$D_2=B_h(\be_{\bu}^1,\bu_h(t_1))+B_h(\bu_h^1,\be_{\bu}^1)$ yields
+$\norm{D_2}_{-1,h}\le C$. Summing \cref{eq-joint-inequality} over $n=1,2$
+therefore gives
 \begin{equation}\label{eq-startup-errors}
   \mathcal E^1+\mathcal E^2+\mathcal D_2\le C\delta\le C\tau^4.
 \end{equation}
 
 \subsection{A localized energy estimate}
-Write $e_j=\be_{\bu}^j$, $\overline e_j=(e_j+e_{j-1})/2$,
-$p=4\alpha-3$, and $\mu=p/2$. Recall $\mathcal D_m$ from \cref{uc-dissipation}.
-For $a_n,b_n\ge0$ with
+For brevity, write $e_j=\be_{\bu}^j$, $\overline e_j=(e_j+e_{j-1})/2$,
+$p=4\alpha-3$, and $\mu=p/2$, and recall $\mathcal D_m$ from
+\cref{uc-dissipation}. Suppose $a_n,b_n\ge0$ satisfy
 \begin{equation}\label{eq-D-majorant}
   \norm{D_n}_{-1,h}^2\le a_n(\mathcal E^{n-1}+\mathcal E^{n-2})+b_n,
-  \qquad 3\le n\le m,
+  \qquad 3\le n\le m.
 \end{equation}
-\cref{eq-joint-inequality} gives, for $Z_j=\max_{0\le i\le j}(\mathcal E^i+\mathcal D_i)$
-and $\mathcal D_0=0$,
-$Z_j\le (1+C\tau_j a_j)Z_{j-1}+C\tau_j(\rho_j^2+b_j)$.
-Iterate from $Z_2\le C\delta$, using \cref{eq-residual-local-sum} and
-$1+x\le e^x$ to bound $2Z_j$ by the right-hand side of
+With $Z_j=\max_{0\le i\le j}(\mathcal E^i+\mathcal D_i)$ and
+$\mathcal D_0=0$, \cref{eq-joint-inequality} yields
+$Z_j\le (1+C\tau_j a_j)Z_{j-1}+C\tau_j(\rho_j^2+b_j)$ for $3\le j\le m$.
+Iterating from $Z_2\le C\delta$ and applying \cref{eq-residual-local-sum}
+together with $1+x\le e^x$ bounds $2Z_j$ by the right-hand side of
 \begin{equation}\label{eq-prefix-energy}
   \max_{0\le i\le j}\mathcal E^i+\mathcal D_j
   \le C\exp\left(C\sum_{n=3}^j\tau_n a_n\right)
   \left(\tau^4\sigma(t_j)^p+\sum_{n=3}^j\tau_n b_n\right),\quad 2\le j\le m.
 \end{equation}
-For $n\ge3$, put $M(a)=\norm a_{L^\infty}+\norm{\nabla a}_{L^4}$. Bilinearity,
-the bounded extrapolation weights and \cref{lem-smoothing,eq-discrete-GN} yield
+
+For $n\ge3$, put $M(a)=\norm{a}_{L^\infty}+\norm{\nabla a}_{L^4}$. By
+bilinearity, the bounded extrapolation weights, and
+\cref{lem-smoothing,eq-discrete-GN}, we have
 \begin{gather}
   D_n=B_h(d_n,X_n)+B_h(X_n,d_n)-B_h(d_n,d_n),\label{eq-D-split}\\
   \norm{X_n}_1\le C,\quad M(X_n)\le C\sigma(t_{n-2})^{-1/4},\quad
   \norm{d_n}^2\le C(\mathcal E^{n-1}+\mathcal E^{n-2}).\label{eq-X-d}
 \end{gather}
-By \cref{eq-B-linear}, if
+By \cref{eq-B-linear}, if the quadratic term satisfies the induction
+hypothesis
 \begin{equation}\label{eq-quadratic-induction}
   \norm{B_h(d_n,d_n)}_{-1,h}\le\tau^2,\qquad 3\le n\le m,
 \end{equation}
 then \cref{eq-D-majorant} holds with
-$a_n=C\sigma(t_{n-2})^{-1/2}$ and $b_n=2\tau^4$.
-Node comparability gives
+$a_n=C\sigma(t_{n-2})^{-1/2}$ and $b_n=2\tau^4$. Node comparability gives
 \begin{equation}\label{eq-integrable-coefficient}
   \sum_{n=3}^N\tau_n\sigma(t_{n-2})^{-1/2}
   \le C\int_0^T\sigma(t)^{-1/2}\dd t\le C.
 \end{equation}
-Use $t_j\le C_T\sigma(t_j)^p$ in \cref{eq-prefix-energy}. At $j=1$ use
-\cref{eq-startup-errors} and $\delta\asymp\tau^4\delta^p$.
-Thus, with $C$ independent of $m,h,\tau$,
+Substituting $t_j\le C_T\sigma(t_j)^p$ into \cref{eq-prefix-energy} (and using
+\cref{eq-startup-errors} together with $\delta\asymp\tau^4\delta^p$ at $j=1$)
+yields, with $C$ independent of $m$, $h$, and $\tau$,
 \begin{equation}\label{eq-localized-induction}
   \max_{0\le i\le j}\mathcal E^i+\mathcal D_j\le C\tau^4\sigma(t_j)^p,
   \qquad 1\le j\le m.
@@ -91,90 +97,99 @@ Thus, with $C$ independent of $m,h,\tau$,
 
 \subsection{From midpoint dissipation to nodal errors}\label{sec-nodal-closure}
 \begin{proof}[Proof of \cref{thm-original}.]
-Let $\tau\le\min(1,T)$ so that $t_2\le2\tau$.
+Let $\tau\le\min(1,T)$, so that $t_2\le2\tau$.
 
-\textbf{Midpoint tail.} For $s\ge t_2$, a nonempty block
-$I_s=\{n:3\le n\le m,\ s<t_n\le2s\}$ has $\tau_n\ge c\tau s^\alpha$ and
-$\sum_{I_s}\tau_n\le 2s$. Thus $\sum_{I_s}\tau_n^{-1}\le C\tau^{-2}s^{1-2\alpha}$,
-and \cref{eq-localized-induction} at its last index gives
-$\sum_{I_s}\tau_n\norm{\overline e_n}_1^2\le C\tau^4s^p$.
-Cauchy--Schwarz bounds the block sum of $\norm{\overline e_n}_1$ by
-$C\tau s^{(p+1-2\alpha)/2}=C\tau s^{\alpha-1}$.
-Summing over $I_s,I_{2s},\ldots$ gives
+\textbf{Midpoint tail.} For any $s\ge t_2$, consider the dyadic block
+$I_s=\{n:3\le n\le m,\ s<t_n\le2s\}$. Whenever $I_s$ is nonempty, mesh
+grading gives $\tau_n\ge c\tau s^\alpha$ and $\sum_{I_s}\tau_n\le 2s$, whence
+$\sum_{I_s}\tau_n^{-1}\le C\tau^{-2}s^{1-2\alpha}$. Evaluating
+\cref{eq-localized-induction} at the last index of $I_s$ yields
+$\sum_{I_s}\tau_n\norm{\overline e_n}_1^2\le C\tau^4s^p$, so the
+Cauchy--Schwarz inequality bounds $\sum_{I_s}\norm{\overline e_n}_1$ by
+$C\tau s^{(p+1-2\alpha)/2}=C\tau s^{\alpha-1}$. Because $\alpha<1$, the
+geometric sum over $I_s,I_{2s},\ldots$ converges and gives
 \begin{equation}\label{eq-midpoint-tail}
   \sum_{3\le n\le m,\ t_n>s}\norm{\overline e_n}_1\le C\tau s^{\alpha-1}.
 \end{equation}
-At $s=t_2$, use $\delta^{1-\alpha}\asymp\tau$. The recurrence
-$e_j=2\overline e_j-e_{j-1}$ and $\norm{e_2}_1\le C$ from
-\cref{eq-startup-errors} now give $\max_{0\le j\le m}\norm{e_j}_1\le C$.
+At $s=t_2$, the right-hand side is uniformly bounded since
+$\delta^{1-\alpha}\asymp\tau$. Iterating the nodal recurrence
+$e_j=2\overline e_j-e_{j-1}$ from $\norm{e_2}_1\le C$ (by
+\cref{eq-startup-errors}) therefore yields $\max_{0\le j\le m}\norm{e_j}_1\le C$.
 
 \textbf{Pointwise divergence-free pairs, including $\alpha=3/4$.}
-Assume $\norm{e_i}_1\le K$ for $i<m$, with $K\ge1$.
-The divergence correction in \cref{eq-trilinear} vanishes, and
+Assume inductively that $\norm{e_i}_1\le K$ for all $i<m$, with $K\ge1$ to be
+chosen below. The divergence correction in \cref{eq-trilinear} vanishes, and
 Ladyzhenskaya's inequality gives
 $\norm{B_h(d_n,d_n)}_{-1,h}\le\norm{d_n}_{L^4}^2\le C\norm{d_n}\norm{d_n}_1$.
-Since $\norm{d_n}_1\le CK$, \cref{eq-X-d,eq-D-split,eq-B-linear}
-give \cref{eq-D-majorant} with
-$a_n=C(\sigma(t_{n-2})^{-1/2}+K^2)$ and $b_n=0$ through $m$.
-By \cref{eq-prefix-energy,eq-integrable-coefficient}, the prefactor in
-\cref{eq-localized-induction} becomes $C\exp(CK^2t_j)$.
-Set $s_0=\min(T,K^{-2})$. On prefixes with $t_j\le s_0$ this factor is
-uniform in $K$, so the midpoint argument gives $\norm{e_j}_1\le C_*$ independent
-of $K$. Fix $K>2C_*+1$ and take $\tau$ small so $t_2\le s_0$.
-If $t_m>s_0$, iterate the recurrence from the last node $\le s_0$ and use
-\cref{eq-midpoint-tail} on the full prefix to bound the additional contribution
-by $C_K\tau s_0^{\alpha-1}<K/2$ for small $\tau$.
-This closes the induction from startup and yields \cref{eq-localized-induction}
-through $N$ with this fixed $K$.
+Since $\norm{d_n}_1\le CK$, \cref{eq-X-d,eq-D-split,eq-B-linear} yield
+\cref{eq-D-majorant} through $m$ with
+$a_n=C(\sigma(t_{n-2})^{-1/2}+K^2)$ and $b_n=0$. By
+\cref{eq-prefix-energy,eq-integrable-coefficient}, the prefactor in
+\cref{eq-localized-induction} becomes $C\exp(CK^2t_j)$. Set
+$s_0=\min(T,K^{-2})$. On prefixes with $t_j\le s_0$ this prefactor is bounded
+independently of $K$, so the midpoint-tail argument yields
+$\norm{e_j}_1\le C_*$ independently of $K$. We fix $K>2C_*+1$ and take $\tau$
+small enough that $t_2\le s_0$. If $t_m>s_0$, iterating the nodal recurrence
+from the last node at or before $s_0$ and applying \cref{eq-midpoint-tail} on
+the full prefix bounds the additional contribution by
+$C_K\tau s_0^{\alpha-1}<K/2$ for sufficiently small $\tau$, whence
+$\norm{e_m}_1\le K$. This closes the
+induction from startup and establishes \cref{eq-localized-induction} through
+$N$ for this fixed $K$.
 
 \textbf{Weakly divergence-free pairs.}
-For $3/4<\alpha<1$, assume \cref{eq-quadratic-induction} through $m$,
-starting with $m=2$. For $j\le m$, choose $\ell\le j$ maximal with $t_\ell\le2\tau$.
-The recurrence gives
+Suppose now that $3/4<\alpha<1$ and that \cref{eq-quadratic-induction} holds
+through $m$ (starting from $m=2$). For each $j\le m$, let $\ell\le j$ be the
+largest index with $t_\ell\le2\tau$. Splitting the alternating nodal
+recurrence at $\ell$ gives
 \begin{equation}\label{eq-node-split}
   e_j=u_j+w_j,\quad u_j=(-1)^{j-\ell}e_\ell,\quad
-  w_j=2\sum_{i=\ell+1}^j(-1)^{j-i}\overline e_i.
+  w_j=2\sum_{i=\ell+1}^j(-1)^{j-i}\overline e_i,
 \end{equation}
-Here $w_j=0$ if $\ell=j$ and $\ell\ge2$ otherwise. Use
-\cref{eq-localized-induction} at $\ell$ and $j$, the midpoint bound on
-$\norm{e_\ell}_1$, and \cref{eq-midpoint-tail} at $2\tau$ to obtain
+where $w_j=0$ if $\ell=j$ and $\ell\ge2$ otherwise. Applying
+\cref{eq-localized-induction} at $\ell$ and $j$, the midpoint-tail bound on
+$\norm{e_\ell}_1$, and \cref{eq-midpoint-tail} at $s=2\tau$ gives
 \begin{equation}\label{eq-two-errors}
   \norm{u_j}\le C\tau^{2+\mu},\quad \norm{u_j}_1\le C,\quad
   \norm{w_j}\le C\tau^2,\quad \norm{w_j}_1\le C\tau^\alpha.
 \end{equation}
-If $m<N$, extrapolation gives $d_{m+1}=a+b$ with $a,b$ inheriting the
-bounds on $u,w$. Use \cref{eq-B-product} with $a$ in $L^r$ for every term
-containing $a$, and use it also for $B_h(b,b)$. With $\epsilon=\mu/4$ this gives
+If $m<N$, applying the linear extrapolation operator at step $m+1$ yields
+$d_{m+1}=a+b$, where $a$ and $b$ inherit the respective bounds of $u_j$ and
+$w_j$. Applying \cref{eq-B-product} with $a$ in $L^r$ to every term
+containing $a$, and applying \cref{eq-B-product} to $B_h(b,b)$ as well, with
+$\epsilon=\mu/4$ gives
 \begin{equation}\label{eq-quadratic-improvement}
   \begin{aligned}
     \norm{B_h(a+b,a+b)}_{-1,h}
-    &\le C_\epsilon\bigl(\norm a^{1-\epsilon}\norm a_1^\epsilon
-      (\norm a_1+\norm b_1)+\norm b^{1-\epsilon}\norm b_1^{1+\epsilon}\bigr)\\
+    &\le C_\epsilon\bigl(\norm{a}^{1-\epsilon}\norm{a}_1^\epsilon
+      (\norm{a}_1+\norm{b}_1)+\norm{b}^{1-\epsilon}\norm{b}_1^{1+\epsilon}\bigr)\\
     &\le C_\epsilon\bigl(\tau^{(2+\mu)(1-\epsilon)}
                   +\tau^{2(1-\epsilon)+\alpha(1+\epsilon)}\bigr).
   \end{aligned}
 \end{equation}
-The exponents exceed $2$ by $\mu(2-\mu)/4$ and
-$\alpha-(2-\alpha)\mu/4$, both positive for $0<\mu<1/2$, $3/4<\alpha<1$.
-Thus $\tau_0$ independent of $m,h$ makes the right-hand side at most $\tau^2$,
-extending \cref{eq-quadratic-induction} through $m+1$.
+The two exponents exceed $2$ by $\mu(2-\mu)/4$ and
+$\alpha-(2-\alpha)\mu/4$, both strictly positive for $0<\mu<1/2$ and
+$3/4<\alpha<1$. Choosing $\tau_0>0$ independent of $m$ and $h$ so that the
+right-hand side is at most $\tau^2$ for all $0<\tau\le\tau_0$ extends
+\cref{eq-quadratic-induction} to $m+1$ and closes the induction.
 
-In both cases \cref{eq-localized-induction} gives \cref{uc-local-error}.
-The uniform nodal error bound in $H^1$, \cref{lem-smoothing} and bounded step
-ratios give \cref{uc-nodal-stability}. The triangle inequality and
-\cref{lem-spatial} give \cref{uc-total-error}.
-Finally the discrete equations and \cref{eq-B111} bound
-$\norm{\overline\partial_\tau\bu_h^n}_{-1,h}$ by
-$\norm{Q_n}_1+C\norm{Y_n}_1^2$, and
-$\abs{\overline\partial_\tau S_h^n}$ by
-$|\Sigma_n|/T+C\norm{Y_n}_1^2\norm{Q_n}_1$.
-The uniform $H^1$ stage bounds and \cref{prop-energy} therefore give
-\cref{uc-time-stability}, including the time-weighted sum of squares.
+In both divergence regimes, \cref{eq-localized-induction} establishes
+\cref{uc-local-error}. Combining the uniform nodal $H^1$ error bound with
+\cref{lem-smoothing} and the bounded step ratios yields
+\cref{uc-nodal-stability}, while the triangle inequality and
+\cref{lem-spatial} give \cref{uc-total-error}. Finally, the discrete
+equations and \cref{eq-B111} bound
+$\norm{\overline{\partial}_\tau\bu_h^n}_{-1,h}$ by
+$\norm{Q_n}_1+C\norm{Y_n}_1^2$ and $\abs{\overline{\partial}_\tau S_h^n}$ by
+$\abs{\Sigma_n}/T+C\norm{Y_n}_1^2\norm{Q_n}_1$; the uniform $H^1$ stage
+bounds and \cref{prop-energy} therefore establish \cref{uc-time-stability},
+along with the corresponding time-weighted sum of squares.
 \end{proof}
 
-In \cref{sec-history-error}, the predictor histories $\Lambda_h$ (squared
-$H^1$ seminorms for pointwise divergence-free pairs) and $\Gamma_h$ (squared
-$M$ norms for general conforming pairs) control the temporal error in
-\cref{thm-history-error} without the small-step threshold of \cref{thm-original}.
-Adding the startup terms to $\Gamma_h$ gives $\hat{\Gamma}_h$, whose uniform
-boundedness suffices for strong stability by \cref{prop-history-strong}.
+In \cref{sec-history-error}, the predictor histories $\Lambda_h$ (weighted
+squared $H^1$ seminorms for pointwise divergence-free pairs) and $\Gamma_h$
+(weighted squared $M$ norms for general conforming pairs) control the
+temporal error in \cref{thm-history-error} without the small-step threshold
+of \cref{thm-original}. Including the two startup terms in $\Gamma_h$ yields
+$\hat{\Gamma}_h$, whose uniform boundedness suffices for strong stability by
+\cref{prop-history-strong}.

@@ -8,32 +8,33 @@
 \AuthorDetails
 \access{Original article}
 
-\abstract{We analyse a graded Crank--Nicolson mixed finite element method for the
-two-dimensional incompressible Navier--Stokes equations with solenoidal
-initial velocity in $H_0^1(\Omega)^2$. We extrapolate both convective factors and
-use an exponential scalar auxiliary variable (SAV) with two backward
-Euler--SAV startup steps. Unique solvability and joint energy stability
-hold for arbitrary positive steps. For sufficiently small maximum step
-$\tau$ independent of $h$, weakly and pointwise divergence-free pairs
-give uniform nodal $H^1$ stability and $L^2$ velocity error at most
+\abstract{We analyse a graded Crank--Nicolson mixed finite element method for
+the two-dimensional incompressible Navier--Stokes equations with solenoidal
+$H_0^1(\Omega)^2$ initial velocity. Both convective velocity factors are
+extrapolated explicitly, with an exponential scalar auxiliary variable (SAV)
+and two backward Euler--SAV startup steps. Unique solvability and
+unconditional joint energy stability hold for arbitrary positive step sizes.
+For sufficiently small maximum step size $\tau$ independent of $h$, weakly and
+pointwise divergence-free conforming mixed pairs yield uniform nodal $H^1$
+stability and the $L^2$ velocity error bound
 $C(\tau^2\sigma(t_n)^{2\alpha-3/2}+h^2\sigma(t_n)^{-1/2})$, where
-$\sigma(t)=\min(1,t)$ and $3/4<\alpha<1$. Pointwise divergence freedom
-also permits $\alpha=3/4$. Dyadic spectral estimates bound the temporal
-error uniformly in $L^\infty$. The discrete Stokes and time-difference
-sum is uniformly bounded if and only if the first convective load $G_1$
-satisfies $\delta\lVert G_1\rVert^2\le C$, where $\delta$ is the startup step.
-The sum has sharp order
-$1+\delta(\ln(1/h))^{1/3}$ for one fixed unbounded datum and
-$1+\delta\ln(1/h)$ in the worst case over the solenoidal $H_0^1$ unit ball. Exact load averaging
-over $(t_{n-1},t_n]$ admits finite $L^2$-valued measures and impulses
-for energy stability. Convergence extends to $t^{-q}g$ for $g\in L^2(\Omega)^2$
-and $0<q<1/2$. A counterexample excludes square-integrability alone.
-Under the full-load convergence hypotheses and first-order pressure approximation,
-pressure integrals over arbitrary intervals have error $O(h+\tau^2)$.
-With the stated Neumann regularity and spatial approximation bounds,
-the step-weighted discrete $L^2$-in-time interval-mean error is $O(\sqrt h+\tau)$
-independently of the initial convective load. Taylor--Hood and
-Scott--Vogelius experiments illustrate the estimates.}
+$\sigma(t)=\min(1,t)$ and $3/4<\alpha<1$; pointwise divergence-free pairs also
+admit $\alpha=3/4$. Dyadic spectral estimates bound the temporal error
+uniformly in $L^\infty$ and show that the discrete Stokes and time-difference
+sum is uniformly bounded if and only if $\delta\lVert G_1\rVert^2\le C$, where
+$G_1$ is the first convective load and $\delta$ is the startup step. This sum
+has sharp order $1+\delta(\ln(1/h))^{1/3}$ for a fixed unbounded datum and
+$1+\delta\ln(1/h)$ in the worst case on the solenoidal $H_0^1$ unit ball. With
+exact load averaging on $(t_{n-1},t_n]$, energy stability accommodates finite
+$L^2$-valued measures and impulses, while second-order convergence extends to
+$t^{-q}g$ ($g\in L^2(\Omega)^2$, $0<q<1/2$); a counterexample shows that
+$L^2$-in-time regularity alone does not guarantee second-order nodal
+convergence. Under the full-load convergence hypotheses and first-order
+pressure approximation, arbitrary-interval pressure integrals have error
+$O(h+\tau^2)$; under $H^2$ Neumann regularity and suitable spatial
+approximation, the step-weighted discrete $L^2$-in-time interval-mean error is
+$O(\sqrt h+\tau)$ independently of the initial convective load. Taylor--Hood
+and Scott--Vogelius experiments illustrate the estimates.}
 \keywords{Navier--Stokes equations; scalar auxiliary variable; Crank--Nicolson;
 nonsmooth initial data; graded time mesh; finite element error analysis.}
 \maketitle

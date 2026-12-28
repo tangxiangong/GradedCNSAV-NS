@@ -2,19 +2,22 @@
 
 \input{tables/tab-error-notation}
 
-Use the stages in \cref{tab-error-notation}, so
-$\be_{\bu}^{n,*}=q_n-Q_n$ and $e_S^{n,*}=\zeta_n-\Sigma_n$.
-Write $U=\bu_h$, $s=S_h$, $F=B_h(U,U)$ and
-$I_n w=\tau_n^{-1}\int_{t_{n-1}}^{t_n} w(t)\dd t$.
-Average \cref{eq-semidiscrete} and $s'=-s/T$ to obtain the residuals of the
-exact samples after moving both couplings to the left.
+To treat the startup and Crank--Nicolson steps uniformly, we adopt the stage
+notation of \cref{tab-error-notation}, so that $\be_{\bu}^{n,*}=q_n-Q_n$ and
+$e_S^{n,*}=\zeta_n-\Sigma_n$. Throughout this section we abbreviate
+$U=\bu_h$, $s=S_h$, $F=B_h(U,U)$, and
+$I_n w=\tau_n^{-1}\int_{t_{n-1}}^{t_n} w(t)\dd t$. Averaging
+\cref{eq-semidiscrete} and $s'=-s/T$ over $[t_{n-1},t_n]$ shows that the exact
+semidiscrete samples satisfy \cref{eq-discrete-system} (with both coupling
+terms moved to the left-hand side) up to the consistency residuals
 \begin{equation}\label{eq-averaged-residual}
   \begin{aligned}
     R_{\bu}^n&=A_h(q_n-I_n U)+\beta_n\zeta_n B_h(X_n,X_n)-I_n F,\\
-    R_S^n&=(\zeta_n-I_n s)/T-\beta_n b(X_n,X_n,q_n-X_n).
+    R_S^n&=(\zeta_n-I_n s)/T-\beta_n b(X_n,X_n,q_n-X_n),
   \end{aligned}
 \end{equation}
-Here $b(X_n,X_n,X_n)=0$. The exponential has $\beta_n\zeta_n=1$ at startup and
+where the second identity uses $b(X_n,X_n,X_n)=0$. For the exact exponential
+scalar, we have $\beta_n\zeta_n=1$ at the startup steps and
 \begin{equation}\label{eq-scalar-factor}
   \beta_n\zeta_n=\cosh(\tau_n/(2T)),\qquad n\ge3.
 \end{equation}
@@ -30,44 +33,56 @@ Then
 \end{gather}
 \end{lemma}
 \begin{proof}
-At startup use \cref{lem-smoothing,eq-B111} and
-$\norm{A_h w}_{-1,h}=\norm w_1$ in \cref{eq-averaged-residual}.
-For $n\ge3$, set $c=\overline t_n$ and $J=[t_{n-2},t_n]$.
-Endpoint averaging, extrapolation and $I_n$ all reproduce
-$w(c)$ on affine functions. Each operator $P$ has bounded weights by the
-step ratios, and $|t-c|\le C\tau_n$ on $J$. Taylor's integral remainder
+At the startup steps ($n=1,2$), \cref{lem-smoothing}, \cref{eq-B111}, and the
+identity $\norm{A_h w}_{-1,h}=\norm{w}_1$ bound every term in
+\cref{eq-averaged-residual} uniformly. For $n\ge3$, set $c=\overline t_n$ and
+$J=[t_{n-2},t_n]$. Endpoint averaging, linear extrapolation, and the step
+average $I_n$ each reproduce $w(c)$ on affine functions of time. By the
+step-ratio bounds, each such operator $P$ has uniformly bounded weights and
+$\abs{t-c}\le C\tau_n$ on $J$. Applying $P$ to Taylor's integral remainder
 $\int_c^t(t-r)w''(r)\dd r$ gives, in any Banach-space norm,
 \begin{equation}\label{eq-affine-remainder}
   \norm{Pw-w(c)}\le C\tau_n^2\sup_J\norm{w''},\qquad
-  \norm{Pw-w(c)}^2\le C\tau_n^3\int_J\norm{w''(r)}^2\dd r.
+  \norm{Pw-w(c)}^2\le C\tau_n^3\int_J\norm{w''(r)}^2\dd r,
 \end{equation}
-The latter bound uses Cauchy--Schwarz before taking the supremum.
-For $U$ use the $H^1$ norm, and for $F$ use the discrete dual norm with
-$\norm{F''}_{-1,h}\le C(\norm{U''}_1\norm U_1+\norm{U'}_1^2)$ by bilinearity and
-\cref{eq-B111}. The same pairing bound and uniform $H^1$ control of $X_n,U(c)$
-give $\norm{B_h(X_n,X_n)-F(c)}_{-1,h}\le C\norm{X_n-U(c)}_1$.
-Smoothness of $s$ and \cref{eq-scalar-factor} give
-$\abs{\beta_n\zeta_n-1}+\abs{\zeta_n-I_ns}\le C\tau_n^2$.
-For the scalar convection, use $\abs{b(X_n,X_n,q_n-X_n)}\le C\norm{q_n-X_n}_1$.
-Substitution into \cref{eq-averaged-residual} and the pointwise bounds in
-\cref{lem-smoothing} prove \cref{eq-residual-point}.
-The integral bound of \cref{eq-affine-remainder} gives
+by the Cauchy--Schwarz inequality before taking the supremum over $t\in J$.
+
+Applying \cref{eq-affine-remainder} to $U$ in the $H^1$ norm and to $F$ in the
+discrete dual norm---using bilinearity and \cref{eq-B111} to bound
+$\norm{F''}_{-1,h}\le C(\norm{U''}_1\norm{U}_1+\norm{U'}_1^2)$---together with
+the pointwise bounds of \cref{lem-smoothing} shows that $q_n$, $X_n$, and
+$I_n U$ lie within $C\tau_n^2\sigma(t_{n-2})^{-2}$ of $U(c)$ in $H^1$, while
+$I_n F$ lies within the same bound of $F(c)$ in $\norm{\cdot}_{-1,h}$. The same
+pairing bound together with uniform $H^1$ control of $X_n$ and $U(c)$ gives
+$\norm{B_h(X_n,X_n)-F(c)}_{-1,h}\le C\norm{X_n-U(c)}_1$. By smoothness of $s$
+and \cref{eq-scalar-factor}, we have
+$\abs{\beta_n\zeta_n-1}+\abs{\zeta_n-I_n s}\le C\tau_n^2$, while the scalar
+convection term satisfies $\abs{b(X_n,X_n,q_n-X_n)}\le C\norm{q_n-X_n}_1$.
+Substituting these estimates into \cref{eq-averaged-residual} proves
+\cref{eq-residual-point}.
+
+To obtain \cref{eq-residual-local-sum}, we apply the integral bound in
+\cref{eq-affine-remainder}, which yields
 $\rho_n^2\le C\tau_n^3\int_J H(r)\dd r$ with
-$H=1+\norm{U''}_1^2+\norm{U'}_1^4$, since $\lvert J\rvert\ge\tau_n$.
-Put $p=4\alpha-3\in[0,1)$. By \cref{eq-smoothing-integral}, $\int_0^T r^3H(r)\dd r\le C$.
-For $n\le m$ and $r\in J$, \cref{eq-grading} and node comparability give
-$\tau_n^4\le C\tau^4 r^3\sigma(t_m)^p$. The interiors of the time cells
-are covered by at most two such $J$, so
+$H=1+\norm{U''}_1^2+\norm{U'}_1^4$, since $\lvert J\rvert\ge\tau_n$. Set
+$p=4\alpha-3\in[0,1)$; by \cref{eq-smoothing-integral},
+$\int_0^T r^3H(r)\dd r\le C$. For $3\le n\le m$ and $r\in J$, the grading
+condition \cref{eq-grading} and node comparability imply
+$\tau_n^4\le C\tau^4 r^3\sigma(t_m)^p$. Since each point in $(0,t_m)$ outside
+the grid nodes lies in at most two intervals $J$, summing over $3\le n\le m$
+gives
 \begin{equation}\label{eq-residual-integral}
   \sum_{n=3}^m\tau_n\rho_n^2
   \le C\tau^4\sigma(t_m)^p\int_0^{t_m}r^3H(r)\dd r\le C\tau^4\sigma(t_m)^p.
 \end{equation}
-The startup contribution is at most $C\delta$. Since $\kappa(1-p)=4$, we have
-$\delta\asymp\tau^4\delta^p\le\tau^4\sigma(t_m)^p$ up to a fixed constant.
+The two startup steps contribute at most $C\delta$, and because
+$\kappa(1-p)=4$ we have $\delta\asymp\tau^4\delta^p\le\tau^4\sigma(t_m)^p$ up
+to a fixed constant. This completes the proof of \cref{eq-residual-local-sum}.
 \end{proof}
-Taking $m=N$ and using \cref{eq-residual-point} with node comparability gives
+Setting $m=N$ in \cref{eq-residual-local-sum} and summing
+\cref{eq-residual-point} via node comparability gives
 \begin{equation}\label{eq-residual-sum}
   \sum_{n=1}^N\tau_n\rho_n^2\le C\tau^4,\qquad
   \sum_{n=3}^N\rho_n\le C\tau\int_{t_2}^T\sigma(t)^{\alpha-2}\dd t\le C,
 \end{equation}
-where $\delta^{1-\alpha}\asymp\tau$.
+where we have used $\delta^{1-\alpha}\asymp\tau$.

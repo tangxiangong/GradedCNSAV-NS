@@ -1,7 +1,7 @@
 \section{Numerical experiments and diagnostics}\label{sec-sm3}
 
-This section gives the settings, full data tables, and verification details for
-the studies in \cref{sec-numerics}. We test the scheme on the unit square
+This section gives the detailed settings, additional data tables, and
+verification checks supplementing \cref{sec-numerics}. We test the scheme on the unit square
 $\Omega=(0,1)^2$ with final time $T=1$. The HCT reduction and its cross-check
 against the mixed system are given in \cref{sec-hct}.
 
@@ -14,7 +14,7 @@ Lean~4 proofs in \texttt{lean}.
 We divide a uniform $m\times m$ grid ($m\ge 2$, $\ell=1/m$) along
 southwest--northeast diagonals. For the pointwise divergence-free
 Scott--Vogelius pair $P_2$--$P_1^{\mathrm{disc}}$ \citep{ArnoldQin1992} we split
-each triangle into three by joining its barycenter to its vertices. This
+each triangle into three by joining its barycentre to its vertices. This
 is the case $k=d=2$ of the Alfeld refinement result in Corollary~6.2 of
 \citet{GuzmanNeilan2018}. For the weakly divergence-free Taylor--Hood pair
 $P_2$--$P_1$ we use the triangulation before the Alfeld split. The construction
@@ -72,10 +72,11 @@ convergence orders from the actual largest step sizes via
   \ln(\tau_{\mathrm{coarse}}/\tau_{\mathrm{fine}}).
 \end{equation}
 
-To ensure that reference errors do not contaminate the measured rates, we
-require for each element pair, spatial mesh, and grading exponent that the last
-two successive reference changes remain below $5\%$ of the smallest nonzero
-error in that study, checked separately for $E_u^T$ and $E_u^{\max}$.
+To ensure that reference errors do not contaminate the measured rates, in each
+study using a refined temporal reference we require for every element pair,
+spatial mesh, and grading exponent that the last two successive reference
+changes remain below $5\%$ of the smallest nonzero error in that study, checked
+separately for $E_u^T$ and $E_u^{\max}$.
 
 \subsection{Quadrature and linear-solver sensitivity}
 \label{sec-sensitivity}
@@ -272,7 +273,7 @@ smoothly under refinement. For this relatively small initial velocity, the
 independently computed sums $J_t$ and $J_A$ closely track one another,
 reflecting near-Stokes balance in the momentum equation.
 
-\subsection{Numerical-history diagnostics and non-boundedness of
+\subsection{Numerical-history diagnostics and unboundedness of
   \texorpdfstring{$\hat{\Gamma}_h$}{Gamma-h}}\label{sec-history-check}
 
 For the configurations in \cref{tab-numerical-strong} we record $\Lambda_h$
