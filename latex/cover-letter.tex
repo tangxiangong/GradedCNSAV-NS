@@ -9,13 +9,6 @@
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{0.8\baselineskip}
 \begin{document}
-\begin{flushright}
-\PaperAuthor\\
-\PaperAffiliation\\
-\PaperAddress\\
-\texttt{\PaperEmail}
-\end{flushright}
-
 Editors\\
 \textit{IMA Journal of Numerical Analysis}
 
@@ -24,26 +17,26 @@ Dear Editors,
 Please consider my manuscript, \emph{\PaperTitle}, for publication in the
 \textit{IMA Journal of Numerical Analysis}.
 
-Extrapolating both convective velocity factors reduces each step of the
-Crank--Nicolson--SAV finite element method to two linear Stokes solves with a
-shared, velocity-independent symmetric matrix. The main analytical difficulty
-is that Crank--Nicolson dissipation controls midpoint averages, whereas
-explicit extrapolation uses nodal values. For solenoidal $H_0^1(\Omega)^2$
-initial data, I establish uniform nodal $H^1$ stability and second-order
-temporal accuracy on graded meshes without time--space mesh coupling, covering
-both weakly and pointwise divergence-free mixed pairs.
+This paper considers the incompressible Navier--Stokes equations on
+a convex polygon with no-slip boundary conditions and solenoidal
+$L^2$ initial data. We analyze a linear Crank--Nicolson finite element
+method with an exponential scalar auxiliary variable. A linear Oseen
+prediction on a fixed initial interval makes the convection term
+dissipative in the scalar error equation. Thereafter both velocities
+in the convection term are extrapolated, and the two linear problems
+at each step share a Stokes matrix.
 
-A spectral-band analysis characterizes exactly when the combined discrete
-Stokes and time-difference sum remains uniformly bounded, establishing distinct
-sharp logarithmic growth rates for a fixed singular datum and for the worst
-case on the solenoidal $H_0^1$ unit ball. The manuscript also extends the
-scheme and analysis to singular body forces and mixed pressure recovery.
+For Taylor--Hood and Stokes--MINI elements on a graded time mesh,
+we prove that the temporal errors of the velocity in $L^2$ and of
+the scalar are bounded by $C\tau_n^2 t_n^{-2}$ and $C\tau_n^2$,
+respectively. The maximum time step is sufficiently small independently
+of the spatial mesh size. The proof combines two tests of the velocity
+error equation and uses the increment of a concave power of time to
+control the singular coefficient near the initial time.
 
-The accompanying file, \emph{Supplementary numerical analysis}, provides the
-finite element constructions, complementary history-based estimates, additional
-numerical studies and validation details, and the scope of the Lean~4
-formalization. The numerical data, Julia code, and Lean~4 proofs are publicly
-available at \ProjectLink.
+The accompanying materials include the numerical implementation and
+results and Lean~4 proofs for the discrete estimates specified in the
+manuscript.
 
 \textbf{Disclosure of AI use.} \input{disclosure}
 

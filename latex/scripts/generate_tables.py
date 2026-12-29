@@ -1,523 +1,381 @@
 #!/usr/bin/env python3
-"""Regenerate the archived experiment tables without running simulations."""
+"""Validate the time-refinement archive and render its LaTeX tables."""
 
 import argparse
 import csv
-import math
-import re
-from collections.abc import Iterable
-from dataclasses import dataclass
-from decimal import Decimal
+from fractions import Fraction
+from itertools import pairwise, permutations
+from math import factorial, isclose, isfinite, log, log2, pi
 from pathlib import Path
 
-TABLE_DIR = Path(__file__).resolve().parents[1] / "tables"
-RESULTS_DIR = TABLE_DIR.parents[1] / "GradedCNSAV" / "results"
+ROOT = Path(__file__).resolve().parents[1]
+DATA = ROOT.parent / "GradedCNSAV" / "results"
+STUDIES = {"temporal": (8, 0.8), "independent": (16, 0.8), "alternate": (8, 0.76)}
+PAIRS = ("TH", "MINI")
+TRIALS = tuple(2**j for j in range(3, 9))
+REFS = (512, 1024, 2048, 4096)
 Row = dict[str, str]
-Column = str | tuple[str, int | str]
-NUMERAL = re.compile(r"(-?)(\d+)(?:\.(\d+))?(?:e(-?)(\d+))?")
 
 
-@dataclass(frozen=True)
-class Table:
-    """A table's source label, displayed headers, rows, and caption."""
-
-    label: str
-    headers: tuple[str, ...]
-    rows: tuple[tuple[str, ...], ...]
-    caption: str
-
-
-def read_csv(results_dir: Path, name: str) -> list[Row]:
-    """Read rows in their archived order without modifying the CSV file."""
-    with (results_dir / f"{name}.csv").open(encoding="utf-8", newline="") as file:
-        return list(csv.DictReader(file))
-
-
-def typst_round(number: float, digits: int) -> float:
-    """Round a scaled binary float to nearest, breaking ties away from zero."""
-    scale = 10.0**digits
-    fraction, whole = math.modf(number * scale)
-    if abs(fraction) >= 0.5:
-        whole += math.copysign(1, fraction)
-    return whole / scale
-
-
-def float_text(number: float) -> str:
-    """Display a rounded float in fixed notation without trailing zeros."""
-    if number == 0:
-        return "0"
-    fixed = format(Decimal(str(number)), "f")
-    return fixed.rstrip("0").rstrip(".") if "." in fixed else fixed
-
-
-def dec(value: str, digits: int = 4) -> str:
-    """Match Typst decimal formatting, with a TeX em dash for missing values."""
-    return "{---}" if value == "" else float_text(typst_round(float(value), digits))
-
-
-def sci(value: str) -> str:
-    """Match Typst's rounded mantissa and exponent as a siunitx number."""
-    if value == "":
-        return "{---}"
-    number = float(value)
-    if number == 0:
-        return "0"
-    exponent = math.floor(math.log10(abs(number)))
-    mantissa = typst_round(number / 10.0**exponent, 3)
-    if abs(mantissa) >= 10:
-        mantissa /= 10
-        exponent += 1
-    return f"{float_text(mantissa)}e{exponent}"
+def _load(name: str) -> list[Row]:
+    with (DATA / f"{name}.csv").open(encoding="utf-8", newline="") as data:
+        rows = list(csv.DictReader(data))
+    for row in rows:
+        for key, v in row.items():
+            if key in ("pair", "below_five_percent"):
+                continue
+            if not v:
+                if key in ("velocity_order", "sav_order") and row["N"] == "8":
+                    continue
+                if name in {"critical_temporal", "critical_short_layer"}:
+                    if (
+                        key in ("velocity_change", "nodal_gradient_change", "sav_order")
+                        and row["N"] == "64"
+                    ):
+                        continue
+                    if (
+                        key in ("velocity_change_order", "nodal_gradient_order")
+                        and row["N"] != "256"
+                    ):
+                        continue
+                if (
+                    name == "critical_midpoint"
+                    and key == "gradient_order"
+                    and row["N"] == "64"
+                ):
+                    continue
+                if name == "critical_spatial":
+                    if key in ("time_change", "time_change_ratio") and row["N"] == "64":
+                        continue
+                    if key == "spatial_difference_order" and row["m_coarse"] == "8":
+                        continue
+            if not v or not isfinite(float(v)):
+                raise ValueError(f"Invalid {key} in {row}")
+    return rows
 
 
-def formatted_value(row: Row, column: Column) -> str:
-    """Select one archived field and apply its prescribed display format."""
-    if isinstance(column, str):
-        return row[column]
-    key, precision = column
-    if precision == "sci":
-        return sci(row[key])
-    if isinstance(precision, int):
-        return dec(row[key], precision)
-    raise ValueError(f"Unrecognized display format: {precision}")
+def _check(row: Row, key: str, expected: float) -> None:
+    if not isclose(float(row[key]), expected, rel_tol=2e-10):
+        raise ValueError(f"Expected {key}={expected} in {row}")
 
 
-def make_table(
-    label: str,
-    headers: tuple[str, ...],
-    records: Iterable[Row],
-    columns: tuple[Column, ...],
-    caption: str,
-) -> Table:
-    """Apply the specified field order and rounding to selected CSV records."""
-    rows = tuple(tuple(formatted_value(row, col) for col in columns) for row in records)
-    return Table(label, headers, rows, caption)
+def _order(x: str) -> str:
+    return f"{float(x):.3f}" if x else "---"
 
 
-def read_tables(results_dir: Path) -> tuple[Table, ...]:
-    """Reproduce all thirteen numerical tables from their archived CSV inputs."""
-    temporal = make_table(
-        "tab-numerical-time",
-        (
-            "Pair",
-            "$m$",
-            "$N$",
-            r"$\tau$",
-            "$q$",
-            "$E_u^T$",
-            r"$E_u^{\max}$",
-            "$q_u$",
-            r"$E_S^{\max}$",
-            "$q_S$",
-        ),
-        (row for row in read_csv(results_dir, "temporal") if row["kappa"] == "5"),
-        (
-            "pair",
-            "m",
-            "N",
-            ("tau", 5),
-            "q",
-            ("Ev_final", "sci"),
-            ("Ev_max", "sci"),
-            ("order_v", 3),
-            ("Es_max", "sci"),
-            ("order_s", 3),
-        ),
-        r"Temporal refinement at $\kappa=5$. The reported convergence orders are based on "
-        r"the maximum nodal errors, with $q$ reference substeps per trial interval.",
-    )
-    grading = make_table(
-        "tab-numerical-grading",
-        (
-            "Pair",
-            r"$\kappa$",
-            r"$\tau$",
-            r"$E_u^{\max}$",
-            "Fitted $q_u$",
-            r"$E_S^{\max}$",
-        ),
-        read_csv(results_dir, "grading_fits"),
-        (
-            "pair",
-            "kappa",
-            ("tau", 6),
-            ("Ev_max", "sci"),
-            ("fitted_order_v", 4),
-            ("Es_max", "sci"),
-        ),
-        r"Effect of the grading parameter $\kappa$ at $m=32$. Errors are reported at "
-        r"$N=256$, and least-squares slopes are fitted over $N=32,64,128,256$.",
-    )
-    spatial_screen = make_table(
-        "tab-numerical-screen",
-        (
-            "$t_*$",
-            "$m$",
-            r"$m_{\mathrm{ref}}$",
-            "$N$",
-            "Mesh difference",
-            "Trial change",
-            "Reference change",
-        ),
-        (row for row in read_csv(results_dir, "spatial_screen") if row["N"] == "64"),
-        (
-            "time",
-            "m",
-            "m_ref",
-            "N",
-            ("coarse_fine_difference", "sci"),
-            ("time_change", "sci"),
-            ("reference_time_change", "sci"),
-        ),
-        r"Late-time spatial resolution screening for TH. The final two columns compare "
-        r"$N=32$ and $N=64$ on the trial and reference meshes.",
-    )
-    spatial = make_table(
-        "tab-numerical-space",
-        (
-            "$t_*$",
-            "$m$",
-            "$h$",
-            "$N$",
-            "$q$",
-            r"$m_{\mathrm{ref}}$",
-            r"$p_{\mathrm{ref}}$",
-            "$E_x$",
-            "$q_x$",
-        ),
-        read_csv(results_dir, "space_2_4_8_16"),
-        ("t", "m", ("h", 5), "N", "q", "mref", "pref", ("Ev", "sci"), ("order", 4)),
-        r"Spatial $L^2$ velocity differences and convergence orders at $t_*=1/40$ and "
-        r"$t_*=1/20$ for TH, using degree-$p_{\mathrm{ref}}$ reference solutions "
-        r"on $m_{\mathrm{ref}}=16$.",
-    )
-    energy = make_table(
-        "tab-numerical-energy",
-        ("Pair", r"$\kappa$", "$N$", r"$\tau$", r"$\eta_E$", r"$\eta_C$", "$G_+$"),
-        (row for row in read_csv(results_dir, "energy") if row["N"] == "8"),
-        (
-            "pair",
-            "kappa",
-            "N",
-            ("tau", 5),
-            ("eta_E", "sci"),
-            ("eta_C", "sci"),
-            ("Gplus", "sci"),
-        ),
-        r"Modified-energy dissipation diagnostics at $m=16$ and $N=8$.",
-    )
+def _sci(x: str) -> str:
+    return rf"\num{{{float(x):.3e}}}"
 
-    sweep = read_csv(results_dir, "coupling")
-    steps = ("4", "8", "16", "32", "64")
-    coupling_rows = []
-    for pair in ("TH", "SV"):
-        for mesh in ("16", "32", "64"):
-            group = [row for row in sweep if row["pair"] == pair and row["m"] == mesh]
-            # Typst takes the rows in archive order and assigns the five fixed N headers.
-            if tuple(row["N"] for row in group) != steps:
+
+def _table(name: str) -> str:
+    rows = _load(name)
+    refs = _load(name + "_references")
+    m, alpha = STUDIES[name]
+    kappa = 1 / (1 - alpha)
+    if [(r["pair"], int(r["N"])) for r in rows] != [
+        (p, n) for p in PAIRS for n in TRIALS
+    ]:
+        raise ValueError(f"Missing or reordered trials in {name}")
+    if [(r["pair"], int(r["N_coarse"]), int(r["N_fine"])) for r in refs] != [
+        (p, a, b) for p in PAIRS for a, b in pairwise(REFS)
+    ]:
+        raise ValueError(f"Missing or reordered reference runs in {name}")
+    for row in rows + refs:
+        _check(row, "m", m)
+        _check(row, "kappa", kappa)
+    lines = []
+    for pair in PAIRS:
+        trials = [r for r in rows if r["pair"] == pair]
+        for i, row in enumerate(trials):
+            n, tau = int(row["N"]), float(row["tau"])
+            _check(row, "delta", tau**kappa)
+            _check(row, "N_ref", REFS[-1])
+            a = (1 + (n - 2) / kappa) ** kappa
+            b = (1 + (n - 3) / kappa) ** kappa
+            if not isclose(2 * tau**kappa + tau * (a - 1) / (a - b), 1, rel_tol=1e-11):
+                raise ValueError(f"Grid normalization failed in {row}")
+            if n == TRIALS[-1]:
+                predicted, _ = _prediction_count(row, 1 / 32)
+                if predicted != {0.8: 126, 0.76: 110}[alpha]:
+                    raise ValueError(f"Check the reported prediction counts for {row}")
+            if i == 0:
+                if row["velocity_order"] or row["sav_order"]:
+                    raise ValueError("First row cannot have measured orders")
+            else:
+                prev = trials[i - 1]
+                for variable, key in (
+                    ("velocity_error", "velocity_order"),
+                    ("sav_error", "sav_order"),
+                ):
+                    _check(
+                        row,
+                        key,
+                        log(float(prev[variable]) / float(row[variable]))
+                        / log(float(prev["tau"]) / tau),
+                    )
+            if float(row["Gplus"]) != 0 or float(row["work"]) != 0:
                 raise ValueError(
-                    f"Unexpected time steps in coupling.csv for {pair}, m={mesh}"
+                    f"Nonzero joint energy growth or work for homogeneous SAV: {row}"
                 )
-            coupling_rows.append((pair, mesh, *(sci(row["Ev_max"]) for row in group)))
-    coupling = Table(
-        "tab-numerical-coupling",
-        ("Pair", "$m$", *(f"$N={step}$" for step in steps)),
-        tuple(coupling_rows),
-        r"Maximum nodal velocity errors under independent spatial and temporal "
-        r"refinement ($\kappa=5$).",
-    )
+            if max(abs(float(row[k])) for k in ("eta_E", "eta_C")) >= 1.02e-14:
+                raise ValueError(
+                    f"Energy balance exceeds the reported maximum in {row}"
+                )
+            if (
+                float(row["max_sqrt_t_H1"]) >= 0.711
+                or float(row["sum_k_H1_sq"]) >= 1.836
+            ):
+                raise ValueError(f"Review the printed gradient diagnostics for {row}")
+            line = [
+                pair,
+                str(n),
+                _sci(row["tau"]),
+                _sci(row["velocity_error"]),
+                _order(row["velocity_order"]),
+                _sci(row["sav_error"]),
+                _order(row["sav_order"]),
+            ]
+            lines.append(" & ".join(line) + r" \\")
+        for i, r in enumerate(rr for rr in refs if rr["pair"] == pair):
+            ratio = float(r["velocity_change"]) / float(trials[-1]["velocity_error"])
+            _check(r, "ratio_to_finest_error", ratio)
+            if r["below_five_percent"] != str(ratio < 0.05).lower():
+                raise ValueError(f"Reference flag disagrees with its data in {r}")
+            if i > 0 and ratio >= (0.0479 if i == 1 else 0.0121):
+                raise ValueError(
+                    f"Reference uncertainty exceeds the manuscript value in {r}"
+                )
+    return "\n".join(lines) + "\n"
 
-    strong = make_table(
-        "tab-numerical-strong",
-        ("Pair", "$m$", "$N$", r"$\tau$", "$M_1$", r"$M_\infty$", "$J_t$", "$J_A$"),
-        read_csv(results_dir, "strong_16_32_64"),
-        (
-            "pair",
-            "m",
-            "N",
-            ("tau", 5),
-            ("M1", 6),
-            ("M_inf", "sci"),
-            ("J_t", 7),
-            ("J_A", 7),
-        ),
-        r"Strong-stability diagnostics along $N=4m$ at $\kappa=5$. The sampled "
-        r"$L^\infty$ diagnostics use nested barycentric lattices refined until two "
-        r"successive relative changes in the squared maximum fall below $10^{-3}$.",
-    )
-    history = make_table(
-        "tab-numerical-history",
-        (
-            "Pair",
-            "$m$",
-            "$N$",
-            r"$\Lambda_h$",
-            r"$\hat{\Gamma}_h^{\mathrm{samp}}$",
-            "$I_h$",
-        ),
-        (
-            row
-            for row in read_csv(results_dir, "history")
-            if int(row["N"]) == 4 * int(row["m"])
-        ),
-        (
-            "pair",
-            "m",
-            "N",
-            ("Lambda_h", "sci"),
-            ("Gamma_hat_h", "sci"),
-            ("delta_G1_sq", "sci"),
-        ),
-        r"History diagnostics and weighted initial load for the configurations in "
-        r"\cref{tab-numerical-strong}. The predictor maxima are sampled.",
-    )
-    rough = make_table(
-        "tab-rough",
-        (
-            "Pair",
-            "$m$",
-            r"$\norm{\Ph u_0}_1$",
-            r"$\norm{\Ph u_0}_{L^\infty}$",
-            r"$\norm{G_1}$",
-            "$I_h$",
-            r"$\mathcal{S}_N$",
-        ),
-        (
-            row
-            for row in read_csv(results_dir, "rough_initial")
-            if row["initial_degree"] == "48"
-        ),
-        (
-            "pair",
-            "m",
-            ("u0_h1", 4),
-            ("u0_linf_sample", 4),
-            ("G1_l2", 4),
-            ("delta_G1_sq", "sci"),
-            ("strong_sum", 4),
-        ),
-        r"Initial-load diagnostics for the unbounded velocity $u_0\in\dot{\bX}$ "
-        r"at $N=12$, $\kappa=5$, computed with degree-48 initial quadrature. The "
-        r"$L^\infty$ column reports the maximum velocity magnitude sampled on "
-        r"nested barycentric lattices.",
-    )
-    singular = make_table(
-        "tab-singular",
-        (
-            "Pair",
-            "$N$",
-            "$q$",
-            r"$E_u^{\max}$",
-            "Order",
-            r"$E_S^{\max}$",
-            "Order",
-            r"$\eta_E$",
-        ),
-        read_csv(results_dir, "singular_TH") + read_csv(results_dir, "singular_SV"),
-        (
-            "pair",
-            "N",
-            "q",
-            ("Ev_max", "sci"),
-            ("order_v", 4),
-            ("Es_max", "sci"),
-            ("order_s", 4),
-            ("eta_E", "sci"),
-        ),
-        r"Maximum nodal errors and work-corrected energy residuals for the singular "
-        r"forcing $f(t)=t^{-1/4}g$ ($m=4$, $\kappa=5$).",
-    )
-    forced = make_table(
-        "tab-forced",
-        (
-            "Pair",
-            "$N$",
-            r"$E_u^{\max}$",
-            "Order",
-            r"$E_S^{\max}$",
-            "Order",
-            r"$\abs{W_h-W}$",
-            r"$\eta_E$",
-        ),
-        read_csv(results_dir, "forced_study"),
-        (
-            "pair",
-            "N",
-            ("Ev_max", "sci"),
-            ("order_v", 4),
-            ("Es_max", "sci"),
-            ("order_s", 4),
-            ("work_error", "sci"),
-            ("eta_E", "sci"),
-        ),
-        r"Maximum nodal errors against the exact dual-load solution, discrete work "
-        r"errors, and work-corrected energy residuals ($m=6$, $\kappa=5$).",
-    )
 
-    pressure_rows = read_csv(results_dir, "pressure")
-    pressure = tuple(
-        make_table(
-            f"tab-pressure-{study}",
-            (
-                "Pair",
-                f"${axis}$",
-                "$E_p$",
-                "Order",
-                "$E_I$",
-                "Order",
-                "$E_M$",
-                "Order",
-                r"$E_u^{\max}$",
-            ),
-            (row for row in pressure_rows if row["study"] == study),
-            (
-                "pair",
-                axis,
-                ("mean_error", "sci"),
-                ("mean_order", 4),
-                ("primitive_error", "sci"),
-                ("primitive_order", 4),
-                ("mid_error", "sci"),
-                ("mid_order", 4),
-                ("max_velocity_error", "sci"),
-            ),
-            caption,
-        )
-        for study, axis, caption in (
-            (
-                "time",
-                "N",
-                (
-                    r"Temporal pressure errors on $m=6$ for the exact nonzero "
-                    r"velocity with singular affine pressure."
-                ),
-            ),
-            (
-                "space",
-                "m",
-                (
-                    r"Spatial pressure errors and spurious velocity response to "
-                    r"a pure gradient force ($N=16$)."
-                ),
-            ),
-        )
-    )
+def _prediction_count(row: Row, layer: float) -> tuple[int, float]:
+    """Reconstruct the last predicted index and its time from the closed mesh formula."""
+    intervals = int(row["N"])
+    delta, kappa = float(row["delta"]), float(row["kappa"])
 
+    def node(i: int) -> float:
+        a = (1 + (i - 2) / kappa) ** kappa
+        end = (1 + (intervals - 2) / kappa) ** kappa
+        return 2 * delta + (1 - 2 * delta) * (a - 1) / (end - 1)
+
+    cutoff = max([2] + [i for i in range(3, intervals + 1) if node(i) <= layer])
+    return cutoff, node(cutoff)
+
+
+def _critical_time_rows(rows: list[Row]) -> str:
+    """Validate consecutive differences and terminal SAV errors for one cutoff."""
+    lines = []
+    for i in range(len(rows) // 3):
+        cases = rows[3 * i : 3 * i + 3]
+        for r in cases:
+            _check(r, "kappa", 5)
+            _check(r, "delta", float(r["tau"]) ** 5)
+            if max(abs(float(r[k])) for k in ("eta_E", "eta_C")) > 1e-10:
+                raise ValueError(f"Balance failed for {r}")
+        for a, b in pairwise(cases):
+            denom = log(float(a["tau"]) / float(b["tau"]))
+            _check(
+                b,
+                "sav_order",
+                log(float(a["sav_error"]) / float(b["sav_error"])) / denom,
+            )
+            if a["velocity_change"]:
+                for variable, order in (
+                    ("velocity_change", "velocity_change_order"),
+                    ("nodal_gradient_change", "nodal_gradient_order"),
+                ):
+                    _check(
+                        b, order, log(float(a[variable]) / float(b[variable])) / denom
+                    )
+        r = cases[-1]
+        line = [
+            r["pair"],
+            r["m"],
+            _sci(r["velocity_change"]),
+            _order(r["velocity_change_order"]),
+            _sci(r["nodal_gradient_change"]),
+            _order(r["nodal_gradient_order"]),
+            _sci(r["sav_error"]),
+            _order(r["sav_order"]),
+        ]
+        lines.append(" & ".join(line) + r" \\")
+    return "\n".join(lines) + "\n"
+
+
+def _critical_norm_squared() -> Fraction:
+    """Integrate the bubble curl using its alternating barycentric expansion."""
+
+    def derivative(direction):
+        # Powers 1,2,3 in the determinant already include the bubble factor.
+        terms = []
+        for power in permutations((1, 2, 3)):
+            inversions = sum(a > b for i, a in enumerate(power) for b in power[i + 1 :])
+            for variable, factor in ((direction, 1), (0, -1)):
+                key = list(power)
+                key[variable] -= 1
+                terms.append((key, (-1) ** inversions * factor * power[variable]))
+        return terms
+
+    def product(u, v):
+        value = Fraction(0)
+        for p, a in u:
+            for q, b in v:
+                i, j, k = [x + y for x, y in zip(p, q, strict=True)]
+                value += Fraction(
+                    a * b * factorial(i) * factorial(j) * factorial(k),
+                    factorial(i + j + k + 2),
+                )
+        return value
+
+    dx, dy = derivative(1), derivative(2)
+    for i in range(4):
+        for j in range(4 - i):
+            for d in (dx, dy):
+                if product(d, [((0, i, j), 1)]) != 0:
+                    raise ValueError(
+                        "An unresolved triangle has a nonzero cubic moment"
+                    )
+
+    # Column vectors of the map from the parameter plane to the polygon.
+    a, b, c, d = 8, Fraction(6, 5), Fraction(8, 5), 4
     return (
-        temporal,
-        grading,
-        spatial_screen,
-        spatial,
-        energy,
-        coupling,
-        strong,
-        history,
-        rough,
-        singular,
-        forced,
-        *pressure,
-    )
+        (d * d + c * c) * product(dx, dx)
+        - 2 * (a * c + b * d) * product(dx, dy)
+        + (a * a + b * b) * product(dy, dy)
+    ) / (a * d - b * c)
 
 
-def read_overview(results_dir: Path) -> Table:
-    """Select the four finest temporal-refinement runs for the main paper."""
-    records = [
-        row
-        for row in read_csv(results_dir, "temporal")
-        if row["kappa"] == "5"
-        and row["N"] == "256"
-        and row["m"] in ("32", "64")
-        and row["pair"] in ("TH", "SV")
-    ]
-    pairs_and_meshes = {(row["pair"], row["m"]) for row in records}
-    if len(records) != 4 or len(pairs_and_meshes) != 4:
-        raise ValueError("temporal.csv must contain one finest run per pair and mesh")
-    return make_table(
-        "tab-overview",
-        ("Pair", "$m$", r"$E_u^{\max}$", "$q_u$", r"$E_S^{\max}$", "$q_S$"),
-        records,
-        (
-            "pair",
-            "m",
-            ("Ev_max", "sci"),
-            ("order_v", 4),
-            ("Es_max", "sci"),
-            ("order_s", 4),
-        ),
-        r"Errors are maxima over all time nodes for $N=256$ steps and grading exponent "
-        r"$\kappa=5$. Orders use the actual largest steps at $N=128$ and $N=256$.",
-    )
-
-
-def column_spec(cells: tuple[str, ...]) -> str:
-    """Reserve enough siunitx width for each component of the widest number."""
-    numbers = [NUMERAL.fullmatch(cell) for cell in cells if cell != "{---}"]
-    if not numbers or any(match is None for match in numbers):
-        return "l"
-    parts = [match.groups() for match in numbers]
-    sign = "-" if any(part[0] for part in parts) else ""
-    integer = max(len(part[1]) for part in parts)
-    fractional = max(len(part[2] or "") for part in parts)
-    exponential = max(len(part[4] or "") for part in parts)
-    if not sign and fractional == 0 and exponential == 0:
-        return "r"
-    model = f"{sign}{integer}.{fractional}"
-    if exponential:
-        exponent_sign = "-" if any(part[3] for part in parts) else ""
-        model += f"e{exponent_sign}{exponential}"
-    return f"S[table-format={model}]"
-
-
-def render_table(table: Table) -> str:
-    """Produce a static LaTeX float with booktabs rules and aligned cells."""
-    columns = tuple(zip(*table.rows, strict=True))
-    if len(columns) != len(table.headers):
-        raise ValueError(f"Wrong column count for {table.label}")
-    spec = " ".join(column_spec(cells) for cells in columns)
-    # Braces keep a header's text or math outside siunitx number parsing.
-    header = " & ".join(f"{{{cell}}}" for cell in table.headers)
-    body = "".join("  " + " & ".join(row) + r" \\" + "\n" for row in table.rows)
-    return (
-        "% Generated by scripts/generate_tables.py from the archived CSV files.\n"
-        "\\begin{table}[!htbp]\n"
-        "\\centering\n"
-        f"\\caption{{{table.caption.removesuffix('.')}}}\\label{{{table.label}}}\n"
-        "\\setlength{\\tabcolsep}{3pt}\n"
-        "\\sisetup{group-digits=none}\n"
-        f"\\begin{{tabular}}{{@{{}} {spec} @{{}}}}\n"
-        "\\toprule\n"
-        f"  {header} \\\\\n"
-        "\\midrule\n"
-        f"{body}"
-        "\\bottomrule\n"
-        "\\end{tabular}\n"
-        "\\end{table}\n"
-    )
+def _critical_tables() -> dict[str, str]:
+    norm_squared = _critical_norm_squared()
+    if norm_squared != Fraction(83, 3908520):
+        raise ValueError(
+            f"Review the analytical normalization of the bubble curl: {norm_squared}"
+        )
+    projection = _load("critical_projection")
+    times = _load("critical_temporal")
+    short = _load("critical_short_layer")
+    space = _load("critical_spatial")
+    stages = _load("critical_midpoint")
+    meshes = (8, 16, 32)
+    steps = (64, 128, 256)
+    groups = [(pair, m) for pair in PAIRS for m in meshes]
+    if [(r["pair"], int(r["m"])) for r in projection] != groups:
+        raise ValueError("Projection study incomplete")
+    if [(r["pair"], int(r["m"]), int(r["N"])) for r in times] != [
+        (*group, n) for group in groups for n in steps
+    ]:
+        raise ValueError("Critical time study incomplete")
+    for ref, trial in zip(times, short, strict=True):
+        if ref["pair"] != trial["pair"]:
+            raise ValueError(f"Inconsistent pair in {trial}")
+        for key in ("m", "N", "kappa", "tau", "delta"):
+            _check(trial, key, float(ref[key]))
+        cutoff, end = _prediction_count(trial, 2**-20)
+        if cutoff != {64: 2, 128: 5, 256: 13}[int(trial["N"])]:
+            raise ValueError(f"Review the short prediction interval in {trial}")
+        _check(trial, "layer_end", 2**-20)
+        _check(trial, "J", cutoff)
+        _check(trial, "t_J", end)
+    if [(r["pair"], int(r["N"]), int(r["m_coarse"])) for r in space] != [
+        (pair, n, m) for pair in PAIRS for n in steps for m in meshes[:-1]
+    ]:
+        raise ValueError("Critical spatial study incomplete")
+    if [(r["pair"], int(r["N"])) for r in stages] != [
+        (pair, n) for pair in PAIRS for n in steps
+    ]:
+        raise ValueError("Critical midpoint comparisons incomplete")
+    stage_lines = []
+    same_grid = {(r["pair"], r["N"]): r for r in times if r["m"] == "8"}
+    for j, row in enumerate(stages):
+        trial = same_grid[row["pair"], row["N"]]
+        for field in ("m", "kappa", "tau"):
+            _check(row, field, float(trial[field]))
+        _check(row, "start", 1 / 8)
+        _check(row, "coarse_substeps", 8)
+        _check(row, "fine_substeps", 16)
+        error, change = float(row["gradient_error"]), float(row["reference_change"])
+        if not 0 < change < 0.0134 * error:
+            raise ValueError(f"Check the midpoint reference sensitivity in {row}")
+        _check(row, "change_ratio", change / error)
+        if j % len(steps) == 0:
+            if row["gradient_order"]:
+                raise ValueError(f"Unexpected first midpoint order in {row}")
+        else:
+            prev = stages[j - 1]
+            _check(
+                row,
+                "gradient_order",
+                log(float(prev["gradient_error"]) / error)
+                / log(float(prev["tau"]) / float(row["tau"])),
+            )
+        line = [
+            row["pair"],
+            row["N"],
+            _sci(row["gradient_error"]),
+            _order(row["gradient_order"]),
+            _sci(row["reference_change"]),
+        ]
+        stage_lines.append(" & ".join(line) + r" \\")
+    space_lines = []
+    for row in projection:
+        j = int(row["levels"])
+        _check(row, "m", 2**j)
+        _check(row, "normalization", float(1 / norm_squared) ** 0.5)
+        _check(
+            row, "omitted_norm_sq", pi**2 / 6 - sum(1 / n**2 for n in range(1, j + 1))
+        )
+        if not 0 < float(row["projected_norm_sq"]) <= float(row["retained_norm_sq"]):
+            raise ValueError(f"Noncontractive projection {row}")
+        if (
+            float(row["max_omitted_moment"]) >= 3.45e-20
+            or float(row["discrete_divergence"]) >= 1.13e-16
+        ):
+            raise ValueError(f"Projection diagnostics disagree with paper in {row}")
+    for a, b in zip(space[::2], space[1::2], strict=True):
+        for r in (a, b):
+            _check(r, "m_fine", 2 * int(r["m_coarse"]))
+            _check(r, "kappa", 5)
+            if r["time_change"]:
+                ratio = float(r["time_change"]) / float(r["velocity_difference"])
+                _check(r, "time_change_ratio", ratio)
+                if r["N"] == "256" and ratio >= 1.125e-3:
+                    raise ValueError("Time sensitivity exceeds value in manuscript")
+        _check(
+            b,
+            "spatial_difference_order",
+            log2(float(a["velocity_difference"]) / float(b["velocity_difference"])),
+        )
+        if a["N"] == "256":
+            line = [
+                a["pair"],
+                _sci(a["velocity_difference"]),
+                _sci(b["velocity_difference"]),
+                _order(b["spatial_difference_order"]),
+            ]
+            space_lines.append(" & ".join(line) + r" \\")
+    return {
+        "critical-time": _critical_time_rows(times),
+        "critical-short": _critical_time_rows(short),
+        "critical-space": "\n".join(space_lines) + "\n",
+        "critical-midpoint": "\n".join(stage_lines) + "\n",
+    }
 
 
 def main() -> None:
-    """Generate tables in place, or check the existing outputs for exact drift."""
+    """Regenerate table rows or fail if a checked-in copy is out of date."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--results-dir", type=Path, default=RESULTS_DIR)
-    parser.add_argument("--output-dir", type=Path, default=TABLE_DIR)
-    parser.add_argument(
-        "--check", action="store_true", help="verify without writing files"
-    )
+    parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
-    tables = (*read_tables(args.results_dir), read_overview(args.results_dir))
-    if not args.check:
-        args.output_dir.mkdir(parents=True, exist_ok=True)
-    for table in tables:
-        destination = args.output_dir / f"{table.label}.tex"
-        rendered = render_table(table)
+    tables = {name: _table(name) for name in STUDIES}
+    tables.update(_critical_tables())
+    for name, content in tables.items():
+        path = ROOT / "tables" / f"tab-{name}.tex"
         if args.check:
-            if (
-                not destination.is_file()
-                or destination.read_text(encoding="utf-8") != rendered
-            ):
-                parser.exit(1, f"Out of date: {destination}\n")
+            if path.read_text(encoding="utf-8") != content:
+                raise SystemExit(f"{path} is stale. Run just tables.")
         else:
-            destination.write_text(rendered, encoding="utf-8")
+            path.write_text(content, encoding="utf-8")
+        print(f"{name}  {len(content.splitlines())} displayed rows")
 
 
 if __name__ == "__main__":

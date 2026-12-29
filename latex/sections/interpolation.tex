@@ -1,0 +1,117 @@
+\subsection{Interpolation inequalities for discrete functions}
+
+In estimating the numerical solution we shall use the embedding of
+$H^{1+r}(\Omega)$ into $L^\infty(\Omega)$ for $r>0$. We introduce the
+corresponding discrete norms by interpolation. This also permits us to
+test the discrete equation in these norms by solving an auxiliary
+elliptic problem.
+
+For $v_h\in X_h$, let
+\begin{align*}
+ \nn{v_h}{0}&=\Ltwo{v_h},&
+ \nn{v_h}{1}&=\Ltwo{\nabla v_h},\\
+ \nn{v_h}{2}&=\Ltwo{A_hv_h},&
+ \nn{v_h}{3}&=\Ltwo{\nabla A_h v_h}.
+\end{align*}
+The discrete negative norm is given by
+\[
+ \nn{v_h}{-1}
+ =\sup_{0\ne w_h\in X_h}\frac{(v_h,w_h)}{\Ltwo{\nabla w_h}}
+ =\bigl((-A_h)^{-1}v_h,v_h\bigr)^{1/2}.
+\]
+In particular,
+\[
+ \nn{A_h v_h}{-1}=\Ltwo{\nabla v_h},\qquad
+ \Ltwo{\nabla(-A_h)^{-1}v_h}=\nn{v_h}{-1}.
+\]
+For $\ell=0,1,2$ and $0<r<1$, define
+\begin{equation}\label{w-interpolation}
+ \begin{aligned}
+ K_{\ell,d}(v_h)^2
+   &=\min_{z_h\in X_h}
+      \left(\nn{v_h-z_h}{\ell}^2+d^2\nn{z_h}{\ell+1}^2\right),\\
+ \nn{v_h}{\ell+r}^2
+   &=\int_0^\infty d^{-2r}K_{\ell,d}(v_h)^2\,\frac{\dd d}{d}.
+ \end{aligned}
+\end{equation}
+We denote the inner product of order $\ell$ by
+$(\cdot,\cdot)_{\ell,h}$. Since
+\[
+ (-A_hv_h,w_h)_{\ell,h}=(v_h,w_h)_{\ell+1,h},
+\]
+the variational equation for the minimizer in \cref{w-interpolation}
+and the value at the minimum are, respectively,
+\[
+ (I-d^2 A_h)z_h=v_h,\qquad
+ K_{\ell,d}(v_h)^2=(v_h-z_h,v_h)_{\ell,h}.
+\]
+The same inverse occurs at each order and commutes with $A_h$.
+Polarizing the last equality and integrating with respect to $d$ gives,
+for $p=1+r$,
+\begin{equation}\label{w-interpolation-test}
+ \begin{aligned}
+ (-A_h v_h,v_h)_{p,h}&=\nn{v_h}{p+1}^2,\\
+ |(f_h,v_h)_{p,h}|&=|(f_h,-A_hv_h)_{r,h}|
+ \le\nn{f_h}{r}\nn{v_h}{p+1}.
+ \end{aligned}
+\end{equation}
+Here we have used $\nn{A_hv_h}{r}=\nn{v_h}{2+r}$, which follows
+from the same formula for the minimum.
+
+We give the details of two interpolation inequalities to be used
+in the time discretization. By the monotonicity of $K_{\ell,d}$
+with respect to $d$, integration over $[d,2d]$ yields
+\[
+ K_{\ell,d}(v_h)\le C_r d^r\nn{v_h}{\ell+r}.
+\]
+For $d\ge1$, Poincar\'e's inequality and the triangle inequality
+give the reverse bound for the lower order norm, namely
+\[
+ \nn{v_h}{\ell}\le C K_{\ell,d}(v_h),\qquad
+ \nn{v_h}{\ell}\le C_r\nn{v_h}{\ell+r}.
+\]
+Taking $z_h=0$ and $z_h=v_h$ as trial functions, we obtain
+\[
+ K_{\ell,d}(v_h)\le
+ \min\bigl(\nn{v_h}{\ell},d\nn{v_h}{\ell+1}\bigr).
+\]
+Splitting the integral in \cref{w-interpolation} at the point where
+the two upper bounds agree gives
+\[
+ \nn{v_h}{\ell+r}
+ \le C_r\nn{v_h}{\ell}^{1-r}\nn{v_h}{\ell+1}^r.
+\]
+For $\ell=1,2$ we use the minimizing $z_h$ and write
+\begin{align*}
+ \nn{v_h}{\ell}^2
+ &=(v_h,v_h-z_h)_{\ell,h}+(v_h,-A_hz_h)_{\ell-1,h}\\
+ &\le\left(\nn{v_h}{\ell}+d^{-1}\nn{v_h}{\ell-1}\right) K_{\ell,d}(v_h)\\
+ &\le C_r\left(\nn{v_h}{\ell}+d^{-1}\nn{v_h}{\ell-1}\right)
+                  d^r\nn{v_h}{\ell+r}.
+\end{align*}
+Choosing $d$ to balance the two terms in parentheses gives
+\[
+ \nn{v_h}{\ell}
+ \le C_r\nn{v_h}{\ell-1}^{1-1/p}\nn{v_h}{\ell+r}^{1/p}.
+\]
+In particular, the case $\ell=1$ and Young's inequality yield
+\begin{equation}\label{w-int-first}
+ \begin{aligned}
+ \Ltwo{\nabla v_h}
+ &\le C\Ltwo{v_h}^{1-1/p}\nn{v_h}{p}^{1/p},\\
+ t\Ltwo{\nabla v_h}^2
+ &\le C\left(\Ltwo{v_h}^2+t^p\nn{v_h}{p}^2\right).
+ \end{aligned}
+\end{equation}
+Combining the case $\ell=2$ with the upper bound for the
+interpolation norm gives
+\begin{align*}
+ \nn{v_h}{p}
+ &\le C\Ltwo{\nabla v_h}^{1-r}\Ltwo{A_hv_h}^r\\
+ &\le C\Ltwo{\nabla v_h}^{1/p}\nn{v_h}{p+1}^{1-1/p}.
+\end{align*}
+Consequently, for any $\gamma>0$,
+\begin{equation}\label{w-int-high}
+ t^{p-1}\nn{v_h}{p}^2
+ \le \gamma t^p\nn{v_h}{p+1}^2+C_\gamma\Ltwo{\nabla v_h}^2 .
+\end{equation}

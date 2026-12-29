@@ -1,0 +1,343 @@
+\section{Numerical examples}\label{w-sec-numerics}
+
+\subsection{Discretization and error measurement}
+We take the interior of the parallelogram spanned by $(8,1.2)$
+and $(1.6,4)$, unit viscosity and $T=1$. Write
+$F(\xi,\eta)=(8\xi+1.6\eta,1.2\xi+4\eta)$.
+Subdivide each edge into $m$ equal parts and bisect each resulting
+parallelogram along the diagonal of slope $-1$ in parameter coordinates.
+We use both Taylor--Hood (TH)
+and Stokes--MINI (MINI) elements. On this triangulation
+$\mathrm{RT}_0^1(\mathcal T_h)$ is the rotated gradient of the
+continuous piecewise quadratic space with zero boundary values. Indeed, the
+linear part of the divergence of $x(b\cdot x)$ is $3b\cdot x$, so a
+solenoidal field is piecewise affine. Its continuous normal trace
+gives a continuous piecewise quadratic stream function on the simply
+connected polygon, constant on the boundary. The converse follows
+by taking tangential derivatives along each edge. Thus one Poisson
+factorization can be reused for all advecting-field projections.
+Unless otherwise specified we use $t_*=T/32$. We solve the Oseen and
+Stokes equations in \cref{sav-oseen-elimination} through $t_J$, and
+the two Stokes problems in \cref{w-schur} on the subsequent steps.
+In the implementation we solve for the endpoint velocity, imposing
+the divergence constraint directly on
+$u_h^{n+1}$. We use degree six quadrature for TH and degree
+eight for MINI to integrate the discrete forms.
+
+Let $H_{a,b,c}$ be the continuous piecewise affine hat supported on
+$[a,c]$ with value one at $b$. Our first datum is
+\begin{equation}\label{w-hat}
+ \psi(F(\xi,\eta))=H_{1/8,3/8,6/8}(\xi)\,H_{2/8,5/8,7/8}(\eta),
+ \qquad u_0=(\partial_2\psi,-\partial_1\psi).
+\end{equation}
+The stream function is compactly supported in the domain. Its curl
+is in $\solL$ and has tangential jumps across interior lines. For $m$
+a multiple of eight these lines follow element edges. Degree eight
+quadrature computes the initial projection load exactly.
+
+For the temporal partition with $N$ steps, set
+\[
+ \kappa=\frac1{1-\alpha},\qquad
+ a_n=1+\frac{n-2}{\kappa}\quad(n\ge2),\qquad
+ b_n=a_n^\kappa-a_{n-1}^\kappa\quad(n\ge3).
+\]
+Determine $\tau$ by solving
+\[
+ 2\tau^\kappa+\tau\sum_{n=3}^N b_n/b_N=1,\qquad
+ \tau_1=\tau_2=\tau^\kappa,\qquad \tau_n=\tau b_n/b_N\quad(n\ge3).
+\]
+The left side is strictly increasing from zero and exceeds one at
+$\tau=1$. Since $b_n\asymp n^{\kappa-1}$ and $b_n$ is increasing,
+$\tau=\max \tau_n\asymp N^{-1}$ and $t_n\asymp(n/N)^\kappa$.
+These steps satisfy \cref{w-grid}. By summation,
+\[
+ t_i=2\tau^\kappa+(1-2\tau^\kappa)
+      \frac{a_i^\kappa-1}{a_N^\kappa-1},\qquad 2\le i\le N .
+\]
+Consequently $J/N\to (t_*/T)^{1/\kappa}$. At $N=256$, the choice
+$t_*=T/32$ gives $J=126$ for $\alpha=0.8$ and $J=110$ for
+$\alpha=0.76$. The number of linear solves is independent of
+$J$, but the Oseen matrix depends on the preceding velocities.
+
+The sum in the equation for $\tau$ is $(a_N^\kappa-1)/b_N$, so
+each bisection for the scalar normalization takes constant work. With fixed arithmetic precision,
+generating the nodes costs $O(N)$ operations. The number of steps is
+$N\asymp T/\tau$, with $\tau=\max_n \tau_n$, and always
+$N\le T/\tau_{\min}$ for $\tau_{\min}=\min_n \tau_n$.
+
+\subsection{Temporal convergence}
+We use $N=8,16,32,64,128,256$ for each pair with $(m,\alpha)$
+equal to $(8,0.8)$, $(16,0.8)$ and $(8,0.76)$.
+Let $E_N$ be the $L^2$ norm of the difference of terminal velocities
+on the trial and reference time grids in the same space.
+For the SAV we use its prescribed value to compute the error
+\[
+ D_N=|S_h^N-\exp(-\gamma T)|.
+\]
+Write $\tau^{[N]}$ for the maximum step on the partition with
+$N$ intervals. We compute the observed orders from
+\[
+ \frac{\log(E_{N/2}/E_N)}{\log(\tau^{[N/2]}/\tau^{[N]})},\qquad
+ \frac{\log(D_{N/2}/D_N)}{\log(\tau^{[N/2]}/\tau^{[N]})}.
+\]
+The reference study starts with $512,1024,2048$ steps and doubles
+the finest count if either of the last two successive differences
+is at least $5\%$ of the finest trial error. All six series used $4096$
+steps in the final reference. The last two changes were below $4.79\%$
+and $1.21\%$ of the corresponding finest trial error. This comparison
+measures sensitivity to time refinement, without identifying the
+reference with the exact Galerkin solution.
+
+\begin{table}[htbp]
+\centering
+\caption{Terminal velocity errors and SAV errors for
+$m=8$ and $\alpha=0.8$.}\label{w-tab-temporal}
+\begin{tabular}{@{}lrccrcr@{}}
+\toprule
+Pair & $N$ & $\tau$ & $E_N$ & Order & $D_N$ & Order\\
+\midrule
+\weightedrows{temporal}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Terminal velocity errors and SAV errors for
+$m=16$ and $\alpha=0.8$.}\label{w-tab-independent}
+\begin{tabular}{@{}lrccrcr@{}}
+\toprule
+Pair & $N$ & $\tau$ & $E_N$ & Order & $D_N$ & Order\\
+\midrule
+\weightedrows{independent}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Terminal velocity errors and SAV errors for
+$m=8$ and $\alpha=0.76$.}\label{w-tab-alternate}
+\begin{tabular}{@{}lrccrcr@{}}
+\toprule
+Pair & $N$ & $\tau$ & $E_N$ & Order & $D_N$ & Order\\
+\midrule
+\weightedrows{alternate}
+\bottomrule
+\end{tabular}
+\end{table}
+
+In \cref{w-tab-temporal,w-tab-independent,w-tab-alternate}, the finest
+velocity orders range from $2.023$ to $2.027$, and the SAV orders
+from $2.016$ to $2.023$. In the 36 computations,
+\[
+ \max_n\sqrt{t_n}\Ltwo{\nabla u_h^n}<0.711,\qquad
+ \sum_n\tau_n\Ltwo{\nabla u_h^n}^2<1.836 .
+\]
+No increase in $\mathcal H_h^n$ was observed. The largest single-step
+or accumulated residual in \cref{w-joint}, divided by the initial
+joint energy, was below $1.02\cdot10^{-14}$.
+
+\subsection{A fixed datum with no positive Sobolev regularity}
+For each $j\ge1$, let
+\[
+ d_j=2^{-j},\qquad K_j=F\bigl(\operatorname{conv}
+ \{(d_j,0),(2d_j,0),(d_j,d_j)\}\bigr).
+\]
+In the barycentric coordinates of $K_j$ put
+\[
+ \psi_j=\lambda_1\lambda_2\lambda_3
+       (\lambda_1-\lambda_2)(\lambda_2-\lambda_3)(\lambda_3-\lambda_1).
+\]
+Extend $\psi_j$ by zero, let $v_j=(\partial_2\psi_j,-\partial_1\psi_j)$
+and denote the datum in \cref{w-hat} by $u_{0,*}$. Our second datum is
+\begin{equation}\label{w-critical-data}
+ u_0=u_{0,*}+\sum_{j=1}^{\infty}\frac{v_j}{j\Ltwo{v_1}}.
+\end{equation}
+The triangles have disjoint interiors and all $v_j$ have the same
+$L^2$ norm by scaling. The series therefore converges in $L^2$.
+Each extended stream belongs to $H^1_0$, so its curl belongs to $\solL$.
+For large $j$, $u_{0,*}$ vanishes on $K_j$. For $0<r<1/2$ the
+squared fractional seminorm on $K_j$ of the $j$th summand is
+$c_r d_j^{-2r}/j^2$ by similarity, with $c_r>0$ since the reference
+curl is nonconstant. The sum of these lower bounds diverges.
+It follows that \cref{w-critical-data} belongs to no $H^s$ with $s>0$.
+
+On the mesh $m=2^k$, $k\ge3$, each $K_j$ for $j\le k$ is a union of elements.
+All $K_j$ with $j>k$ lie inside the corner element. A velocity test
+there is a polynomial of degree at most three for either pair.
+Integrating by parts reduces the moment against $v_j$ to a moment
+of $\psi_j$ against a polynomial of degree at most two.
+Barycentric permutations preserve area and change $\psi_j$ by
+their sign. Hence only the alternating part of the polynomial can
+contribute. It vanishes since an alternating polynomial is divisible
+by all three barycentric differences, whose product has degree three.
+The omitted tail thus has zero discrete load. Integrating only the
+first $k$ terms yields the exact $L^2$ projection of one fixed datum
+on every mesh.
+
+We use $m=8,16,32$, $N=64,128,256$ and $\alpha=0.8$ for each pair.
+Degree twelve quadrature integrates the squared $L^2$ norm of the
+truncated initial velocity and the initial loads. Integrating the
+polynomial on the reference triangle gives
+\[
+ \int_{r,s>0,\ r+s<1}r^a s^b\dd r\dd s=\frac{a!\,b!}{(a+b+2)!},
+ \qquad \Ltwo{v_1}^2=\frac{83}{3908520}.
+\]
+After one step of iterative refinement the largest initial
+divergence residual in coefficient
+coordinates was below $1.13\cdot10^{-16}$. The largest absolute
+moment of $v_{k+1}$ against vector monomials of degree at most three
+in scaled corner coordinates was below $3.45\cdot10^{-20}$.
+
+Let $A_N$ denote the $L^2$ norm of the difference of the terminal
+velocities on the $N$- and $N/2$-step grids at fixed $m$, and
+let $A_{N,1}$ be the $L^2$ norm of the gradient of the same difference.
+\Cref{w-tab-critical-time} uses $A_{128}/A_{256}$ and the
+corresponding step-size ratio to compute the observed velocity order.
+The resulting orders range from $1.97976$ to $1.97978$ for the
+velocity differences, from $1.97947$ to $1.97950$ for the
+gradient differences and from $2.0208$ to $2.0232$ for the SAV.
+For spatial refinement let $B_m^N$ denote the terminal velocity
+on the $m$-mesh minus that on the $2m$-mesh, both with $N$ steps.
+The continuous cubic space on the finest mesh represents the
+differences exactly. The ratios in \cref{w-tab-critical-space}
+give the order of the successive differences. We compute this
+order and the relative change under time refinement from
+\[
+ \log_2\frac{\Ltwo{B_8^N}}{\Ltwo{B_{16}^N}},\qquad
+ \frac{\Ltwo{B_m^{256}-B_m^{128}}}{\Ltwo{B_m^{256}}},
+\]
+respectively. The latter was below $1.125\cdot10^{-3}$ in all
+four comparisons.
+
+\begin{table}[htbp]
+\centering
+\caption{Successive time differences and SAV errors for
+\cref{w-critical-data} at $N=256$.}\label{w-tab-critical-time}
+\begin{tabular}{@{}lrcrcrcr@{}}
+\toprule
+Pair & $m$ & $A_{256}$ & Order & $A_{256,1}$ & Order & $D_{256}$ & Order\\
+\midrule
+\weightedrows{critical-time}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Successive space differences for \cref{w-critical-data} at
+$N=256$.}\label{w-tab-critical-space}
+\begin{tabular}{@{}lccr@{}}
+\toprule
+Pair & $\norm{B_8^{256}}$ & $\norm{B_{16}^{256}}$ & Order\\
+\midrule
+\weightedrows{critical-space}
+\bottomrule
+\end{tabular}
+\end{table}
+
+To examine \cref{w-midpoint-gradient} for $m=8$, we subdivide
+each time interval into $d=8$ and $16$ equal parts in two separate
+computations. Denote the resulting velocities at $t_{n-1/2}$ by
+$U_{n,d}$. We restrict the comparison to the interval $(1/8,1]$ by setting
+\[
+ w_n=\bigl\lvert(t_{n-1},t_n]\cap(1/8,1]\bigr\rvert .
+\]
+We compute
+\[
+ \begin{aligned}
+ \mathcal G_N^2&=\sum_{n=1}^N w_n\Ltwo{\nabla(Q_n-U_{n,16})}^2,\\
+ \mathcal R_N^2&=\sum_{n=1}^N w_n\Ltwo{\nabla(U_{n,16}-U_{n,8})}^2 .
+ \end{aligned}
+\]
+Thus $\mathcal R_N$ measures the change in the reference solution in the
+same norm as the stage error. The orders in
+\cref{w-tab-critical-midpoint} use the maximum time steps of the
+original partitions. The ratio $\mathcal R_N/\mathcal G_N$ is below
+$1.34\%$ for all six comparisons.
+
+\begin{table}[htbp]
+\centering
+\caption{Midpoint gradient errors and changes under reference
+refinement for \cref{w-critical-data}.}
+\label{w-tab-critical-midpoint}
+\begin{tabular}{@{}lrcrc@{}}
+\toprule
+Pair & $N$ & $\mathcal G_N$ & Order & $\mathcal R_N$\\
+\midrule
+\weightedrows{critical-midpoint}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Length of the prediction interval}
+
+We repeat the time refinement of \cref{w-tab-critical-time} with
+a shorter initial interval. To use the Oseen prediction on an
+asymptotic fraction $1/16$ of the steps we set
+\[
+ t_*=T(1/16)^\kappa=2^{-20}T,\qquad \alpha=0.8 .
+\]
+For $N=64,128,256$ this gives $J=2,5,13$, respectively.
+At $N=64$ even the first step ends after $t_*$, so the prediction
+is used on just the two prescribed starting steps.
+In particular, at $N=256$ the last $243$ steps use the usual
+extrapolated CN--SAV method. In \cref{w-tab-critical-short} the
+orders for the velocities and their gradients are $1.979$ to three
+decimal places, and the orders of the SAV errors range from
+$2.020$ to $2.023$. The value of $t_*$ remains fixed under
+refinement. The constant in \cref{w-conv} can depend on this value.
+
+\begin{table}[htbp]
+\centering
+\caption{Successive time differences and SAV errors for
+\cref{w-critical-data} with $t_*=2^{-20}T$ and $N=256$.}
+\label{w-tab-critical-short}
+\begin{tabular}{@{}lrcrcrcr@{}}
+\toprule
+Pair & $m$ & $A_{256}$ & Order & $A_{256,1}$ & Order & $D_{256}$ & Order\\
+\midrule
+\weightedrows{critical-short}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Verification of the discrete estimates}\label{w-verification}
+We compare the elimination formulas with a direct solution of the
+coupled equations for velocity, pressure and SAV. An independent
+mixed $\mathrm{RT}^1$ solve checks the stream function projection.
+On a convex hexagon divided into six triangles we test the Oseen
+orthogonality, the scalar feedback in \cref{sav-damping} and the
+combined identity \cref{w-inverse}. Larger initial velocities give
+both signs of $1-x_i/2$ in the scalar recurrence. We also check
+the comparison with a fixed test field in \cref{sav-discrete-small}
+and the cancellation in \cref{sav-late-error}. For $p=1.25$ we
+evaluate the interpolation integrals in the logarithmic variable
+by solving the elliptic problems in \cref{w-interpolation}.
+This permits a direct check of \cref{w-high-test} on both sides
+of the switch.
+
+The Lean proofs use the positive stiffness operator $-A_h$. They
+verify unique solvability, the joint energy identity and the
+initial SAV estimate. Given the spatial estimates, initial bounds,
+integrated reference equation and reference regularity and
+consistency estimates, they derive the higher norm test, the
+continuation argument and the nodal and midpoint error bounds.
+The diffusion defect follows from the derivatives of the Stokes
+image and its integral mean. For the linear spatial estimate
+\cref{w-space-operator}, Lean verifies the transfer of the stationary
+error bound to positive times given the two homogeneous evolutions
+and their smoothing bounds. Domain regularity, finite element
+approximation, the nonlinear spatial estimate and the construction
+in \cref{sav-unpredicted} are treated analytically.
+
+\section{Conclusion}
+For initial data in $\solL$ we have obtained a second-order temporal
+error estimate at positive times for a linear CN--SAV finite element
+method. The Oseen prediction makes the initial convective work
+proportional to the deviation of the SAV coefficient from one.
+The resulting term provides additional damping in the scalar
+error equation. After the initial interval the usual extrapolated
+CN--SAV method applies, and the common convection term cancels in
+the joint error estimate.

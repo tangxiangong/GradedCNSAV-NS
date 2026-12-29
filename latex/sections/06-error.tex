@@ -1,0 +1,472 @@
+\subsection{Error analysis}\label{w-sec-error}
+
+The singular coefficient in the error equations will be estimated
+using the following consequence of the mesh grading. Set
+\begin{equation}\label{w-budget}
+ \mu=4\alpha-3\in(0,1),\qquad
+ l_i^2\le C\tau^4 t_i^{\mu-1},\qquad
+ \mu\tau_i t_i^{\mu-1}\le t_i^\mu-t_{i-1}^\mu .
+\end{equation}
+The first inequality follows from \cref{w-ratios}, the second
+from the concavity of $t^\mu$.
+
+\begin{lemma}\label{sav-comparison}
+Let $1\le a\le m$ and let $z_i\ge0$ satisfy
+\[
+ z_n\le A t_n^\mu+
+ \sum_{i=a+2}^n \tau_i\left(\frac{\mu}{2t_i}+B\right)
+                      \max_{a\le l\le i}z_l,\qquad a\le n\le m ,
+\]
+where $A,B\ge0$ and empty sums are zero. If $4B\tau\le1$, then
+\[
+ z_m\le 2A t_m^\mu e^{4Bt_m}.
+\]
+\end{lemma}
+\begin{proof}
+Put $\mathcal P_n=\max_{a\le l\le n}t_l^{-\mu}z_l$. By \cref{w-budget},
+\[
+ t_n^{-\mu}z_n\le A+\frac{\mu \mathcal P_n}{2t_n^\mu}
+              \sum_{i=a+2}^n\tau_i t_i^{\mu-1}
+                +B\sum_{i=a+2}^n\tau_i \mathcal P_i
+       \le A+\tfrac12\mathcal P_n+B\sum_{i=a+2}^n\tau_i \mathcal P_i .
+\]
+The last bound is nondecreasing in $n$, so it bounds $\mathcal P_n$ as well.
+Absorbing $\mathcal P_n/2$ and iterating the resulting inequality gives
+\[
+ \mathcal P_m\le 2A\prod_{i=a+2}^m(1-2B\tau_i)^{-1}\le 2A e^{4Bt_m},
+\]
+where $-\log(1-x)\le2x$ for $0\le x\le1/2$.
+\end{proof}
+
+\begin{lemma}\label{w-load}
+For $3\le i\le J$ set
+\[
+ K_i=\Lp{\RT Y_i}{\infty}+\Lp{V_i}{\infty}.
+\]
+The residual in \cref{sav-load-split} satisfies
+\begin{equation}\label{w-local-high}
+ \nn{f_i}{-1}
+ \le C K_i\bigl(\Ltwo{W_i}+\Ltwo{\eta^{i-1}}
+                   +\Ltwo{\eta^{i-2}}+l_i\bigr)+C t_i^{-1/2}l_i .
+\end{equation}
+
+Moreover, given $\varepsilon>0$, there is a $b\in(0,t_*/2)$,
+independent of the mesh sizes, such that
+\begin{equation}\label{w-coeff}
+ \sup_{3\le i\le J,\ t_i\le b}\sqrt{t_i}K_i\le\varepsilon .
+\end{equation}
+\end{lemma}
+\begin{proof}
+The consistency term is bounded by \cref{sav-gradient-consistency}.
+
+On these steps $\Phi_i-V_i=W_i+Z_i-V_i$ and $\Psi_i=a_i$.
+We apply \cref{w-conv-infinity} to the three products in
+\cref{sav-load-split}, using \cref{sav-extrapolation,w-affine}
+and the bounds
+\[
+ |\chi_i|\le C\tau_i^2\le C_T l_i,\qquad
+ \Ltwo{a_i}\le\Ltwo{u_h^{i-1}}\le C
+\]
+from \cref{sav-early-rate,sav-stability}.
+
+This proves \cref{w-local-high}. The smallness in \cref{w-coeff}
+follows from \cref{w-local-small,w-semidiscrete-small} and the
+comparability of $t_i$ and $t_{i-1}$.
+\end{proof}
+
+\input{sections/theorem}
+\begin{proof}
+We first estimate the errors assuming a bound on the two
+preceding velocities at positive times. We then verify that bound
+by induction, using the estimates of the errors and of the numerical
+velocity at the same node.
+
+For the steps up to $t_J$, choose
+\[
+ C_0\ge\sup_{2\le n<N}\frac{(t_n+t_{n+1})^2}{4t_nt_{n+1}} .
+\]
+The supremum is bounded by \cref{w-ratios}. We shall fix
+$b$ in \cref{w-coeff} below and take $\tau\le b/4$, so both
+starting steps lie in $[0,b]$. Put
+
+\begin{equation}\label{sav-combined-energy}
+ \begin{aligned}
+ E_i&=C_0\nn{\eta^i}{-1}^2+t_i\Ltwo{\eta^i}^2,\\
+ H_i&=E_i+\frac14\sum_{l=1}^i\tau_l\left(
+       \Ltwo{\eta^l}^2+t_l\Ltwo{\nabla W_l}^2\right).
+ \end{aligned}
+\end{equation}
+
+\textit{The first two time levels.}
+For $i=1,2$, \cref{w-local-X,w-velocity-infinity,sav-stability}
+and the resolvent estimate for $a_i$ give
+\[
+ \Ltwo{Y_i}+\sqrt{\tau_1}
+ \left(\Ltwo{\nabla Q_i}+\Lp{Q_i}{\infty}+\Lp{a_i}{\infty}\right)
+ \le C .
+\]
+Here $Q_i=u_h^i$ and $\tau_i\sim\tau_1$. Even for $Y_1=\Ph u_0$
+we need only its $L^2$ bound. Indeed, by \cref{sav-velocity,w-conv-infinity},
+\begin{align*}
+ \nn{D_\tau u_h^i}{-1}
+ &\le\Ltwo{\nabla Q_i}
+ +\Ltwo{Y_i}\bigl(\Lp{Q_i}{\infty}+|\chi_i|\Lp{a_i}{\infty}\bigr)
+ \le C\tau_1^{-1/2}.
+\end{align*}
+By \cref{w-time-dual} and the common initial value,
+\[
+ \nn{\eta^i}{-1}
+ \le\sum_{l=1}^i\tau_l\nn{D_\tau u_h^l}{-1}
+       +C\int_0^{t_i}s^{-1/2}\dd s\le C\sqrt{\tau_1}.
+\]
+Using the $L^2$ and gradient estimates for both velocities yields
+\begin{equation}\label{w-start}
+ H_1+H_2\le C\tau_1\le C\tau^4t_1^\mu .
+\end{equation}
+
+\textit{Estimates in the negative norm and the $L^2$ norm.}
+For $3\le i\le J$, let $s=t_{i-1}$, $t=t_i$. Test the velocity
+equation in \cref{w-error-eq} with
+\[
+ 2\tau_i\bigl(C_0(-A_h)^{-1}+t_{i-1/2}I\bigr)W_i .
+\]
+For the inverse Stokes term use \cref{w-polarization} in the
+negative inner product. For the other term use
+\cref{sav-power-identity} with
+\[
+ a(1)=\frac{t+s}{2},\qquad b(1)=\frac{t-s}{2st},
+ \qquad d(1)=\frac{(t-s)(t+s)^2}{2st}.
+\]
+Since $2\theta_i-1=(t-s)/(t+s)$, we obtain
+
+\begin{align}\label{w-inverse}
+ &E_i-E_{i-1}
+   +\frac{\tau_i}{2}\left(
+      \frac{t_i}{t_{i-1}}\Ltwo{\eta^i}^2
+       +\frac{t_{i-1}}{t_i}\Ltwo{\eta^{i-1}}^2\right)\notag\\
+ &\quad+2\tau_i t_{i-1/2}\Ltwo{\nabla W_i}^2
+   +\frac{C_0\tau_i}{t_{i-1}+t_i}\nn{\eta^i-\eta^{i-1}}{-1}^2\notag\\
+ &\quad+\tau_i\left(2C_0-\frac{(t_{i-1}+t_i)^2}{2t_{i-1}t_i}\right)
+                   \Ltwo{W_i}^2\notag\\
+ &=2\tau_i\bigl(f_i,(C_0(-A_h)^{-1}+t_{i-1/2}I)W_i\bigr).
+\end{align}
+The last coefficient on the left is nonnegative. The right-hand
+side can be estimated using the same norm of $f_i$ in both terms.
+For any $\delta>0$, its absolute value is bounded by
+\begin{align*}
+ &2\tau_i\nn{f_i}{-1}
+       \left(C_0\nn{W_i}{-1}+t_i\Ltwo{\nabla W_i}\right)\\
+ &\qquad\le\delta\frac{\tau_i}{t_i}\nn{W_i}{-1}^2
+       +\frac{\tau_it_i}{2}\Ltwo{\nabla W_i}^2
+       +C_\delta\tau_i t_i\nn{f_i}{-1}^2 .
+\end{align*}
+By convexity and \cref{w-ratios}, with $B_i=E_i+E_{i-1}+E_{i-2}$,
+\begin{align*}
+ \nn{W_i}{-1}^2&\le B_i,\\
+ t_i\bigl(\Ltwo{W_i}+\Ltwo{\eta^{i-1}}+\Ltwo{\eta^{i-2}}\bigr)^2
+ &\le C B_i .
+\end{align*}
+Thus \cref{w-local-high} gives
+\[
+ t_i\nn{f_i}{-1}^2
+ \le C K_i^2 B_i+C(1+t_iK_i^2)l_i^2 .
+\]
+Choose $\delta=\mu/12$, then choose $\varepsilon$ in \cref{w-coeff}
+so that the contribution of $K_i^2 B_i$ is at most
+$\mu B_i/(12t_i)$ before multiplication by $\tau_i$.
+On the initial interval $t_i\le b$ it follows that
+\begin{equation}\label{w-closure}
+ H_i-H_{i-1}
+ \le \tau_i\left(\frac{\mu}{6t_i}+C_b\right)B_i+C\tau_i l_i^2
+\end{equation}
+with $C_b=0$. This inequality also holds on any subsequent
+steps up to $t_J$ on which $K_i$ is bounded by a fixed constant,
+with $C_b$ depending on this bound.
+
+Sum \cref{w-closure} from $i=3$ to $n$. By \cref{w-budget,w-start},
+\[
+ H_2+C\sum_{i=3}^n\tau_i l_i^2\le C\tau^4 t_n^\mu,\qquad
+ B_i\le3\max_{1\le l\le i}H_l .
+\]
+Applying \cref{sav-comparison} with $a=1$ and $B=3C_b$ gives,
+for $12C_b\tau\le1$ and every $m\le J$ through which
+\cref{w-closure} holds,
+\begin{equation}\label{sav-prefix}
+ H_m\le C\tau^4 t_m^\mu e^{12C_bt_m}.
+\end{equation}
+This proves \cref{w-target} for $t_m\le b$, since
+$\tau^4t_m^\mu\sim t_m^{-3}\tau_m^4$.
+
+\textit{The remaining Crank--Nicolson SAV steps.}
+We give the corresponding inequality for $n\ge J$ before verifying
+the bound on the extrapolated velocities. On these steps set
+\[
+ \begin{aligned}
+L_i&=\Ltwo{\eta^i}^2+|\sigma^i|^2,\qquad i=n+1,\\
+ U_i&=\mathcal C_i-B_h(Y_i,Y_i-V_i)-B_h(Y_i-V_i,V_i)-\varepsilon_iG_i,\\
+ g_i&=\beta_i(G_i,Z_i-Y_i)-\delta_i .
+ \end{aligned}
+\]
+Since $(G_i,Y_i)=0$ and $Q_i=Z_i+W_i$,
+\cref{w-error-eq,sav-load-split} give
+\begin{equation}\label{sav-late-error}
+ \begin{aligned}
+ D_\tau\eta^i-A_h W_i&=U_i-\beta_i\sigma^{i,*}G_i,\\
+ D_\tau\sigma^i+\gamma\sigma^{i,*}&=g_i+\beta_i(G_i,W_i).
+ \end{aligned}
+\end{equation}
+Suppose that the preceding velocities satisfy
+\begin{equation}\label{sav-history-bound}
+ \Lp{Y_i}{\infty}+\Lp{\RT Y_i}{\infty}
+                +\Ltwo{\nabla Y_i}\le C_b .
+\end{equation}
+Then $\Ltwo{G_i}\le C_b$. Also, $t_{J+1}>t_*>2b$ and
+$\tau\le b/4$ imply $t_{i-2}\ge t_{J-1}>b/2$.
+
+It follows from \cref{w-conv-infinity,sav-extrapolation,w-affine},
+\cref{sav-gradient-consistency,sav-consistency} and the bound on $G_i$ that
+\[
+ \nn{U_i}{-1}+|g_i|
+ \le C_b\left(\Ltwo{\eta^{i-1}}+\Ltwo{\eta^{i-2}}+\tau_i^2\right).
+\]
+Testing \cref{sav-late-error} with $2\tau_i W_i$ and
+$2\tau_i\sigma^{i,*}$, respectively, cancels the two terms
+containing $\beta_i\sigma^{i,*}(G_i,W_i)$. Both averages now
+have weight $1/2$. Young's inequality gives
+\begin{equation}\label{sav-late-joint}
+ L_i-L_{i-1}+\tau_i\left(\Ltwo{\nabla W_i}^2+\gamma|\sigma^{i,*}|^2\right)
+ \le C_b\tau_i(L_{i-1}+L_{i-2}+\tau_i^4).
+\end{equation}
+If \cref{sav-history-bound} holds for $b<t_i\le t_m$ with $m>J$,
+then \cref{sav-early-rate,sav-prefix} give
+$L_{J-1}+L_J\le C_b\tau^4$. Sum \cref{sav-late-joint} and apply
+\cref{sav-comparison} with $a=J-1$ to $L_i$ plus the accumulated
+dissipation since $t_J$ (taken as zero for $i=J-1,J$).
+Since $t_{J-1}>b/2$ and $\sum_{i=J+1}^m\tau_i^5\le T\tau^4$,
+we can take $A=C_{b,T}\tau^4$ and $B=2C_b$. It follows that
+\begin{equation}\label{sav-tail}
+ \max_{J\le i\le m}L_i+
+       \sum_{i=J+1}^m\tau_i\Ltwo{\nabla W_i}^2\le C_{b,T}\tau^4 .
+\end{equation}
+
+\textit{Verification of the bound on the preceding velocities.}
+Let $t_j\le b<t_{j+1}$. Then $t_{j-1}>b/2$. Throughout the
+induction we use the same exponent $p$ as in \cref{w-linear-energy}.
+With $M_i=M_i(u_h)$ as in \cref{w-local}, put for $i\ge j-1$
+\[
+ \mathcal E_i=M_i+C_1\mathcal H_h^i,\qquad
+ D_i=\Lp{\eta^i}{\infty}+\Lp{\RT\eta^i}{\infty}+\Ltwo{\nabla\eta^i},
+\]
+where $C_1$ is the constant on the right of \cref{w-weighted-step}.
+Since $\omega_i\ge b/2$, interpolation and
+\cref{w-semidiscrete-regular} bound the norm of order $p$ of
+$u_h(t_i)$ by $C_b$ and that of $u_h^i$ by $C_b\sqrt{\mathcal E_i}$.
+Thus \cref{w-velocity-infinity} gives
+\begin{equation}\label{w-restart}
+ D_i\le C_b\Ltwo{\eta^i}^{1-1/p}
+                     (1+\sqrt{\mathcal E_i})^{1/p}.
+\end{equation}
+For $i=j-1,j$, \cref{w-local-X,sav-stability,sav-prefix} give
+\[
+ \mathcal E_i\le C,\qquad
+ \Ltwo{\eta^i}\le C_b\tau^2,\qquad
+ D_i\le C_b\tau^{2(1-1/p)} .
+\]
+
+For $j<i\le N$ suppose that $D_l\le1$ for $j-1\le l<i$.
+The extrapolation uses only these earlier velocities. Applying
+\cref{w-predict} to $u_h^l=u_h(t_l)+\eta^l$ therefore gives
+\cref{sav-history-bound} through $i$ for all steps after $j$,
+with the same constant $C_b$. In particular $K_l\le C_b$ on
+$j<l\le\min(i,J)$. Hence \cref{sav-prefix} for $i\le J$ and
+\cref{sav-tail} for $i>J$ yield
+\[
+ \Ltwo{\eta^i}\le C_{b,T}\tau^2.
+\]
+To bound $\mathcal E_i$, recall the two expressions for $F_i$ in
+\cref{w-forced} with $v^i=u_h^i$,
+\[
+ F_i=\begin{cases}
+ -B_h(Y_i,Q_i)-\chi_i B_h(Y_i,a_i),&i\le J,\\
+ -\beta_i\Sigma_i B_h(Y_i,Y_i),&i>J .
+ \end{cases}
+\]
+Using $a_i=R_i u_h^{i-1}$ on the whole grid for this estimate,
+\cref{w-mixed,sav-history-bound} and contractivity of $R_i$ give
+\[
+ \omega_i^p\nn{F_i}{p-1}^2
+ \le C_b\omega_i^p(\nn{Q_i}p^2+\nn{a_i}p^2+\nn{Y_i}p^2)
+ \le C_b(\mathcal E_i+\mathcal E_{i-1}+\mathcal E_{i-2}).
+\]
+Add $C_1$ times \cref{w-joint} to \cref{w-weighted-step}. The
+stage gradient is absorbed by the joint dissipation on both parts
+of the partition. Moving the term $C_b\tau_i\mathcal E_i$ to the
+left and taking $C_b\tau\le1/2$ gives, after enlarging $C_b$,
+\begin{equation}\label{w-continuation}
+ \mathcal E_i\le \mathcal E_{i-1}
+                      +C_b\tau_i(\mathcal E_{i-1}+\mathcal E_{i-2}).
+\end{equation}
+Taking successive maxima gives
+\[
+ \mathcal E_i\le\max(\mathcal E_{j-1},\mathcal E_j)
+             \prod_{l=j+1}^i(1+2C_b\tau_l)\le C_{b,T} .
+\]
+It follows from \cref{w-restart} that
+\[
+ D_i\le C_{b,T}\tau^{2(1-1/p)}\le1
+\]
+for sufficiently small $\tau$ independently of $h$. This closes
+the induction. The nodal gradient bound \cref{w-nodal-stability}
+follows from \cref{w-local-X,w-int-first} up to $j$ and the uniform
+bound on $\mathcal E_i$ thereafter.
+
+\textit{The velocity and scalar errors at the nodes.}
+Up to $J$, \cref{sav-prefix} gives \cref{w-target}. For $m>J$,
+$t_m$ is bounded away from zero and $\tau_m\sim\tau$.
+By Poincar\'e's inequality and \cref{sav-tail},
+\begin{align*}
+ &\nn{\eta^m}{-1}^2+t_m\Ltwo{\eta^m}^2
+ +\sum_{i=J+1}^m\tau_i\bigl(
+       \Ltwo{\eta^i}^2+t_i\Ltwo{\nabla W_i}^2\bigr)\\
+ &\qquad\le C_T\left(\max_{J\le i\le m} L_i+
+       \sum_{i=J+1}^m\tau_i\Ltwo{\nabla W_i}^2\right)\le C\tau^4 .
+\end{align*}
+The sum through $J$ is bounded by $4H_J\le C\tau^4$.
+This proves \cref{w-target} also for $m>J$. It follows that
+\[
+ \Ltwo{\eta^m}\le Ct_m^{-2}\tau_m^2 .
+\]
+The scalar estimate follows from \cref{sav-early-rate,sav-tail}.
+
+\textit{The gradient error at the nodes.}
+For the residual in \cref{sav-load-split} we use one more test.
+With the weights of \cref{w-clip}, let
+\[
+ \mathcal G_i=\omega_i^2\Ltwo{\nabla\eta^i}^2,\qquad
+ \frac{t_*}{2T}t_i\le\omega_i\le t_i .
+\]
+Indeed, $\tau\le t_*/2$ implies $t_J\ge t_*/2$.
+
+Applying \cref{sav-power-identity} with $\lambda=2$ and with
+$s=\omega_{i-1}$, $t=\omega_i$ in the gradient inner product gives
+\begin{align}\label{sav-gradient-identity}
+ &2\omega_i\omega_{i-1}
+    (\nabla(\eta^i-\eta^{i-1}),\nabla W_i)\notag\\
+ &\qquad=\mathcal G_i-\mathcal G_{i-1}
+       -(\omega_i^2-\omega_{i-1}^2)\Ltwo{\nabla W_i}^2 .
+\end{align}
+Thus testing the error equation with $-2\tau_i\omega_i\omega_{i-1}A_h W_i$
+and using $\omega_i^2-\omega_{i-1}^2\le2\tau_i t_i$ yields
+\begin{align}\label{sav-gradient-test}
+ &\mathcal G_i-\mathcal G_{i-1}
+       +\tau_i\omega_i\omega_{i-1}\Ltwo{A_hW_i}^2\notag\\
+ &\qquad\le 2\tau_i t_i\Ltwo{\nabla W_i}^2
+                   +\tau_i t_i^2\Ltwo{f_i}^2 .
+\end{align}
+The first term on the right is already estimated in \cref{w-target}.
+
+For the second term use \cref{sav-load-split}. The scalar error
+bound, \cref{sav-consistency} and \cref{w-ratios} give
+\[
+ |\chi_i|\le C\bigl(|\sigma^i|+|\sigma^{i-1}|+\tau_i^2\bigr)
+            \le C\tau_i^2 .
+\]
+By \cref{w-local-small,sav-history-bound,w-nodal-stability} and
+gradient contractivity of $R_i$,
+\[
+ \Lp{\RT Y_i}{\infty}+\Ltwo{\nabla\Psi_i}\le Ct_i^{-1/2}.
+\]
+Together with \cref{sav-gradient-consistency}, this gives
+\[
+ t_i\left(\Ltwo{\mathcal C_i}+
+       \Ltwo{\chi_i B_h(Y_i,\Psi_i)}\right)\le C l_i.
+\]
+
+For the error in the advecting velocity use $p=1+r$ as before. By
+\cref{w-frac-stability,w-derivatives,w-semidiscrete-regular} and
+interpolation,
+\[
+ \Lp{\nabla V_i}{2/(1-r)}\le C\nn{V_i}p\le Ct_i^{-p/2}.
+\]
+For any $\delta>0$, H\"older's inequality and \cref{sav-rt-gn}
+therefore give, for $v_h\in X_h$,
+\begin{align}\label{sav-transport-gradient}
+ t_i^2\Ltwo{B_h(v_h,V_i)}^2
+ &\le Ct_i^{2-p}\Ltwo{v_h}^{2r}\Ltwo{\nabla v_h}^{2-2r}\notag\\
+ &\le C_\delta\Ltwo{v_h}^2+\delta t_i\Ltwo{\nabla v_h}^2 .
+\end{align}
+We apply this estimate to $v_h=Y_i-V_i$. For the other product
+we have
+\[
+ t_i^2\Ltwo{B_h(Y_i,\Phi_i-V_i)}^2
+ \le C t_i\Ltwo{\nabla(\Phi_i-V_i)}^2 .
+\]
+When $i\le J$ the last difference is $W_i+Z_i-V_i$.
+When $i>J$ it is $Y_i-V_i$ and $t_{i-2}\ge t_*/2$ for
+$\tau\le t_*/4$. By \cref{sav-extrapolation,w-affine}, for $\ell=0,1$,
+\[
+ \Ltwo{\nabla^\ell(Y_i-V_i)}
+ \le C\sum_{k=1}^2\Ltwo{\nabla^\ell\eta^{i-k}}
+       +C t_i^{-\ell/2}l_i.
+\]
+It follows, on choosing $\delta$ sufficiently small in
+\cref{sav-transport-gradient} and using $\omega_{i-k}\sim t_i$,
+that for some fixed $B\ge0$,
+\begin{align}\label{sav-gradient-load}
+ t_i^2\Ltwo{f_i}^2
+ &\le C\left(l_i^2+t_i\Ltwo{\nabla W_i}^2+
+                   \sum_{k=1}^2\Ltwo{\eta^{i-k}}^2\right)\notag\\
+ &\quad+\left(\frac{\mu}{4t_i}+B\right)
+              (\mathcal G_{i-1}+\mathcal G_{i-2}) .
+\end{align}
+The bounded coefficient $B$ accounts for the extrapolated
+transported velocity on the steps after $J$.
+
+For $i=1,2$ the startup estimates give
+$\mathcal G_i\le C t_i\le C\tau^4 t_i^\mu$.
+By step comparability and \cref{w-target},
+\[
+ \sum_{i=3}^m\tau_i\sum_{k=1}^2\Ltwo{\eta^{i-k}}^2
+ \le C\sum_{i=1}^m\tau_i\Ltwo{\eta^i}^2
+ \le C\tau^4 t_m^\mu .
+\]
+Thus, in the sum of \cref{sav-gradient-test}, the first line of
+\cref{sav-gradient-load} contributes at most $C\tau^4 t_m^\mu$
+by \cref{w-target,w-budget}. The second
+line gives
+\[
+ \mathcal G_m\le C\tau^4 t_m^\mu+
+ \sum_{i=3}^m\tau_i\left(\frac{\mu}{2t_i}+2B\right)
+                   \max_{1\le l<i}\mathcal G_l .
+\]
+By \cref{sav-comparison}, $\mathcal G_m\le C_T\tau^4t_m^\mu$.
+
+Since $\omega_m\sim t_m$, we obtain
+\[
+ \Ltwo{\nabla\eta^m}\le C\tau^2t_m^{\mu/2-1}
+                     \le C\tau_m^2t_m^{-5/2}.
+\]
+This proves the second estimate in \cref{w-rates}.
+
+\textit{The midpoint errors.}
+For $i\ge3$, decompose the error as
+\[
+ Q_i-u_h(t_{i-1/2})=W_i+Z_i-u_h(t_{i-1/2}).
+\]
+By convexity, \cref{w-ratios,w-rates} bound the gradient of $W_i$
+by $C\tau_i^2 t_i^{-5/2}$. The other term has the same bound by
+\cref{w-affine}. For $i=1,2$ the result follows from
+\cref{w-derivatives,w-nodal-stability} and $\tau_i\sim t_i$.
+This proves \cref{sav-point-mid}. Since $4\alpha-5<-1$,
+\begin{align*}
+ \sum_{i=m}^N\tau_i\Ltwo{\nabla(Q_i-u_h(t_{i-1/2}))}^2
+ &\le C\tau^4\sum_{i=m}^N\tau_i t_i^{4\alpha-5}\\
+ &\le C\tau^4\left(t_m^{4\alpha-4}+
+               \int_{t_m}^T s^{4\alpha-5}\dd s\right)
+ \le C\tau^4 t_m^{4\alpha-4}.
+\end{align*}
+Taking square roots gives \cref{w-midpoint-gradient}.
+Adding \cref{w-spatial-rate} to the nodal velocity estimate proves
+\cref{w-total}.
+
+\end{proof}

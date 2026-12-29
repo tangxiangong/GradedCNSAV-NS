@@ -1,0 +1,99 @@
+For $i=n+1$ let
+\[
+ \begin{aligned}
+ \eta^i&=u_h^i-u_h(t_i),& W_i&=\eta^{i,*}=Q_i-Z_i,\\
+ Z_i&=\theta_i u_h(t_i)+(1-\theta_i)u_h(t_{i-1}),&
+ \chi_i&=\beta_i\sigma^{i,*}+\varepsilon_i .
+ \end{aligned}
+\]
+Here $\eta^{i,*}$ uses $\theta_i$, whereas $\sigma^{i,*}$ uses
+$\vartheta_i$. For $i\ge3$ denote the integral mean and the
+extrapolation of the semidiscrete solution by
+\[
+ \begin{aligned}
+ V_i&=I_i u_h,\qquad I_iv=\frac1{\tau_i}\int_{t_{i-1}}^{t_i}v(s)\dd s,\\
+ X_i&=u_h(t_{i-1})+\frac{\tau_i}{2\tau_{i-1}}
+                         \bigl(u_h(t_{i-1})-u_h(t_{i-2})\bigr).
+ \end{aligned}
+\]
+By \cref{w-ratios,w-predict}, for $\ell=0,1$,
+\begin{equation}\label{sav-extrapolation}
+ \nn{Y_i-X_i}{\ell}\le C\sum_{k=1}^2\nn{\eta^{i-k}}{\ell} .
+\end{equation}
+We estimate the reference values in one additional norm. Recall
+that the discrete norm of order two is $\Ltwo{A_h\,\cdot}$.
+For $\ell=0,1,2$, \cref{w-derivatives,w-semidiscrete-regular}
+and $t_{i-2}\sim t_i$ yield
+\[
+ \sup_{t_{i-2}\le s\le t_i}\nn{\partial_t^j u_h(s)}{\ell}
+ \le C t_i^{-j-\ell/2},\qquad j=1,2 .
+\]
+On affine functions the integral mean, trapezoidal mean and
+extrapolation all give the midpoint value. Taylor's formula about
+the midpoint therefore bounds each error by the second derivative
+bound times $C\tau_i^2$. Here we use both inequalities
+\[
+ t_i-t_{i-2}\le C\tau_i,\qquad
+ \tau_i|\theta_i-\tfrac12|\le\tau_i^2/(2t_i).
+\]
+The first controls the length of the extrapolation interval.
+The second, together with the first derivative bound, controls
+the change from the trapezoidal mean to $Z_i$.
+Consequently, with $l_i=(\tau_i/t_i)^2$,
+\begin{align}\label{w-affine}
+ &\nn{X_i-V_i}{\ell}+\nn{Z_i-V_i}{\ell}
+             +\nn{Z_i-u_h(t_{i-1/2})}{\ell}\notag\\
+ &\qquad\le C t_i^{-\ell/2}l_i,\qquad \ell=0,1,2 .
+\end{align}
+
+Put $R(s)=u_h(s)-V_i$ on $[t_{i-1},t_i]$. Since $I_iR=0$,
+\begin{equation}\label{w-covariance}
+ I_i B_h(u_h,u_h)=B_h(V_i,V_i)+I_i B_h(R,R).
+\end{equation}
+Integrating the first derivative estimates in
+\cref{w-derivatives,w-semidiscrete-regular} yields
+\[
+ \sup_{t_{i-1}\le s\le t_i}
+ \left(\Ltwo R+\sqrt{t_i}\bigl(\Ltwo{\nabla R}+\Lp{\RT R}{\infty}\bigr)\right)
+ \le C\tau_i/t_i .
+\]
+By \cref{w-conv-infinity} and $L^2$ contractivity of $\Ph$ this gives
+\begin{equation}\label{sav-covariance}
+ \sqrt{t_i}\nn{I_iB_h(R,R)}{-1}
+       +t_i\Ltwo{I_iB_h(R,R)}\le C l_i .
+\end{equation}
+
+We subtract the integral mean of \cref{w-semi} and the sampled
+scalar equation from \cref{w-step}. Writing
+\[
+ \mathcal C_i=A_h(Z_i-V_i)+I_i B_h(R,R),
+\]
+we obtain
+\begin{equation}\label{w-error-eq}
+ \begin{aligned}
+ D_\tau\eta^i-A_h W_i
+    &=\mathcal C_i+B_h(V_i,V_i)-(1+\chi_i)G_i,\\
+ D_\tau\sigma^i+\gamma\sigma^{i,*}
+    &=\beta_i(G_i,Q_i)-\delta_i .
+ \end{aligned}
+\end{equation}
+Since the negative norm of $A_h v_h$ is the gradient norm of
+$v_h$, \cref{w-affine,sav-covariance} give
+\begin{equation}\label{sav-gradient-consistency}
+ \sqrt{t_i}\nn{\mathcal C_i}{-1}+t_i\Ltwo{\mathcal C_i}\le C l_i.
+\end{equation}
+For use in both velocity tests put
+\[
+ (\Phi_i,\Psi_i)=
+ \begin{cases}
+ (Q_i,a_i),&3\le i\le J,\\
+ (Y_i,Y_i),&i>J .
+ \end{cases}
+\]
+By \cref{sav-velocity} on the first part and $P_i=Y_i$ on the
+second, the velocity residual has the common form
+\begin{align}\label{sav-load-split}
+ f_i:=D_\tau\eta^i-A_h W_i
+   &=\mathcal C_i-B_h(Y_i,\Phi_i-V_i)-B_h(Y_i-V_i,V_i)\notag\\
+   &\quad-\chi_i B_h(Y_i,\Psi_i) .
+\end{align}

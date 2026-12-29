@@ -1,4 +1,3 @@
-import CNSAV.WeakForm
 import Mathlib.Analysis.InnerProductSpace.Adjoint
 import Mathlib.Analysis.Normed.Operator.Bilinear
 
@@ -12,35 +11,26 @@ Its inverse norm need not stay bounded under spatial refinement. -/
 variable {H V : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     [NormedAddCommGroup V] [InnerProductSpace ℝ V] [CompleteSpace H] [CompleteSpace V]
 
+/-- The discrete Stokes operator represents the stiffness form in the mass inner product. -/
 noncomputable def stokesOperator (J : H ≃L[ℝ] V) : V →L[ℝ] V :=
   J.symm.toContinuousLinearMap.adjoint.comp J.symm.toContinuousLinearMap
 
+/-- Testing the mass representative returns the Dirichlet pairing. -/
 theorem test_stokesOperator (J : H ≃L[ℝ] V) (u v : V) :
     ⟪stokesOperator J u,v⟫=⟪J.symm u,J.symm v⟫ :=
   J.symm.toContinuousLinearMap.adjoint_inner_left v (J.symm u)
 
+/-- The Stokes quadratic form is the squared discrete Dirichlet norm. -/
 theorem stokesOperator_energy (J : H ≃L[ℝ] V) (u : V) :
     ⟪stokesOperator J u,u⟫=‖J.symm u‖^2 := by
   rw [test_stokesOperator,real_inner_self_eq_norm_sq]
 
+/-- The Stokes operator is symmetric in the mass inner product. -/
 theorem stokesOperator_symmetric (J : H ≃L[ℝ] V) (u v : V) :
     ⟪stokesOperator J u,v⟫=⟪u,stokesOperator J v⟫ := by
   change _ = ⟪u,J.symm.toContinuousLinearMap.adjoint (J.symm v)⟫
   rw [test_stokesOperator,ContinuousLinearMap.adjoint_inner_right]
   rfl
-
-/-- Test an L² velocity against energy-space test functions. -/
-noncomputable def massDual (J : H ≃L[ℝ] V) : V →L[ℝ] StrongDual ℝ H :=
-  (innerSL ℝ).comp J.toContinuousLinearMap.adjoint
-
-theorem test_massDual (J : H ≃L[ℝ] V) (u : V) (z : H) :
-    massDual J u z=⟪u,J z⟫ := J.toContinuousLinearMap.adjoint_inner_left z u
-
-theorem mass_stokes_is_stiffness (J : H ≃L[ℝ] V) (w : H) :
-    massDual J (stokesOperator J (J w))=innerSL ℝ w := by
-  ext z
-  rw [test_massDual,test_stokesOperator]
-  simp
 
 /-- Discrete L² Riesz representative of the assembled H¹-dual load. -/
 noncomputable def convectionOperator (J : H ≃L[ℝ] V)
@@ -51,14 +41,9 @@ noncomputable def convectionOperator (J : H ≃L[ℝ] V)
     J.symm.toContinuousLinearMap J.symm.toContinuousLinearMap
 
 omit [CompleteSpace H] in
+/-- Pairing the convection representative with a mass vector gives the original weak load. -/
 theorem test_convectionOperator (J : H ≃L[ℝ] V) (b : H →L[ℝ] H →L[ℝ] StrongDual ℝ H)
     (u v z : V) : ⟪convectionOperator J b u v,z⟫ = b (J.symm u) (J.symm v) (J.symm z) :=
   InnerProductSpace.toDual_symm_apply
-
-theorem mass_convection_is_form (J : H ≃L[ℝ] V) (b : H →L[ℝ] H →L[ℝ] StrongDual ℝ H)
-    (u v : H) : massDual J (convectionOperator J b (J u) (J v))=b u v := by
-  ext z
-  rw [test_massDual,test_convectionOperator]
-  simp
 
 end CNSAV

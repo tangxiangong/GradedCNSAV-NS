@@ -1,0 +1,327 @@
+\subsection{Spatial estimates for the extrapolated load}\label{w-sec-projection}
+
+Let $(z,\xi)$ be the solution of the continuous Stokes problem with
+right-hand side $f$ and mean-zero pressure. On a convex polygon,
+the regularity estimate of \citet{KelloggOsborn1976} gives
+\[
+ \normH{z}{2}+\normH{\xi}{1}\le C\Ltwo{f}.
+\]
+For $(z,\pi)\in\solV\times L^2_0(\Omega)$, define the mixed
+Stokes projection $(R_h(z,\pi),\pi_h^R)\in V_h\times Q_h$ by
+requiring the errors
+\[
+ e=z-R_h(z,\pi),\qquad \epsilon=\pi-\pi_h^R
+\]
+to satisfy
+\[
+ \begin{aligned}
+ (\nabla e,\nabla v_h)-(\epsilon,\nabla\cdot v_h)&=0
+       &&\forall\,v_h\in V_h,\\
+ (\nabla\cdot e,q_h)&=0 &&\forall\,q_h\in Q_h .
+ \end{aligned}
+\]
+In particular $R_h(z,\pi)\in X_h$. We write $\ZP z=R_h(z,0)$.
+
+The inf--sup condition bounds the gradient and pressure errors by a
+constant times the best approximation error in these norms. Taking
+the zero approximant for $a=1$ and continuous piecewise linear
+approximants for $a=2$ gives
+\[
+ \Ltwo{\nabla e}+\Ltwo{\epsilon}
+ \le Ch^{a-1}\bigl(\normH{z}{a}+\normH{\pi}{a-1}\bigr),
+ \qquad a=1,2 ,
+\]
+whenever the norms on the right are finite. For the Stokes solution
+$(w,\zeta)$ with load $e$, take piecewise linear approximants
+$(w_h,\zeta_h)\in V_h\times Q_h$. By orthogonality and regularity,
+\begin{align*}
+ \Ltwo{e}^2
+ &= (\nabla e,\nabla(w-w_h))-(\epsilon,\nabla\cdot(w-w_h))
+                      -(\zeta-\zeta_h,\nabla\cdot e)\\
+ &\le Ch\bigl(\Ltwo{\nabla e}+\Ltwo{\epsilon}\bigr)
+         \bigl(\normH{w}{2}+\normH{\zeta}{1}\bigr)\\
+ &\le Ch\bigl(\Ltwo{\nabla e}+\Ltwo{\epsilon}\bigr)\Ltwo{e}.
+\end{align*}
+Consequently,
+\begin{equation}\label{w-mixed-ritz}
+ \Ltwo{e}+h\Ltwo{\nabla e}
+ \le Ch^a\bigl(\normH{z}{a}+\normH{\pi}{a-1}\bigr),\qquad a=1,2 .
+\end{equation}
+Since $\Ph z-\ZP z=\Ph(z-\ZP z)$, the inverse inequality and
+\cref{w-mixed-ritz} with $\pi=0$ give
+\begin{equation}\label{w-ritz}
+ \Ltwo{z-\Ph z}+h\Ltwo{\nabla(z-\Ph z)}
+ \le Ch^a\normH{z}{a},\qquad z\in\solV\cap H^a(\Omega)^2 .
+\end{equation}
+The case $a=1$ gives
+\begin{equation}\label{w-space-stable}
+ \Ltwo{\nabla\Ph z}\le C\Ltwo{\nabla z}\qquad(z\in\solV).
+\end{equation}
+For $z\in D(A)$ and $\pi\in H^1(\Omega)\cap L^2_0(\Omega)$,
+testing with $v_h\in X_h$ and using the inverse inequality gives
+\begin{equation}\label{w-proj-A}
+ \begin{aligned}
+ A_h R_h(z,\pi)&=\Ph(\Delta z-\nabla\pi),\\
+ \Ltwo{A_h\Ph z}&\le \Ltwo{A_h\ZP z}
+             +Ch^{-2}\Ltwo{\Ph z-\ZP z}\le C\normH{z}{2}.
+ \end{aligned}
+\end{equation}
+By density and contractivity, $\Ph z\to z$ in $L^2(\Omega)$ for
+every $z\in\solL$.
+
+\begin{lemma}\label{w-frac}
+Let $p=1+r$ with $0<r<1/2$. For all $v_h,a,b\in\bV$ and
+$f\in H^r(\Omega)^2$, the following estimates hold uniformly in $h$.
+\begin{align}
+ \normH{v_h}{p}&\le C\nn{v_h}{p},\notag\\
+ \nn{\Ph f}{r}&\le C\normH{f}{r},\label{w-frac-stability}\\
+ \Lp{\RT a-a}{q}
+ &\le Ch^{2/q}\Ltwo{\nabla a},\qquad 2\le q\le\infty,
+ \label{w-rt-estimate}\\
+ \nn{B_h(a,b)}{-1}
+ &\le \Lp{\RT a}{4}\Lp{b}{4}\notag\\
+ &\le C\bigl(\Ltwo{a}\Ltwo{\nabla a}
+             \Ltwo{b}\Ltwo{\nabla b}\bigr)^{1/2},
+ \label{w-frac-minus}\\
+ \nn{B_h(a,b)}{r}
+ &\le C\bigl(\Lp{a}{\infty}+\Ltwo{\nabla a}\bigr)\nn{b}{p}\notag\\
+ &\le C\Ltwo{a}^{1-1/p}\nn{a}{p}^{1/p}\nn{b}{p}.
+ \label{w-mixed}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+For $v_h\in X_h$, let $(z,\xi)$ be the continuous Stokes solution
+with load $-A_hv_h$. Then $R_h(z,\xi)=v_h$ by \cref{w-proj-A}.
+Regularity and \cref{w-mixed-ritz} give
+\begin{equation}\label{w-lift}
+ \begin{aligned}
+ \normH z2+\normH\xi1&\le C\Ltwo{A_hv_h},\\
+ \Ltwo{z-v_h}+h\Ltwo{\nabla(z-v_h)}
+    &\le Ch^2\Ltwo{A_hv_h}\le Ch\Ltwo{\nabla v_h}.
+ \end{aligned}
+\end{equation}
+The last inequality follows by testing the definition of $A_h$
+with $A_hv_h$ and using the inverse inequality. In particular,
+$\normH z1\le C\Ltwo{\nabla v_h}$. Interpolating the two bounds
+for the linear map $v_h\mapsto z$ gives
+\[
+ \normH zp\le C\nn{v_h}p .
+\]
+
+To estimate the difference, recall that for a piecewise $H^1$
+function $g$ and $0<r<1/2$,
+\begin{equation}\label{w-broken}
+ \normH{g}{r}^2
+ \le C\sum_{K\in\mathcal T_h}
+ \left(h^{-2r}\|g\|_{L^2(K)}^2
+       +h^{2-2r}\|\nabla g\|_{L^2(K)}^2\right).
+\end{equation}
+Indeed, on the reference triangle zero extension is bounded in
+$H^r$ \citep[Lemma~3.32 and Theorem~3.33]{McLean2000}. Scaling the extension
+bound by the affine element map gives the two terms displayed
+above. In the double integral for the fractional seminorm at most
+two element extensions contribute at each pair of points. This
+proves \cref{w-broken}, and for piecewise polynomials of fixed
+degree it gives the inverse bound
+\[
+ \normH gr\le Ch^{-r}\Ltwo g .
+\]
+Let $I_hz$ be the continuous piecewise linear interpolant. Since
+$D^2I_hz=0$ on each element, the inverse inequality and
+\cref{w-lift} imply
+\[
+ \left(\sum_K\|D^2(z-v_h)\|_{L^2(K)}^2\right)^{1/2}
+ \le \normH z2+Ch^{-1}\Ltwo{\nabla(I_hz-v_h)}
+ \le C\Ltwo{A_hv_h}.
+\]
+Applying \cref{w-broken} to $\nabla(z-v_h)$ now yields
+\begin{equation}\label{w-frac-ritz}
+ \normH{z-v_h}p\le Ch^{1-r}\Ltwo{A_hv_h}
+ \le Ch^{-r}K_{1,h}(v_h)\le C\nn{v_h}p .
+\end{equation}
+For the middle inequality, split $v_h=(v_h-w_h)+w_h$ and minimize
+the following bound over $w_h\in X_h$,
+\[
+ h\Ltwo{A_hv_h}\le C\Ltwo{\nabla(v_h-w_h)}+h\Ltwo{A_hw_h}.
+\]
+This proves the first bound in \cref{w-frac-stability}.
+
+For the second, decompose $f=g+\nabla\varphi$ as in
+\cref{w-helmholtz}. If $f\in H^1(\Omega)^2$, solve
+\[
+ \Delta\psi=\partial_1 f_2-\partial_2 f_1,\qquad
+ \psi|_{\partial\Omega}=0 .
+\]
+The rotated gradient $(-\partial_2\psi,\partial_1\psi)$ belongs
+to $\solL$ and differs from $f$ by a gradient since the polygon
+is simply connected. Thus it equals $g$. Dirichlet regularity
+on the convex polygon \citep{GrisvardConvex} gives
+\[
+ \normH g1+\normH{\varphi}2\le C\normH f1 .
+\]
+For a mean-zero piecewise linear approximant $\varphi_h\in Q_h$
+and $v_h\in X_h$ we have
+\[
+ |(\nabla\varphi,v_h)|
+ =|(\varphi-\varphi_h,\nabla\cdot v_h)|
+ \le Ch^2\normH{\varphi}2\Ltwo{\nabla v_h}
+ \le Ch\normH f1\Ltwo{v_h}.
+\]
+One more inverse inequality gives
+$\Ltwo{\nabla\Ph\nabla\varphi}\le C\normH f1$.
+Interpolating these estimates with the $L^2$ bounds of the maps
+$P_X$ and $\Ph(I-P_X)$ shows that
+\[
+ \normH gr+\nn{\Ph\nabla\varphi}r\le C\normH fr .
+\]
+
+It remains to estimate $\Ph g$, since $g$ need not have zero
+tangential trace. Use the approximation $\mathcal J_d$ of
+Section~2.1. For $0<d<1/2$ it satisfies
+\[
+ \Ltwo{w-\mathcal J_d w}+d\Ltwo{\nabla\mathcal J_d w}
+ \le C\min\bigl(\|w\|_{L^2(\R^2)},d\|w\|_{H^1(\R^2)}\bigr).
+\]
+The first bound, valid for all $w\in L^2(\R^2)$, follows by
+differentiating the mollifier.
+For the second, let $|y|\le ad$. Along the segment
+\[
+ x_\lambda=(1-\lambda)x+\lambda\frac{x-y}{1-d},\qquad
+ 0\le\lambda\le1,
+\]
+the speed is at most $Cd$ for $x\in\Omega$ and the Jacobian of
+$x\mapsto x_\lambda$ lies between one and four. Integrating
+$\nabla w(x_\lambda)\cdot\partial_\lambda x_\lambda$ and averaging
+in $y$ proves the difference bound, first for smooth $w$ and then
+by density. The gradient bound follows by differentiating $w$
+before convolution.
+
+Use $\Ph\mathcal J_d\widetilde g$ as the trial function in
+\cref{w-interpolation}. By \cref{w-space-stable}, applying the two
+bounds to the two parts of any $L^2+H^1$ decomposition of
+$\widetilde g$ gives
+\begin{equation}\label{w-dilation-projection}
+ K_{0,d}(\Ph g)
+ \le C\left(\Ltwo{g-\mathcal J_d\widetilde g}
+        +d\Ltwo{\nabla\mathcal J_d\widetilde g}\right)
+ \le C K(d,\widetilde g),
+\end{equation}
+where the last functional is for $(L^2(\R^2),H^1(\R^2))$.
+For $d\ge1/2$ take the zero trial function. Integrating in $d$
+and using boundedness of zero extension for $r<1/2$ gives
+\[
+ \nn{\Ph g}r\le C\|\widetilde g\|_{H^r(\R^2)}
+        \le C\normH gr .
+\]
+This completes the proof of \cref{w-frac-stability}.
+
+For the Raviart--Thomas projection take $v_h=a$ in \cref{w-lift}.
+
+Let $I_h^{\rm RT}$ denote the canonical interpolant in $\mathrm{RT}^1$.
+Since $z$ has zero trace, this interpolant has zero normal trace.
+Its face and cell moments give the commuting divergence relation
+by integration by parts against each piecewise linear pressure,
+so it is divergence-free. Its approximation estimate
+\citep{GiraultRaviart1986} gives
+\[
+ \Ltwo{I_h^{\rm RT}z-z}\le Ch\Ltwo{\nabla z}.
+\]
+The best-approximation property of $\RT$ gives
+\begin{align*}
+ \Ltwo{\RT a-a}
+ &\le \Ltwo{I_h^{\rm RT}z-z}+\Ltwo{z-a}\\
+ &\le Ch\Ltwo{\nabla a}.
+\end{align*}
+The difference is a piecewise polynomial of fixed degree. An
+elementwise inverse inequality proves \cref{w-rt-estimate}.
+For $2\le q<\infty$, the Gagliardo--Nirenberg and inverse
+inequalities therefore yield
+\begin{equation}\label{sav-rt-gn}
+ \begin{aligned}
+ \Lp{\RT a}{q}
+ &\le \Lp{a}{q}+Ch^{2/q}\Ltwo{\nabla a}\\
+ &\le C_q\Ltwo{a}^{2/q}\Ltwo{\nabla a}^{1-2/q}.
+ \end{aligned}
+\end{equation}
+For a test function $v_h\in\bV$, integration by parts gives
+\begin{align*}
+ |(B_h(a,b),v_h)|
+ &=|(B_h(a,v_h),b)|\\
+ &\le \Lp{\RT a}{4}\Lp{b}{4}\Ltwo{\nabla v_h}.
+\end{align*}
+Taking the supremum over the test functions and applying the same
+$L^4$ inequality to $b$ proves \cref{w-frac-minus}.
+
+For the higher norm we use the continuous product estimate
+\begin{equation}\label{w-product-detail}
+ \normH{a\cdot\nabla b}{r}
+ \le C\left(\Lp{a}{\infty}+\normH{a}{1}\right)\normH{b}{p}.
+\end{equation}
+To prove it, extend $a$ and $b$ by zero to $\R^2$. The extensions
+belong to $H^p(\R^2)$ because $a$ and $b$ have zero trace and
+their gradients extend by zero in $H^r(\R^2)$ for $r<1/2$
+\citep[Lemma~3.32 and Theorem~3.33]{McLean2000}.
+On the extensions the fractional Leibniz inequality
+\citep[Theorem~1]{GrafakosOh2014} gives
+\begin{align*}
+ \|a\cdot\nabla b\|_{H^r(\R^2)}
+ &\le C\|a\|_{L^\infty(\R^2)}\|\nabla b\|_{H^r(\R^2)}\\
+ &\quad+C\|(I-\Delta)^{r/2}a\|_{L^{2/r}(\R^2)}
+             \|\nabla b\|_{L^{2/(1-r)}(\R^2)} .
+\end{align*}
+The two finite-exponent factors on the last line are controlled by
+the $H^1(\R^2)$ norm of $a$ and the $H^p(\R^2)$ norm of $b$ by
+Sobolev embedding. Mollification in $H^p$ and $L^\infty$
+contractivity of mollification justify the inequality for the zero
+extensions. This proves \cref{w-product-detail}. Also, applying the
+embedding of $H^p(\R^2)$ in $L^\infty(\R^2)$ to $a(\ell\,\cdot)$
+gives
+\[
+ \|a\|_{L^\infty(\R^2)}
+ \le C\left(\ell^{-1}\|a\|_{L^2(\R^2)}
+             +\ell^{p-1}[\nabla a]_{H^r(\R^2)}\right).
+\]
+Choose $\ell$ to balance these two terms using the $H^p$ norm in
+place of the fractional seminorm. Restricting to $\Omega$ gives
+\[
+ \Lp{a}{\infty}\le C\Ltwo{a}^{1-1/p}\normH{a}{p}^{1/p}.
+\]
+
+The correction $(\RT a-a)\cdot\nabla b$ is also a piecewise
+polynomial. By \cref{w-broken}, \cref{w-rt-estimate}, and the
+two-dimensional Sobolev embedding,
+\begin{equation}\label{w-rt-product}
+ \begin{aligned}
+ \normH{(\RT a-a)\cdot\nabla b}{r}
+ &\le Ch^{-r}\Lp{\RT a-a}{2/r}\Lp{\nabla b}{2/(1-r)}\\
+ &\le C\Ltwo{\nabla a}\normH{b}{p}.
+ \end{aligned}
+\end{equation}
+Use \cref{w-product-detail,w-rt-product} to estimate
+$(\RT a\cdot\nabla)b$ in $H^r(\Omega)$. The projection estimate
+in \cref{w-frac-stability} and Poincar\'e's inequality give
+the first bound in \cref{w-mixed}. The preceding supremum norm
+estimate and \cref{w-int-first} give the second. In particular,
+\[
+ \nn{B_h(a,a)}{r}\le C\Ltwo{a}^{1-1/p}\nn{a}{p}^{1+1/p}.
+\]
+\end{proof}
+
+The supremum norm estimate in the proof, \cref{w-frac-stability},
+\cref{w-rt-estimate} and interpolation yield
+\begin{equation}\label{w-velocity-infinity}
+ \Lp{a}{\infty}+\Lp{\RT a}{\infty}+\Ltwo{\nabla a}
+ \le C\Ltwo{a}^{1-1/p}\nn{a}{p}^{1/p},
+ \qquad a\in\bV .
+\end{equation}
+For the convection load, integration by parts transfers the
+derivative to the test function. Taking the supremum over that
+test function and using $L^2$ contractivity of $\RT$ gives
+\begin{equation}\label{w-conv-infinity}
+ \nn{B_h(a,b)}{-1}
+ \le \min\left\{
+       \Ltwo{a}\Lp{b}{\infty},\Lp{\RT a}{\infty}\Ltwo{b}
+       \right\},
+ \qquad a,b\in\bV .
+\end{equation}

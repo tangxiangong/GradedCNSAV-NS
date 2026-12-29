@@ -1,0 +1,89 @@
+\subsection{Regularity estimates for the numerical solution}\label{w-sec-linear}
+
+In \cref{w-joint} the gradient is estimated at the stages, whereas
+the extrapolation uses nodal values. To relate the two we use a
+time weight which becomes constant at the end of the prediction
+interval. Put
+\[
+ \omega_i=\min(t_i,t_J),\qquad
+ \Delta\omega_i=\omega_i-\omega_{i-1}.
+\]
+Both choices of the velocity weight in \cref{w-theta} give
+\begin{equation}\label{w-clip}
+ (\omega_i+\omega_{i-1})v^{i,*}
+    =\omega_i v^i+\omega_{i-1}v^{i-1},\qquad i\ge3 .
+\end{equation}
+We need a weighted form of \cref{w-polarization}. For $0<s\le t$
+and $1\le\lambda\le2$, let
+
+\[
+ \begin{aligned}
+ W&=\frac{tx+sy}{t+s},&
+ a(\lambda)&=\tfrac12 st(s^{\lambda-2}+t^{\lambda-2}),\\
+ b(\lambda)&=\tfrac12(s^{\lambda-2}-t^{\lambda-2}),&
+ d(\lambda)&=\frac{t^2-s^2}{st}a(\lambda).
+ \end{aligned}
+\]
+In any real inner product we have
+\begin{align}\label{sav-power-identity}
+ 2a(\lambda)(x-y,W)
+ &=t^\lambda\norm{x}^2-s^\lambda\norm{y}^2\notag\\
+ &\quad+b(\lambda)(t^2\norm{x}^2+s^2\norm{y}^2)
+              -d(\lambda)\norm{W}^2 .
+\end{align}
+Indeed, expansion of the square of $tx+sy$ gives
+\[
+ 2st(x-y,W)=t^2\norm{x}^2-s^2\norm{y}^2-(t^2-s^2)\norm{W}^2 .
+\]
+Multiplying by $a(\lambda)/(st)$ gives \cref{sav-power-identity}.
+We use $\lambda=p$ for the numerical velocity and $\lambda=1,2$
+for the velocity and gradient errors, respectively.
+
+\begin{lemma}\label{w-linear-energy}
+Let $1<p<3/2$. For a sequence in $X_h$ put
+\begin{equation}\label{w-forced}
+ F_i=D_\tau v^i-A_h v^{i,*},\qquad
+ M_i(v)=\omega_i^p\nn{v^i}p^2 .
+\end{equation}
+Then, for $3\le i\le N$,
+\begin{align}\label{w-weighted-step}
+ &M_i(v)-M_{i-1}(v)
+  +c\frac{\Delta\omega_i}{\omega_i}
+           \bigl(M_i(v)+M_{i-1}(v)\bigr)
+  +c\tau_i\omega_i^p\nn{v^{i,*}}{p+1}^2\notag\\
+ &\qquad\le C\tau_i\left(\Ltwo{\nabla v^{i,*}}^2
+                             +\omega_i^p\nn{F_i}{p-1}^2\right),
+\end{align}
+where $c>0$ and $C$ are independent of $h$ and the time steps.
+\end{lemma}
+\begin{proof}
+Take $s=\omega_{i-1}$, $t=\omega_i$, $x=v^i$, $y=v^{i-1}$
+and $k=\tau_i$. By \cref{w-clip}, $W=v^{i,*}$. Testing
+\cref{w-forced} with $2ka(p)W$ in the inner product of order $p$
+and using \cref{w-interpolation-test,sav-power-identity} gives
+\begin{align}\label{w-high-test}
+ &M_i(v)-M_{i-1}(v)+b(p)(t^2\nn{x}p^2+s^2\nn{y}p^2)
+    +2ka(p)\nn{W}{p+1}^2\notag\\
+ &\qquad=d(p)\nn{W}p^2+2ka(p)(F_i,W)_{p,h}.
+\end{align}
+With $q=s/t\ge q_*$, we have
+\[
+ \frac{a(p)}{t^p}=\frac{q^{p-1}+q}{2}\in[q,1],\qquad
+ 1-q^{2-p}\ge(2-p)(1-q)\ge\tfrac12(1-q).
+\]
+Since $t-s=\Delta\omega_i\le k$, it follows that
+\begin{equation}\label{w-weight-loss}
+ b(p)s^2=\tfrac12s^p(1-q^{2-p})
+ \ge \frac{q_*^2}{4}(t-s)t^{p-1},
+ \qquad d(p)\le\frac{2}{q_*}kt^{p-1}.
+\end{equation}
+By \cref{w-int-high,w-interpolation-test} and Young's inequality,
+\begin{align*}
+ d(p)\nn Wp^2&\le\tfrac12ka(p)\nn{W}{p+1}^2+Ck\Ltwo{\nabla W}^2,\\
+ 2ka(p)|(F_i,W)_{p,h}|
+ &\le ka(p)\left(\nn W{p+1}^2+\nn{F_i}{p-1}^2\right).
+\end{align*}
+Substitution proves \cref{w-weighted-step}. In particular, both
+nodal terms are available while $t_i\le t_J$. After the switch
+$s=t$ and both $b(p)$ and $d(p)$ vanish.
+\end{proof}

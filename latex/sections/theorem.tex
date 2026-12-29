@@ -1,0 +1,46 @@
+\begin{theorem}\label{w-conv}
+Let $u_0\in\solL$, let $0<t_*<T$ be fixed, and suppose
+\cref{w-grid} holds. There exists a positive constant $\tau_0$
+independent of $h$ such that for $\tau\le\tau_0$ the solution
+of \cref{w-step} satisfies
+\begin{equation}\label{w-nodal-stability}
+ \max_{1\le i\le N} t_i\Ltwo{\nabla u_h^i}^2+
+ \sum_{i=1}^N \tau_i\Ltwo{\nabla u_h^i}^2\le C.
+\end{equation}
+For $1\le m\le N$, the temporal errors satisfy
+\begin{equation}\label{w-target}
+ \begin{aligned}
+ &\nn{\eta^m}{-1}^2+t_m\Ltwo{\eta^m}^2\\
+ &\quad+\sum_{i=1}^m\tau_i\bigl(
+     \Ltwo{\eta^i}^2+t_i\Ltwo{\nabla\eta^{i,*}}^2\bigr)
+ \le C t_m^{-3}\tau_m^4 ,
+ \end{aligned}
+\end{equation}
+and
+\begin{equation}\label{w-rates}
+ \begin{aligned}
+ \Ltwo{u_h^m-u_h(t_m)}&\le C t_m^{-2}\tau_m^2,\\
+ \Ltwo{\nabla(u_h^m-u_h(t_m))}&\le C t_m^{-5/2}\tau_m^2,\\
+ |S_h^m-e^{-\gamma t_m}|&\le C\tau_m^2 .
+ \end{aligned}
+\end{equation}
+For the velocity at the midpoints we have
+\begin{equation}\label{sav-point-mid}
+ \Ltwo{\nabla(Q_m-u_h(t_{m-1/2}))}\le C t_m^{-5/2}\tau_m^2
+\end{equation}
+and
+\begin{equation}\label{w-midpoint-gradient}
+ \left(\sum_{i=m}^N\tau_i
+      \Ltwo{\nabla(Q_i-u_h(t_{i-1/2}))}^2\right)^{1/2}
+ \le C t_m^{-2}\tau_m^2 .
+\end{equation}
+Consequently, for any $0<\varepsilon<1/2$,
+\begin{equation}\label{w-total}
+ \Ltwo{u_h^m-u(t_m)}
+ \le C_\varepsilon h^{2-2\varepsilon}t_m^{-1+\varepsilon}
+                         + C t_m^{-2}\tau_m^2 .
+\end{equation}
+The constants can depend on $\alpha$, $t_*$, $T$, the fixed initial velocity,
+the domain and the uniform constants in the spatial and temporal
+mesh assumptions.
+\end{theorem}

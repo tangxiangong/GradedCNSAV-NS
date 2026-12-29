@@ -1,0 +1,187 @@
+\subsection{Regularity of the semidiscrete solution}\label{w-sec-smoothing}
+
+For the pointwise $L^2$ and gradient bounds see
+\citet[Lemma 2.6]{LiRaoZhangZhou2025}. We include an energy proof
+which also estimates the discrete Stokes image of each derivative.
+This will allow us to estimate the consistency error in both
+velocity tests by the same Taylor formula.
+
+\begin{lemma}\label{w-smoothing}
+Let $u_0\in\solL$ and let $u_h$ solve \cref{w-semi}. For each integer $j\ge0$,
+\begin{equation}\label{w-derivatives}
+\begin{aligned}
+ &\sup_{0<t\le T}
+ \left(t^{2j}\Ltwo{\partial_t^j u_h}^2
+       +t^{2j+1}\Ltwo{\nabla\partial_t^j u_h}^2\right)
+ +\int_0^T t^{2j}\Ltwo{\nabla\partial_t^j u_h}^2\,\dd t\\
+ &\quad
+ +\int_0^T t^{2j+1}
+ \left(\Ltwo{A_h\partial_t^j u_h}^2+
+       \Ltwo{\partial_t^{j+1}u_h}^2\right)\dd t
+ \le C.
+\end{aligned}
+\end{equation}
+For the same $j$ and $0<t\le T$,
+\begin{equation}\label{w-semidiscrete-regular}
+\begin{aligned}
+ \Ltwo{A_h\partial_t^j u_h}
+ &\le Ct^{-j-1},\\
+ \Lp{\partial_t^j u_h}{\infty}
+ +\Lp{\RT\partial_t^j u_h}{\infty}
+ &\le Ct^{-j-1/2}.
+\end{aligned}
+\end{equation}
+In addition,
+\begin{equation}\label{w-time-dual}
+ \nn{\partial_t u_h}{-1}\le Ct^{-1/2},\qquad 0<t\le T .
+\end{equation}
+The constants may depend on $j$ and are independent of $h$.
+\end{lemma}
+
+\begin{proof}
+Write $U=u_h$ and set
+\[
+ \begin{aligned}
+ V_j&=\partial_t^j U,& y_j&=\Ltwo{V_j}^2,&
+ g_j&=\Ltwo{\nabla V_j}^2,& d_j&=\Ltwo{A_hV_j}^2 .
+ \end{aligned}
+\]
+For fixed $h$ the equation is smooth at zero, so all terms with
+positive time weights have zero initial value. By the Stokes form
+and interpolation,
+\[
+ \Ltwo{\nabla v}^2\le\Ltwo v\Ltwo{A_hv},\qquad
+ \nn vp\le C\Ltwo{\nabla v}^{1-r}\Ltwo{A_hv}^r,\quad p=1+r .
+\]
+Substitution in \cref{w-velocity-infinity} gives
+\begin{equation}\label{w-mass-product}
+ \begin{aligned}
+ \Lp{v}{\infty}^2+\Lp{\RT v}{\infty}^2
+   &\le C\Ltwo v\Ltwo{A_h v},\\
+ \Ltwo{B_h(V_k,V_l)}^2&\le C\sqrt{y_kd_k}\,g_l
+                  \le C\sqrt{y_kd_k\,y_ld_l}.
+ \end{aligned}
+\end{equation}
+We estimate the two integrals of highest order together. In fact,
+differentiating \cref{w-semi} and squaring gives
+\begin{equation}\label{w-square}
+ g_j'+d_j+y_{j+1}
+ =\Ltwo{V_{j+1}-A_hV_j}^2
+ =\left\|\sum_{k=0}^j\binom jk B_h(V_k,V_{j-k})\right\|_{L^2(\Omega)}^2 .
+\end{equation}
+
+For $j=0$, \cref{w-mass-product} bounds the right-hand side by
+$\tfrac12 d_0+C y_0g_0^2$. Hence
+\[
+ (tg_0)'+t(\tfrac12 d_0+y_1)
+ \le g_0+C y_0g_0(tg_0).
+\]
+Since $y_0$ is bounded and $g_0$ is integrable by \cref{w-semi-energy},
+Gronwall's inequality gives \cref{w-derivatives} for $j=0$.
+
+Let $j\ge1$ and suppose \cref{w-derivatives} holds through $j-1$.
+Separate the two end terms in \cref{w-square} and denote the
+remaining sum by $F_j$. Put
+\[
+ F_j=\sum_{k=1}^{j-1}\binom jk B_h(V_k,V_{j-k}),\qquad
+ D_k=t^{2k}(g_k+td_k).
+\]
+In particular $F_1=0$. For $k+l=j$ with $k,l\ge1$, the induction
+hypothesis bounds $t^{2k}y_k$ and $t^{2l}y_l$. Thus
+\cref{w-frac-minus,w-mass-product} give
+\begin{align*}
+ t^{2j}\left(\nn{F_j}{-1}^2+t\Ltwo{F_j}^2\right)
+ &\le C_j\sum_{k=1}^{j-1}\sqrt{D_k D_{j-k}}
+ \le C_j\sum_{k=1}^{j-1}D_k .
+\end{align*}
+The last sum is integrable by \cref{w-derivatives} at lower orders.
+
+Testing the differentiated equation with $V_j$ eliminates
+$B_h(U,V_j)$. By \cref{sav-rt-gn} and H\"older's inequality,
+\[
+ |(B_h(V_j,U),V_j)|\le C\sqrt{g_0y_jg_j}.
+\]
+Young's inequality gives
+\[
+ (t^{2j}y_j)'+t^{2j}g_j
+ \le 2jt^{2j-1}y_j+Cg_0(t^{2j}y_j)+Ct^{2j}\nn{F_j}{-1}^2 .
+\]
+The first term on the right is integrable by the estimate of
+$V_j$ at order $j-1$. Gronwall's inequality now bounds the
+supremum of $t^{2j}y_j$ and the integral of $t^{2j}g_j$.
+
+For the two end terms in \cref{w-square}, use
+\cref{w-mass-product} to bound the sum of their squared norms by
+$C\sqrt{y_0d_0y_jd_j}$. Applying Young's inequality to absorb
+$d_j/2$ and multiplying by $t^{2j+1}$ yields
+\begin{align*}
+ (t^{2j+1}g_j)' +t^{2j+1}(\tfrac12d_j+y_{j+1})
+ &\le (2j+1)t^{2j}g_j+C y_0(t^{2j}y_j)td_0\\
+ &\quad+Ct^{2j+1}\Ltwo{F_j}^2 .
+\end{align*}
+Each term on the right is integrable. This proves
+\cref{w-derivatives} by induction.
+
+For the pointwise estimate, express $A_hV_j$ from the equation
+and use the same product bounds, absorbing half of $d_j$. We find
+\[
+ d_0\le C(y_1+y_0g_0^2)\le Ct^{-2},\qquad
+ d_j\le C_j(y_{j+1}+y_0d_0y_j+\Ltwo{F_j}^2)\quad(j\ge1).
+\]
+If $d_k\le C_k t^{-2k-2}$ for $k<j$, then
+\cref{w-mass-product} bounds $\Ltwo{F_j}^2$ by $C_jt^{-2j-2}$.
+The other two terms have this order by \cref{w-derivatives}.
+This proves $d_j\le C_jt^{-2j-2}$ for all $j$.
+
+Now \cref{w-mass-product} gives \cref{w-semidiscrete-regular},
+and \cref{w-semi,w-frac-minus} give
+\[
+ \nn{U'}{-1}\le C(1+\Ltwo{U})\Ltwo{\nabla U}\le Ct^{-1/2}.
+\]
+
+\end{proof}
+
+The energy identity also yields uniform smallness near the initial time.
+
+\begin{lemma}\label{w-initial-small}
+For each fixed $u_0\in\solL$, as $b\downarrow 0$ we have
+\begin{equation}\label{w-semidiscrete-small}
+ \sup_{0<t\le b}\sqrt t\left(
+ \Lp{u_h(t)}{\infty}+\Lp{\RT u_h(t)}{\infty}
+             +\Ltwo{\nabla u_h(t)}\right)\longrightarrow0
+\end{equation}
+uniformly in $h$. The same limit holds for the continuous velocity
+and its gradient, omitting the Raviart--Thomas projection.
+\end{lemma}
+
+\begin{proof}
+Given $\rho>0$, choose a smooth solenoidal $z$ of compact support
+and set $z_h=\Ph z$ so that
+\[
+ \Ltwo{u_h(0)-z_h}\le\Ltwo{u_0-z}\le\rho .
+\]
+By \cref{w-semi-energy},
+\begin{align*}
+ \Ltwo{u_h(t)-z_h}^2+2\int_0^t\Ltwo{\nabla u_h(s)}^2\dd s
+ &=\Ltwo{u_h(0)-z_h}^2+2(u_h(0)-u_h(t),z_h)\\
+ &\le \rho^2+C_z\sqrt t .
+\end{align*}
+Indeed, integrate \cref{w-time-dual} and use \cref{w-space-stable}.
+For $w_h=u_h(t)-z_h$, \cref{w-mass-product,w-proj-A,w-semidiscrete-regular}
+give
+\[
+ t\left(\Lp{w_h}{\infty}^2+\Lp{\RT w_h}{\infty}^2
+                         +\Ltwo{\nabla w_h}^2\right)
+ \le Ct\Ltwo{w_h}\Ltwo{A_hw_h}\le C\Ltwo{w_h}(1+C_z t).
+\]
+For $w=u(t)-z$, continuity at zero gives
+$\limsup_{t\downarrow0}\Ltwo w\le\rho$. The continuous interpolation
+inequality and \citet[Lemma~3.2]{LMU2022} give the corresponding bound
+\[
+ t\left(\Lp{w}{\infty}^2+\Ltwo{\nabla w}^2\right)
+ \le Ct\Ltwo w\normH w2\le C\Ltwo w(1+C_z t).
+\]
+The contributions of $z_h$ and $z$ to the weighted norms are at
+most $C_z\sqrt t$. Let $b\downarrow0$ and then $\rho\downarrow0$.
+
+\end{proof}

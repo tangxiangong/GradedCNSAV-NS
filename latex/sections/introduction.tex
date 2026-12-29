@@ -1,0 +1,109 @@
+\section{Introduction}\label{w-sec-intro}
+
+Let $\Omega$ be a bounded convex polygon in $\R^2$. We consider the
+two-dimensional Navier--Stokes equations subject to the no-slip
+boundary condition
+\begin{equation}\label{w-pde}
+ \left\{
+ \begin{aligned}
+  \partial_t u+u\cdot\nabla u-\Delta u+\nabla p&=0
+                        &&\text{in }\Omega\times(0,T],\\
+  \nabla\cdot u&=0       &&\text{in }\Omega\times(0,T],\\
+  u&=0                   &&\text{on }\partial\Omega\times(0,T],\\
+  u&=u_0                 &&\text{in }\Omega\times\{0\}.
+ \end{aligned}
+ \right.
+\end{equation}
+Here $u$ and $p$ are the velocity and pressure of the fluid, respectively,
+and $T$ is an arbitrary positive number. We assume that the initial
+velocity $u_0$ belongs to the following space
+\begin{equation}\label{w-solenoidal}
+ \solL=\{v\in L^2(\Omega)^2:\nabla\cdot v=0\ \text{in }\Omega,\quad
+                   v\cdot\nu=0\ \text{on }\partial\Omega\},
+\end{equation}
+where $\nu$ denotes the outward unit normal to the boundary and the
+normal component is understood in the sense of traces.
+Let
+\[
+ \solV=\{v\in H^1_0(\Omega)^2:\nabla\cdot v=0\}
+\]
+and denote its dual by $\dot H^{-1}(\Omega)$. It is well known
+\citep{GiraultRaviart1986,LMU2022} that problem \cref{w-pde} admits a
+unique weak solution satisfying
+\[
+ u\in C([0,T];\solL)\cap L^2(0,T;\solV),\qquad
+ \partial_t u\in L^2(0,T;\dot H^{-1}(\Omega)).
+\]
+The pressure is determined by prescribing its mean value to be zero.
+
+For initial values in $\solL$, regularity estimates for the solution
+of \cref{w-pde} involve negative powers of $t$. This makes the
+estimation of the temporal discretization error near $t=0$ particularly
+important. For the semi-implicit Euler method, \citet{LMU2022} proved
+a first-order error estimate in time by using a graded temporal mesh.
+More recently, \citet{LiRaoZhangZhou2025} proved a second-order error
+estimate in time for the two-stage Lobatto IIIC method. In their method
+the convecting velocity is extrapolated and projected onto a
+divergence-free Raviart--Thomas space, while the transported velocity
+is evaluated at the internal stages. The convective load at each
+stage is therefore orthogonal to the corresponding stage velocity.
+
+For the Crank--Nicolson method, extrapolating both velocities
+makes the convective load known before the new velocity is computed.
+The load need no longer be orthogonal to the midpoint velocity.
+The scalar auxiliary variable (SAV) of \citet{LLS2022} allows us to
+cancel the convective work in the energy estimate while keeping
+the system linear. Eliminating the scalar leads to two Stokes
+problems with the same matrix.
+
+The exact scalar is a prescribed exponential, but its numerical
+value depends on the convective work on every preceding interval.
+With initial data in $\solL$, even the first step can change the
+scalar by an amount of order one. In \cref{sav-unpredicted} we
+construct a fixed initial velocity for which evaluating both
+factors at the old velocity in the first step prevents convergence
+under independent refinement of the two meshes.
+
+We use a linear Oseen prediction for the transported velocity on a
+fixed initial interval. The prediction and the SAV equation are
+chosen so that the convective work contributes a nonnegative
+coefficient to the scalar error equation. The scalar starts with
+two backward Euler steps and is then discretized by the
+Crank--Nicolson method. For the velocity we use a time-dependent
+weight in the initial interval after the two starting steps.
+For weighted approximations of linear parabolic equations we refer
+to \citet{LeeKim2020}. On the remaining intervals we use the
+standard Crank--Nicolson averages and extrapolate both velocities
+in the convection term. Each step requires two linear solves, in
+addition to the projection of the convecting velocity.
+
+Let $u_h^{n+1}$ be the numerical solution at $t_{n+1}$ and let
+$\tau_{n+1}$ denote the length of the corresponding time interval.
+For the Taylor--Hood and Stokes--MINI finite element methods on the
+graded temporal mesh \cref{w-grid}, we prove the error estimate
+\[
+ \Ltwo{u_h^{n+1}-u(t_{n+1})}
+ \le C_\varepsilon h^{2-2\varepsilon}t_{n+1}^{-1+\varepsilon}
+       +C t_{n+1}^{-2}\tau_{n+1}^2,\qquad 0\le n\le N-1 ,
+\]
+where $\varepsilon$ can be arbitrarily small and positive.
+The maximum time step is required to be sufficiently small
+independently of the spatial mesh size. The time discretization
+error in \citet[Theorem 3.4]{LiRaoZhangZhou2025} is bounded by
+\[
+ C_\varepsilon t_{n+1}^{-2-\varepsilon}\tau_{n+1}^2,\qquad
+ 0<\varepsilon<2\alpha-\tfrac32 .
+\]
+For the method considered here, we first integrate the semidiscrete
+equation on each time interval. The linear terms in the difference
+between the solution and its integral mean then have zero average
+in the expansion of the convection term. We estimate the remaining
+quadratic term and combine the negative-norm and time-weighted
+$L^2$-norm estimates of the error.
+
+The paper is organized as follows. In \cref{w-sec-space} we introduce
+the finite element method and estimate the spatial discretization
+error. In \cref{w-sec-method} we present the fully discrete method,
+derive regularity estimates for the numerical solution and prove the
+temporal error estimates. Numerical examples are given in
+\cref{w-sec-numerics}, followed by the conclusion in Section~5.

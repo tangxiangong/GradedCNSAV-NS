@@ -1,0 +1,141 @@
+\section{Spatial semi-discretization by the finite element method}\label{w-sec-space}
+
+We denote by $W^{s,p}(\Omega)$ the usual Sobolev spaces and write
+$H^s(\Omega)=W^{s,2}(\Omega)$. We use the same notation for norms of
+scalar, vector and matrix valued functions. The inner product in
+$L^2(\Omega)$ is denoted by $(\cdot,\cdot)$. We write
+\[
+ L^2_0(\Omega)=\left\{q\in L^2(\Omega):\int_\Omega q\,\dd x=0\right\}.
+\]
+Throughout this paper $C$ denotes a positive constant which may
+differ at different occurrences and is independent of $h$ and the
+time steps.
+
+\subsection{Weak solution}
+
+Let $P_X$ denote the $L^2$-orthogonal projection onto $\solL$.
+For any $v\in L^2(\Omega)^2$ the Helmholtz decomposition gives
+\begin{equation}\label{w-helmholtz}
+ v=P_Xv+\nabla\varphi,\qquad
+ \varphi\in H^1(\Omega)\cap L_0^2(\Omega).
+\end{equation}
+In fact, $\varphi$ is determined by
+\[
+ (\nabla\varphi,\nabla\chi)=(v,\nabla\chi)
+ \qquad\forall\,\chi\in H^1(\Omega).
+\]
+Consequently $P_X\nabla\varphi=0$. We denote the Stokes operator by
+\[
+ A=P_X\Delta,\qquad D(A)=\solV\cap H^2(\Omega)^2.
+\]
+The operator is self-adjoint and negative definite in $\solL$.
+Its extension to $\solV$ satisfies
+\[
+ \langle Av,w\rangle=-(\nabla v,\nabla w)
+ \qquad\forall\,v,w\in\solV .
+\]
+At positive times the velocity belongs to $D(A)$
+\citep[Lemma~3.2]{LMU2022}. Applying $P_X$ to the momentum
+equation in \cref{w-pde} for $t>0$ yields
+\begin{equation}\label{w-abstract}
+ \partial_t u-Au=-P_X(u\cdot\nabla u),\qquad u(0)=u_0 .
+\end{equation}
+
+We record a solenoidal approximation that will also be used for
+the discrete projection. Translate the origin so that
+$B(0,2a)\subset\Omega$ for some $a>0$. For $0<d<1/2$ set
+\[
+ \mathcal J_dw=\varrho_{ad}*w_d,\qquad
+ w_d(x)=w\bigl(x/(1-d)\bigr),
+\]
+where $\varrho_{ad}$ is a standard mollifier supported in $B(0,ad)$.
+If $g\in\solL$, its zero extension $\widetilde g$ is divergence-free
+in $\R^2$ by the normal trace condition in \cref{w-solenoidal}.
+Dilation and convolution preserve this condition. Convexity gives
+\[
+ (1-d)\overline\Omega+\overline B(0,ad)\subset\Omega .
+\]
+Thus $\mathcal J_d\widetilde g$ is smooth, solenoidal and compactly supported
+in $\Omega$. It converges to $g$ in $L^2(\Omega)$ by continuity of
+dilations and translations in $L^2(\R^2)$.
+
+\subsection{Finite element approximation}
+
+Let $\mathcal T_h$ be a shape-regular and quasi-uniform triangulation
+of $\Omega$, with $h=\max_{K\in\mathcal T_h}\operatorname{diam} K$.
+Let $P_j(K)$ denote the polynomials of total degree at most $j$
+on $K$. We use the Raviart--Thomas finite element spaces
+\begin{align*}
+ \mathrm{RT}^1(\mathcal T_h)
+ &=\{v_h\in H(\mathrm{div},\Omega):
+       v_h|_K\in P_1(K)^2+xP_1(K)\quad\forall K\in\mathcal T_h\},\\
+ \mathrm{RT}_0^1(\mathcal T_h)
+ &=\{v_h\in\mathrm{RT}^1(\mathcal T_h):
+       \nabla\cdot v_h=0,\quad v_h\cdot\nu|_{\partial\Omega}=0\}.
+\end{align*}
+The $L^2$-orthogonal projection $\RT$ onto the latter space is
+defined by
+\begin{equation}\label{w-rt-proj}
+ (v-\RT v,\chi_h)=0\qquad\forall\,\chi_h\in\mathrm{RT}_0^1(\mathcal T_h).
+\end{equation}
+
+Let $(V_h,Q_h)$ be the Taylor--Hood or Stokes--MINI finite element
+pair. The pressure space consists of continuous piecewise linear
+functions with zero mean. The velocities are continuous piecewise
+quadratic functions for the Taylor--Hood element and continuous
+piecewise linear functions enriched with element bubbles for the
+Stokes--MINI element, with zero trace in both cases.
+We use the uniform inf--sup condition
+\citep{BoffiBrezziFortin2013,John2016}
+\[
+ \inf_{0\ne q_h\in Q_h}\sup_{0\ne v_h\in V_h}
+ \frac{(\nabla\cdot v_h,q_h)}
+ {\Ltwo{\nabla v_h}\Ltwo{q_h}}\ge c>0 .
+\]
+The discrete divergence-free space and the $L^2$-orthogonal
+projection onto this space are defined by
+\begin{align}
+ X_h&=\{v_h\in V_h:(\nabla\cdot v_h,q_h)=0
+                        \quad\forall\,q_h\in Q_h\},\notag\\
+ (v-\Ph v,w_h)&=0\qquad\forall\,w_h\in X_h .\label{w-proj}
+\end{align}
+Both $\Ph$ and $\RT$ are defined on $L^2(\Omega)^2$.
+
+Following \citet[Section 2.2]{LiRaoZhangZhou2025}, we find
+$(u_h,p_h)\in V_h\times Q_h$ such that
+\begin{equation}\label{w-mixed-semi}
+ \left\{
+ \begin{aligned}
+ (\partial_t u_h,v_h)+(\RT u_h\cdot\nabla u_h,v_h)
+    +(\nabla u_h,\nabla v_h)-(p_h,\nabla\cdot v_h)&=0,\\
+ (\nabla\cdot u_h,q_h)&=0
+ \end{aligned}
+ \right.
+\end{equation}
+for all $(v_h,q_h)\in V_h\times Q_h$, with $u_h(0)=\Ph u_0$.
+Define the discrete Stokes operator and the bilinear operator on
+$X_h$ by
+\begin{equation}\label{w-operators}
+ \begin{aligned}
+ (A_h v_h,w_h)&=-(\nabla v_h,\nabla w_h),\\
+ B_h(v_h,w_h)&=\Ph\bigl(\RT v_h\cdot\nabla w_h\bigr).
+ \end{aligned}
+\end{equation}
+Restricting the first equation of \cref{w-mixed-semi} to $X_h$ gives
+\begin{equation}\label{w-semi}
+ \partial_t u_h-A_h u_h=-B_h(u_h,u_h),\qquad u_h(0)=\Ph u_0 .
+\end{equation}
+The normal component of $\RT v_h$ is continuous across element
+interfaces and vanishes on $\partial\Omega$. Since its divergence
+is zero, integration by parts on each triangle gives
+\[
+ (B_h(v_h,w_h),z_h)=-(B_h(v_h,z_h),w_h)
+ \qquad\forall\,v_h,w_h,z_h\in X_h .
+\]
+Testing \cref{w-semi} with $u_h$ and integrating in time, we obtain
+\begin{equation}\label{w-semi-energy}
+ \Ltwo{u_h(t)}^2+2\int_0^t\Ltwo{\nabla u_h(s)}^2\dd s
+ =\Ltwo{\Ph u_0}^2\le\Ltwo{u_0}^2 .
+\end{equation}
+This estimate and local uniqueness for the finite-dimensional
+system imply that the semidiscrete solution exists on $[0,T]$.

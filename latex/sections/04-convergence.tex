@@ -1,0 +1,160 @@
+The first advecting velocity $\Ph u_0$ is bounded only in
+$L^2(\Omega)$. For the two starting steps we therefore use, with
+$p=1+r$ and $0<r<1/2$,
+\begin{equation}\label{sav-first-resolvent}
+ \nn{c(I-cA_h)^{-1}B_h(v_h,w_h)}p
+       \le C\Ltwo{v_h}\nn{w_h}p,\qquad c>0 .
+\end{equation}
+To see this, let $L_cf=z_h\in X_h$ be defined by
+\[
+ c^{-1}(z_h,\phi_h)+(\nabla z_h,\nabla\phi_h)
+    =\langle f,\widetilde\phi_h\rangle,\qquad \phi_h\in X_h ,
+\]
+where the tilde denotes extension by zero to $\R^2$. Testing with
+$z_h$ and $-A_hz_h$, respectively, gives
+\[
+ \nn{L_cf}1\le C\|f\|_{H^{-1}(\R^2)},\qquad
+ \nn{L_cf}2\le\|f\|_{L^2(\R^2)}.
+\]
+The first estimate uses Poincar\'e's inequality. On the right the
+interpolation space of order $r$ is $H^{r-1}(\R^2)$. Thus
+\cref{w-interpolation} and the dual of the embedding of
+$H^{1-r}(\R^2)$ into $L^{2/r}(\R^2)$ give
+\[
+ \nn{L_cf}p\le C\|f\|_{H^{r-1}(\R^2)}
+              \le C\|f\|_{L^{2/(2-r)}(\R^2)} .
+\]
+Take $f$ to be the zero extension of $\RT v_h\cdot\nabla w_h$.
+By H\"older's inequality and \cref{w-frac-stability},
+\[
+ \|f\|_{L^{2/(2-r)}(\R^2)}
+ \le \Ltwo{\RT v_h}\Lp{\nabla w_h}{2/(1-r)}
+ \le C\Ltwo{v_h}\nn{w_h}p .
+\]
+This proves \cref{sav-first-resolvent} with a constant independent of
+both $c$ and $h$.
+
+\begin{lemma}\label{w-local}
+For each fixed $u_0\in\solL$, let $M_i=M_i(u_h)$ in \cref{w-forced}.
+For any $\varepsilon>0$ there is a $b\in(0,t_*/2)$, independent of
+the meshes, such that for $t_m\le b$,
+\begin{align}
+ \max_{1\le i\le m}M_i+\sum_{i=1}^m\tau_i\Ltwo{\nabla u_h^i}^2
+ &\le C, \label{w-local-X}\\
+ \sqrt{t_i}\left(\Lp{Y_i}{\infty}+\Lp{\RT Y_i}{\infty}
+                    +\Ltwo{\nabla Y_i}\right)
+ &\le\varepsilon,\qquad 2\le i\le m . \label{w-local-small}
+\end{align}
+\end{lemma}
+\begin{proof}
+We first show that the stage dissipation tends to zero uniformly
+as $t_m\downarrow0$. For $\rho>0$ choose a smooth solenoidal $z$ of
+compact support with $\Ltwo{u_0-z}\le\rho$ and put $z_h=\Ph z$.
+By \cref{w-proj-A} and the estimate used in \cref{sav-weak-limit},
+\[
+ \Ltwo{A_h z_h}+\Lp{\nabla z_h}{\infty}\le C_z .
+\]
+Testing \cref{w-prediction-stages} with $P_i$ gives
+\[
+ \Ltwo{P_i}^2+2c_i\Ltwo{\nabla P_i}^2\le\Ltwo{u_h^{i-1}}^2 .
+\]
+By \cref{sav-stability,w-predict} both $Y_i$ and $Q_i$ are bounded
+in $L^2(\Omega)$. Transferring the derivatives in \cref{w-step} to
+$z_h$ therefore yields
+\[
+ |(D_\tau u_h^i,z_h)|
+ \le\Ltwo{Q_i}\Ltwo{A_hz_h}
+  +C\Ltwo{Y_i}\Ltwo{P_i}\Lp{\nabla z_h}{\infty}\le C_z .
+\]
+Summation and \cref{w-joint} give
+\begin{align}\label{sav-discrete-small}
+ \Ltwo{u_h^m-z_h}^2+2\sum_{i=1}^m\tau_i\Ltwo{\nabla Q_i}^2
+ &\le\rho^2+2(u_h^0-u_h^m,z_h)+1-|S_h^m|^2\notag\\
+ &\le\rho^2+C_z t_m,\qquad m\le J .
+\end{align}
+Here \cref{sav-early-rate} gives $|1-S_h^m|\le C(t_m+\tau_m^2)$.
+The scalar estimate is essential for this use of the joint energy.
+
+We next show that $M_1$ and $M_2$ tend to zero with their respective
+time levels. For $i=1,2$ put $k=\tau_i$. Taking the squared
+$L^2$ norm of $(I-kA_h)R_i v=v$ gives
+\[
+ \Ltwo{R_i v}^2+2k\Ltwo{\nabla R_i v}^2+
+                  k^2\Ltwo{A_h R_i v}^2=\Ltwo v^2 .
+\]
+Interpolation of the last two terms yields
+\[
+ k^{p/2}\nn{R_i v}p\le C\Ltwo v .
+\]
+Also $R_i$ is contractive in each discrete norm, by testing in
+the corresponding inner product. Hence, with $a_i=R_i u_h^{i-1}$
+and $Y_i=u_h^{i-1}$, \cref{sav-discrete-small,w-proj-A} imply
+\[
+ \Ltwo{Y_i-z_h}+k^{p/2}\nn{a_i}p\le C\rho+C_z\sqrt{t_i}.
+\]
+In the prediction equation split $Y_i=(Y_i-z_h)+z_h$.
+Apply \cref{sav-first-resolvent} to the first part. For the second
+part use
+\[
+ \Ltwo{B_h(z_h,P_i)}\le\Lp{\RT z_h}{\infty}\Ltwo{\nabla P_i}
+                  \le C_z k^{-1/2}.
+\]
+It follows that
+\[
+ k^{p/2}\nn{P_i}p\le C\rho+C_z\sqrt{t_i}
+              +C\Ltwo{Y_i-z_h}\,k^{p/2}\nn{P_i}p .
+\]
+First take $\rho$ small, then $t_i$ small, to absorb the last term.
+Since $t_i\sim k$ and $u_h^i=P_i+\chi_i(P_i-a_i)$, we obtain
+$\limsup_{t_i\downarrow0}M_i^{1/2}\le C\rho$ uniformly in $h$.
+Letting $\rho$ tend to zero proves the assertion for the two starts.
+
+For $3\le i\le J$ write $M_{i-1}^*=\max_{1\le l<i}M_l$.
+By \cref{w-ratios,w-predict,w-velocity-infinity} and the mass bound,
+\begin{equation}\label{w-history}
+ t_i\left(\Lp{Y_i}{\infty}+\Lp{\RT Y_i}{\infty}
+                     +\Ltwo{\nabla Y_i}\right)^2
+       \le C(M_{i-1}^*)^{1/p}.
+\end{equation}
+This also holds for $i=2$. The right-hand side in \cref{sav-velocity}
+when written as in \cref{w-forced} is
+\[
+ F_i=-B_h(Y_i,Q_i)-\chi_i B_h(Y_i,a_i).
+\]
+Since $Q_i$ is a convex combination and $R_i$ is contractive,
+\begin{align}\label{w-nonlinear}
+ \tau_i t_i^p\nn{F_i}{p-1}^2
+ &\le C\tau_i t_i^p
+    \left(\Lp{Y_i}{\infty}+\Ltwo{\nabla Y_i}\right)^2
+    \left(\nn{Q_i}p^2+\nn{a_i}p^2\right)\notag\\
+ &\le C r_i(M_{i-1}^*)^{1/p}(M_i+M_{i-1})
+\end{align}
+by \cref{w-mixed,w-history}. Recall that $r_i=\tau_i/t_i$.
+Choose $\delta>0$ so small that for $M_{i-1}^*\le\delta$ the
+last term, including the constant in \cref{w-weighted-step}, is
+absorbed by half the nodal term on the left. We then have
+\begin{equation}\label{sav-absorb}
+ M_i-M_{i-1}+\tfrac c2 r_i(M_i+M_{i-1})
+                  \le C\tau_i\Ltwo{\nabla Q_i}^2 .
+\end{equation}
+By the two starting estimates and \cref{sav-discrete-small},
+we can choose $b$ so that $M_1\le\delta$ whenever $t_1\le b$ and
+\[
+ M_1+M_2+C\sum_{l=3}^m\tau_l\Ltwo{\nabla Q_l}^2\le\delta
+          \qquad(2\le m,\ t_m\le b).
+\]
+Induction and summation of \cref{sav-absorb} give
+$M_m\le\delta$ through this interval. Taking $\delta$ sufficiently
+small in \cref{w-history} proves \cref{w-local-small}.
+
+Finally, write $u_h^i=Q_i+(1-\theta_i)(u_h^i-u_h^{i-1})$ and
+apply \cref{w-int-first} to the difference. For $3\le i\le m$,
+\[
+ \tau_i\Ltwo{\nabla u_h^i}^2
+ \le 2\tau_i\Ltwo{\nabla Q_i}^2
+   +C r_i\left(\Ltwo{u_h^i-u_h^{i-1}}^2+M_i+M_{i-1}\right).
+\]
+The jump coefficient in \cref{w-joint} is at least $r_i/2$ on
+these steps. Summing and using \cref{sav-absorb} proves
+\cref{w-local-X}, since $Q_i=u_h^i$ for $i=1,2$.
+\end{proof}

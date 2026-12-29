@@ -1,42 +1,32 @@
-# Build the IMAJNA submission with line numbers and the accompanying cover letter.
+# Build the IMAJNA manuscript with line numbers and the cover letter.
 review: (_compile ".build" "")
-    cp .build/main.pdf .build/supplement.pdf .
+    cp .build/main.pdf .
     pdflatex -halt-on-error -interaction=nonstopmode -output-directory=.build cover-letter.tex
     cp .build/cover-letter.pdf .
 
-# Keep a clean reading copy under .build without replacing either submission PDF.
+# Keep a clean reading copy without changing the review copy.
 nonreview: (_compile ".build/nonreview" "\\def\\UnnumberedLines{}")
 
-# Regenerate only the static result tables from the numerical archive.
+# Regenerate table bodies from the adjacent experiment archive.
 tables:
     python3 scripts/generate_tables.py
 
-# Refresh the two standalone figure copies after regenerating the archived plots.
-figures:
-    cp ../GradedCNSAV/results/grading.png ../GradedCNSAV/results/energy.png figures/
-
-# Rebuild both layouts and verify against the original data and Typst manuscript.
+# Validate the manuscript and numerical tables in both editions.
 check: review nonreview
     python3 scripts/generate_tables.py --check
-    python3 scripts/verify_tables.py
-    python3 scripts/verify_tables.py --compiled-dir .build/nonreview
     python3 scripts/verify_documents.py
 
 _compile out mode:
     #!/bin/sh
     set -eu
-    mkdir -p "{{ out }}"
     root=$PWD
+    mkdir -p "{{ out }}"
     typeset_document() {
         pdflatex -interaction=nonstopmode -halt-on-error -output-directory="{{ out }}" \
-            -jobname="$1" "{{ mode }}\input{$1.tex}"
+            -jobname=main "{{ mode }}\input{main.tex}"
     }
-    for doc in main supplement; do
-        typeset_document "$doc"
-        (cd "{{ out }}" && BIBINPUTS="$root:" BSTINPUTS="$root:" bibtex "$doc")
-        typeset_document "$doc"
-        typeset_document "$doc"
-    done
-    typeset_document main
-    typeset_document supplement
-    typeset_document main
+    typeset_document
+    (cd "{{ out }}" && BIBINPUTS="$root:" BSTINPUTS="$root:" bibtex main)
+    typeset_document
+    typeset_document
+    typeset_document

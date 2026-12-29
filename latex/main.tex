@@ -1,74 +1,63 @@
-\RequirePackage{xr-hyper}
 \documentclass[imanum,namedate,webpdf]{ima-authoring-template}
 \input{shared}
-\externaldocument[][nocite]{supplement}
-
+\makeatletter
+% Keep the expansion between booktabs rules free of LaTeX input hooks.
+\newcommand{\weightedrows}[1]{\@@input tables/tab-#1.tex }
+\makeatother
 \begin{document}
 \title[\ShortTitle]{\PaperTitle}
 \AuthorDetails
 \access{Original article}
 
-\abstract{We analyse a graded Crank--Nicolson mixed finite element method for
-the two-dimensional incompressible Navier--Stokes equations with solenoidal
-$H_0^1(\Omega)^2$ initial velocity. Both convective velocity factors are
-extrapolated explicitly, with an exponential scalar auxiliary variable (SAV)
-and two backward Euler--SAV startup steps. Unique solvability and
-unconditional joint energy stability hold for arbitrary positive step sizes.
-For sufficiently small maximum step size $\tau$ independent of $h$, weakly and
-pointwise divergence-free conforming mixed pairs yield uniform nodal $H^1$
-stability and the $L^2$ velocity error bound
-$C(\tau^2\sigma(t_n)^{2\alpha-3/2}+h^2\sigma(t_n)^{-1/2})$, where
-$\sigma(t)=\min(1,t)$ and $3/4<\alpha<1$; pointwise divergence-free pairs also
-admit $\alpha=3/4$. Dyadic spectral estimates bound the temporal error
-uniformly in $L^\infty$ and show that the discrete Stokes and time-difference
-sum is uniformly bounded if and only if $\delta\lVert G_1\rVert^2\le C$, where
-$G_1$ is the first convective load and $\delta$ is the startup step. This sum
-has sharp order $1+\delta(\ln(1/h))^{1/3}$ for a fixed unbounded datum and
-$1+\delta\ln(1/h)$ in the worst case on the solenoidal $H_0^1$ unit ball. With
-exact load averaging on $(t_{n-1},t_n]$, energy stability accommodates finite
-$L^2$-valued measures and impulses, while second-order convergence extends to
-$t^{-q}g$ ($g\in L^2(\Omega)^2$, $0<q<1/2$); a counterexample shows that
-$L^2$-in-time regularity alone does not guarantee second-order nodal
-convergence. Under the full-load convergence hypotheses and first-order
-pressure approximation, arbitrary-interval pressure integrals have error
-$O(h+\tau^2)$; under $H^2$ Neumann regularity and suitable spatial
-approximation, the step-weighted discrete $L^2$-in-time interval-mean error is
-$O(\sqrt h+\tau)$ independently of the initial convective load. Taylor--Hood
-and Scott--Vogelius experiments illustrate the estimates.}
-\keywords{Navier--Stokes equations; scalar auxiliary variable; Crank--Nicolson;
-nonsmooth initial data; graded time mesh; finite element error analysis.}
+\abstract{We study the numerical solution of the two-dimensional
+Navier--Stokes equations with initial value in $\dot L^2(\Omega)$,
+where $\Omega$ is a convex polygon. The solution need not be smooth at the
+initial time. We discretize the equations in space by the Taylor--Hood
+or Stokes--MINI finite element method and in time by a weighted
+Crank--Nicolson scalar auxiliary variable (SAV) method on a graded
+temporal mesh. A linear Oseen predictor is used on an initial interval.
+Subsequently both velocities in the convection term are extrapolated.
+The convecting velocity is projected onto a divergence-free
+Raviart--Thomas space. We discretize the equation for a prescribed
+exponential SAV together with the momentum equation. Their coupling
+yields an unconditional joint energy estimate. Apart from the
+Raviart--Thomas projection, each time step requires two linear solves.
+After the initial interval the two solves share a Stokes matrix.
+We first establish regularity estimates for the numerical solution
+and then estimate the error in a negative norm and in the $L^2$ norm.
+We obtain second-order convergence in time and nearly second-order
+convergence in space at positive time levels without any restriction
+on the ratio of the temporal and spatial mesh sizes. We also prove
+second-order temporal error estimates for the velocity gradients at the nodes and midpoints of positive time
+intervals.
+Numerical results are presented for both finite element methods.}
+\keywords{Navier--Stokes equations, nonsmooth initial value, finite element
+method, graded temporal mesh, Crank--Nicolson method, error estimates.}
 \maketitle
 
-\input{sections/01-introduction}
+\input{sections/introduction}
+\input{sections/semidiscretization}
+\input{sections/interpolation}
+\input{sections/03-space}
+\input{sections/semidiscrete}
+\input{sections/05-spatial-rate}
 
-\input{sections/02-functional-setting}
+\input{sections/01-method}
+\input{sections/error-equation}
+\input{sections/02-linear}
+\input{sections/04-convergence}
+\input{sections/06-error}
 
-\input{sections/03-graded-cn-sav}
-
-\input{sections/04-main-results}
-
-\input{sections/05-consistency}
-
-\input{sections/06-joint-error}
-
-\input{sections/07-strong-stability}
-
-\input{sections/08-body-forces}
-
-\input{sections/09-pressure}
-
-\input{sections/10-numerical-experiments}
-
-\input{sections/11-conclusions}
+\input{sections/07-experiments}
 
 \section*{Acknowledgements}
 \textit{Use of artificial intelligence.} \input{disclosure}
 
 \section*{Data and code availability}
-The repository at \ProjectLink{} contains the Julia implementation,
-numerical data \citep{GradedCNSAVData} and Lean~4 proofs.
-The supplementary material describes the numerical checks and the scope
-of the formal proofs.
+The accompanying files include the Julia implementation, numerical
+tables and Lean~4 proofs. The project repository is \ProjectLink.
+\Cref{w-sec-numerics} describes the numerical checks and the scope of the
+formalization.
 
 \bibliographystyle{imajna}
 \bibliography{references}
