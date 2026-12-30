@@ -262,12 +262,14 @@ To prove it, extend $a$ and $b$ by zero to $\R^2$. The extensions
 belong to $H^p(\R^2)$ because $a$ and $b$ have zero trace and
 their gradients extend by zero in $H^r(\R^2)$ for $r<1/2$
 \citep[Lemma~3.32 and Theorem~3.33]{McLean2000}.
+Write $J^r$ for the multiplier with symbol $(1+|\xi|^2)^{r/2}$
+and inverse Fourier phase $e^{2\pi i x\cdot\xi}$.
 On the extensions the fractional Leibniz inequality
 \citep[Theorem~1]{GrafakosOh2014} gives
 \begin{align*}
  \|a\cdot\nabla b\|_{H^r(\R^2)}
  &\le C\|a\|_{L^\infty(\R^2)}\|\nabla b\|_{H^r(\R^2)}\\
- &\quad+C\|(I-\Delta)^{r/2}a\|_{L^{2/r}(\R^2)}
+ &\quad+C\|J^r a\|_{L^{2/r}(\R^2)}
              \|\nabla b\|_{L^{2/(1-r)}(\R^2)} .
 \end{align*}
 The two finite-exponent factors on the last line are controlled by

@@ -1,6 +1,85 @@
-Lean (version 4.24.0, arm64-apple-darwin23.6.0, commit 797c613eb9b6d4ec95db23e3e00af9ac6657f24b, Release)
-Mathlib f897ebcf72cd16f89ab4577d0c826cd14afaafc7
-$ lake build
-Build completed successfully (2586 jobs).
-$ lake env lean Audit.lean
-Checked 1134 CNSAV declarations, including 912 theorems. Only propext, Classical.choice and Quot.sound are allowed.
+Academic cloud workspace on Linux x86_64
+Baseline commit 2964b941818d37023beb5ca22ca8a5f166c21144 on main and work.
+Counts refer to the working tree, including new source modules.
+Lean (version 4.24.0, x86_64-unknown-linux-gnu, commit 797c613eb9b6d4ec95db23e3e00af9ac6657f24b, Release)
+Mathlib f897ebcf72cd16f89ab4577d0c826cd14afaafc7 (lake-manifest.json)
+All 9 package revisions match their locks. All 957 proof modules are
+direct imports in CNSAV.lean.
+
+Lean commands from the repository root
+$ cd lean && lake build && lake env lean Audit.lean
+Build completed successfully (3888 jobs).
+Checked 10969 CNSAV declarations, including 8241 theorems. Only propext, Classical.choice and Quot.sound are allowed.
+Verified 1828 proof dependencies from 91 theorem roots.
+Verified 13 assembly dependencies from 2 input definitions.
+Verified 3 input records and the independence of 10 article proofs from the supplementary reduction.
+Verified a path to a checked body in each of 957 proof modules, including the two separately audited linear modules.
+$ lake env lean Statements.lean
+Passed. The 63 individual axiom reports match the requested declarations.
+No additional axioms, errors or warnings were reported.
+The ten paper entry points, two input constructions and total error theorem
+each report exactly [propext, Classical.choice, Quot.sound].
+  CNSAV.Domain.ArticleInputs.convergence
+  CNSAV.Domain.ArticleInputs.manuscript
+  CNSAV.Domain.ArticleInputs.geometric_manuscript
+  CNSAV.Domain.ClassicalResults.discretization
+  CNSAV.Domain.ArticleInputs.spatial
+  CNSAV.Domain.semidiscrete_regularity
+  CNSAV.Domain.ArticleInputs.prediction_comparison
+  CNSAV.Domain.ArticleInputs.counterexample
+  CNSAV.Experiment.article_calculation
+  CNSAV.Experiment.article_refinement
+  CNSAV.Paper.analyticInputsOfFlow
+  CNSAV.Paper.gradientInputsOfFlow
+  CNSAV.Paper.total_error
+
+Main theorem and order of quantifiers from Statements.lean
+CNSAV.Domain.ArticleInputs.manuscript {Ω : FEM.Polygon} {κ β d α T : ℝ} {x : ↥(Domain.Velocity Ω)}
+  (lib : Domain.ArticleInputs Ω) (hκ : 1 ≤ κ) (hb : 0 < β) (hx : x ∈ Domain.free Ω) (hd : 0 < d) (hdT : d < T)
+  (lo : 3 / 4 < α) (hi : α < 1) {L : ℝ} (hl : 0 < L) (R : ℝ) : Domain.ManuscriptConclusion x κ β T d α L R
+def CNSAV.Domain.ManuscriptConclusion : {Ω : FEM.Polygon} → ↥(Domain.Velocity Ω) → ℝ → ℝ → ℝ → ℝ → ℝ → ℝ → ℝ → Prop :=
+fun {Ω} x κ β T d α L R =>
+  ∃ f A τ₀ C D,
+    Domain.PhysicalSolution x T f ∧
+      0 < τ₀ ∧
+        0 < C ∧
+          (∀ (ε : ↑(Set.Ioo 0 (1 / 2))), 0 < D ε) ∧
+            ∀ (e : FEM.Element) (n : ℕ) (h : ℝ) (mesh : FEM.Triangulation Ω n h κ),
+              Domain.InfSup mesh e β → ∃ l, l.onMesh mesh ∧ l.EndpointConclusions x f T d α L R h τ₀ C D
+
+Source digest from the lean directory
+$ LC_ALL=C bash -c 'sha256sum lean-toolchain lake-manifest.json lakefile.toml CNSAV.lean CNSAV/*.lean Audit.lean Statements.lean | sha256sum'
+36c24407822d4b5ea1b336a84545e9e0646f90b9cb7309a598562cdec3e1c8db  -
+
+Scope
+Audit checks source inclusion, the absence of project axioms and the
+transitive axiom closure of every declaration. It follows theorem and
+definition bodies, including the two constructors of AnalyticInputs and
+GradientInputs. It typechecks the ten article applications using just
+the stated premises. The thirteen static fields of Domain.ClassicalResults
+and the continuous equation are grouped in Domain.ArticleInputs.
+Domain.Literature.article supplies a separate reduction to the two
+qualitative elliptic shifts and the scalar Schwartz product inequality.
+DirectStokes and DirectRate have their own audit roots. No paper entry
+point relies on those auxiliary linear modules.
+
+ProofMap.md matches the twelve numbered results and 136 manuscript labels
+to their proofs or numerical checks. ExternalInputs.md lists the exact
+background hypotheses, sources and applications. A path to a checked
+declaration does not on its own certify a match with a printed statement.
+The residual literature hypotheses and the Julia floating-point trials are
+outside kernel verification.
+
+Manuscript commands from the repository root
+$ typst compile --root . typst/nonsmooth_cn_sav.typ
+$ just --justfile latex/Justfile check
+Verified six order ranges and the shared short-interval order
+Matched 136 labels, 12 proofs and 12 bibliography records
+.build  43 pages, PDF targets resolved
+main.pdf  56 table rows and 330 printed cells checked
+.build/nonreview  43 pages, PDF targets resolved
+main.pdf  56 table rows and 330 printed cells checked
+Verified both numbering conventions for 107 equations and 12 statements
+Checked script grouping in 1386 Typst math expressions
+nonsmooth_cn_sav.pdf  56 table rows and 330 printed cells checked
+All 11 CSV files match their Git blobs byte for byte. The Julia sources are unchanged.

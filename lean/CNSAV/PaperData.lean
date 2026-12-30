@@ -76,13 +76,6 @@ noncomputable def residualSize (t : ℕ → ℝ) (j : ℕ) : ℝ :=
 theorem Grid.regularGrade {N t τ α} (g : Grid N t τ α) (j : ℕ) (hj : j < N) :
     k t (j+3) ≤ g.grade*τ*(t (j+3))^α := g.upper (j+2) (by omega)
 
-/-- The true node sequence increases between any two partition indices. -/
-theorem nodes_mono {N : ℕ} {t : ℕ → ℝ} (inc : ∀ i < N, t i < t (i+1))
-    {m n : ℕ} (hm : m ≤ n) (hn : n ≤ N) : t m ≤ t n := by
-  induction n, hm using Nat.le_induction with
-  | base => exact le_rfl
-  | succ n _ ih => exact (ih (by omega)).trans (inc n (by omega)).le
-
 /-- The maximum of the previous steps is comparable to the current one. -/
 theorem Grid.step_envelope {N t τ α} (g : Grid N t τ α)
     (zero : t 0=0) (inc : ∀ i < N+2, t i < t (i+1)) {n : ℕ} (hn : n < N+2)

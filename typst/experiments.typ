@@ -286,19 +286,49 @@ by solving the elliptic problems in @w-interpolation.
 This permits a direct check of @w-high-test on both sides
 of the switch.
 
-The Lean proofs use the positive stiffness operator $-A_h$. They
-verify unique solvability, the joint energy identity and the
-initial SAV estimate. Given the spatial estimates, initial bounds,
-integrated reference equation and reference regularity and
-consistency estimates, they derive the higher norm test, the
-continuation argument and the nodal and midpoint error bounds.
-The diffusion defect follows from the derivatives of the Stokes
-image and its integral mean. For the linear spatial estimate
-@w-space-operator, Lean verifies the transfer of the stationary
-error bound to positive times given the two homogeneous evolutions
-and their smoothing bounds. Domain regularity, finite element
-approximation, the nonlinear spatial estimate and the construction
-in @sav-unpredicted are treated analytically.
+The Lean 4 proof of @w-conv uses the positive stiffness
+operator $-A_h$. A single collection of classical inputs specifies
+the stationary Dirichlet and Stokes results, the Sobolev,
+interpolation and scalar product inequalities, the local finite
+element approximations and the continuous solution theory for
+fixed solenoidal $L^2$ data. The exact statements and sources
+are listed in the accompanying proof map and input list.
+A separate verification reduces this collection to $H^2$
+membership of the weak Dirichlet solution and stationary Stokes
+velocity on a convex polygon, and the inhomogeneous fractional
+Leibniz inequality for scalar Schwartz functions. In particular,
+the separate verification constructs the continuous solution
+and its positive-time derivatives by a Galerkin limit.
+
+For both element pairs the proof identifies the physical mixed
+spaces and the divergence-free $"RT"^1$ projection.
+It derives both mixed Ritz estimates with pressure, the
+piecewise fractional estimate and the projected product bounds.
+The geometric version proves uniform inf–sup stability for MINI
+and for Taylor–Hood on triangulations with at least three
+cells. This count holds on every sufficiently fine mesh.
+The Galerkin equation gives the integral averages, the weighted
+bounds for every derivative order and a common interval of
+initial smallness. The proof of @w-space-operator integrates
+by parts on the two halves of the time interval. The nonlinear
+integral estimate closes for each fixed $T>0$.
+
+On the original graded nodes the proof determines the switch,
+verifies the two starting steps and both stage weights, and
+derives the linear elimination and joint energy identities.
+The consistency and continuation arguments give the total error
+and the nodal and midpoint gradient estimates with a step
+threshold independent of $h$. In @sav-unpredicted the two
+mixed schemes use the same fixed datum and refining sequence.
+The lower bound on a positive-time interval holds for every
+solution of the unpredicted equations along the selected subsequence.
+
+For the examples, Lean verifies the packet seminorms and
+polynomial moments, the projection of @w-critical-data,
+stability of the fitted meshes, the switching indices and
+the reference subdivisions. It relates the assembled equations
+to the measured errors in exact arithmetic. The numerical tables
+and floating-point residuals are separate computational checks.
 
 = Conclusion
 

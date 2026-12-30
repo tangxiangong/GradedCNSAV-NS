@@ -1,28 +1,9 @@
-import CNSAV.LocalErrorClosure
-import Mathlib.Analysis.Convex.SpecificFunctions.Basic
-import Mathlib.Tactic.FieldSimp
+import CNSAV.HistoryBound
+
+/-! Graded fourth-power residuals and the implicit three-node comparison before the switch. -/
 
 namespace CNSAV
 open scoped BigOperators
-
-/-- The increment of a concave power bounds the right-endpoint
-quadrature of its derivative. The earlier node may be zero. -/
-theorem graded_power_increment {s t r : ℝ} (hs : 0 ≤ s)
-    (ht : 0 < t) (hr : 0 < r) (hr₁ : r ≤ 1) :
-    (t-s)*t^(r-1) ≤ (t^r-s^r)/r := by
-  have ratio := div_nonneg hs ht.le
-  have arg : -1 ≤ s/t-1 := by linarith only [ratio]
-  have h := rpow_one_add_le_one_add_mul_self arg hr.le hr₁
-  rw [show 1+(s/t-1) = s/t by ring] at h
-  have scaled := mul_le_mul_of_nonneg_right h (Real.rpow_nonneg ht.le r)
-  rw [Real.div_rpow hs ht.le,div_mul_cancel₀ _ (Real.rpow_pos_of_pos ht r).ne'] at scaled
-  have right : (1+r*(s/t-1))*t^r = t^r-r*((t-s)*t^(r-1)) := by
-    rw [Real.rpow_sub_one ht.ne']
-    field_simp [ht.ne']
-    ring
-  rw [right] at scaled
-  apply (le_div_iff₀ hr).2
-  linarith only [scaled]
 
 /-- Divide the grading inequality by the right node. -/
 theorem graded_step_ratio {k t G τ α : ℝ} (ht : 0 < t)
@@ -72,41 +53,6 @@ theorem graded_residual_sum (m : ℕ) (t b : ℕ → ℝ) {α τ G R : ℝ}
       Finset.sum_le_sum fun j hj => each j (Finset.mem_range.mp hj)
     _ = _ := by rw [← Finset.mul_sum,tel]; dsimp only [D,r]; ring
 
-/-- Concavity controls the singular part of the history coefficient
-before summation. A new record of the normalized energy can grow only
-by a factor determined by the bounded part b. -/
-theorem normalized_increment {s t μ b P H H₁ H₂ R : ℝ}
-    (hs : 0 < s) (hst : s < t) (hμ : 0 < μ) (hμ₁ : μ ≤ 1)
-    (hb : 0 ≤ b) (hP : 0 ≤ P) (small : 6*b*(t-s) ≤ 1/2)
-    (old : H₁ ≤ s^μ*P) (older : H₂ ≤ t^μ*P)
-    (source : R ≤ μ/2*(t-s)*t^(μ-1)*P)
-    (step : H-H₁ ≤ (t-s)*(μ/6/t+b)*(H+H₁+H₂)+R) :
-    H ≤ t^μ*P*Real.exp (12*b*(t-s)) := by
-  have ht := hs.trans hst
-  have hk := sub_nonneg.mpr hst.le
-  have hp := Real.rpow_pos_of_pos ht μ
-  have hpos : 0 ≤ t^μ*P := mul_nonneg hp.le hP
-  have h₀ := mul_le_mul_of_nonneg_left (Real.add_one_le_exp (12*b*(t-s))) hpos
-  by_cases h : H ≤ t^μ*P
-  · exact h.trans ((le_mul_of_one_le_right hpos (by
-      apply Real.one_le_exp_iff.mpr; positivity)).trans le_rfl)
-  have new := le_of_not_ge h
-  have hprev := old.trans (mul_le_mul_of_nonneg_right (Real.rpow_le_rpow hs.le hst.le hμ.le) hP)
-  have hsum : H+H₁+H₂ ≤ 3*H := by linarith only [new,hprev,older]
-  have hstep := step.trans (add_le_add
-    (mul_le_mul_of_nonneg_left hsum (show 0 ≤ (t-s)*(μ/6/t+b) by positivity)) source)
-  have hpow := (le_div_iff₀ hμ).mp (graded_power_increment hs.le ht hμ hμ₁)
-  have hdec := mul_le_mul_of_nonneg_right hpow hP
-  have hratio : μ*(t-s)/t ≤ 1 :=
-    (div_le_one ht).mpr (by linarith only [mul_le_mul_of_nonneg_right hμ₁ hk,hs])
-  have hgap := mul_le_mul_of_nonneg_right hratio (sub_nonneg.mpr new)
-  rw [Real.rpow_sub_one ht.ne'] at hstep hdec
-  simp only [div_eq_mul_inv _ t] at hstep hdec hgap
-  have h₁ : H-t^μ*P ≤ 6*b*(t-s)*H := by
-    linarith only [hstep,hdec,hgap,old]
-  have h₂ := mul_le_mul_of_nonneg_right small (sub_nonneg.mpr new)
-  linarith only [h₁,h₂,h₀]
-
 /-- The fourth-power local residual fits in a fixed fraction of the
 increment of the time weight. -/
 theorem graded_source {k t α G τ C D P : ℝ} (hk : 0 ≤ k) (ht : 0 < t)
@@ -142,40 +88,61 @@ theorem graded_prefix (H t : ℕ → ℝ) {m : ℕ} {α τ b C D G : ℝ}
   let μ := 4*α-3
   have hμ : 0 < μ := by unfold μ; linarith only [hα]
   have hμ₁ : μ ≤ 1 := by unfold μ; linarith only [hα₁]
-  have lower (i : ℕ) (hi : 1 ≤ i) (hm : i ≤ m) :
-      D*τ^4 ≤ D*τ^4*Real.exp (12*b*t i) := by
-    have ht := pos i hi hm
-    exact le_mul_of_one_le_right (by positivity) (Real.one_le_exp_iff.mpr (by positivity))
-  intro i
-  induction i using Nat.strong_induction_on with
-  | h i ih =>
-    intro hi hm
-    have ht := pos i hi hm
-    by_cases early : i ≤ 2
-    · exact (start i hi early hm).trans ((mul_comm _ _).le.trans
-        (mul_le_mul_of_nonneg_left (lower i hi hm) (Real.rpow_nonneg ht.le _)))
-    obtain ⟨j,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : i ≠ 0)
-    obtain ⟨small,grade,recurrence⟩ := step j (by omega) hm
-    have hs := pos j (by omega) (by omega)
-    have hst := inc j hm
-    have hrt : t (j-1) ≤ t j := by
-      simpa only [Nat.sub_add_cancel (by omega : 1 ≤ j)] using (inc (j-1) (by omega)).le
-    have old := ih j (by omega) (by omega) (by omega)
-    have older := ih (j-1) (by omega) (by omega) (by omega)
-    let P := D*τ^4*Real.exp (12*b*t j)
-    have h₀ : 0 ≤ P := by unfold P; positivity
-    have ht₀ := pos (j-1) (by omega) (by omega)
-    have h₂ : H (j-1) ≤ (t (j+1))^μ*P := by
-      apply older.trans
-      exact mul_le_mul (Real.rpow_le_rpow ht₀.le (hrt.trans hst.le) hμ.le)
-        (mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr
-          (mul_le_mul_of_nonneg_left hrt (by positivity))) (by positivity))
-        (by positivity) (by positivity)
-    have source := graded_source (sub_nonneg.mpr hst.le) ht hα.le hC grade budget
-      (lower j (by omega) (by omega))
-    apply (normalized_increment hs hst hμ hμ₁ hb h₀ small old h₂ source recurrence).trans_eq
-    rw [show 12*b*t (j+1) = 12*b*t j+12*b*(t (j+1)-t j) by ring,Real.exp_add]
-    unfold P μ
+  intro i hi him
+  by_cases early : i ≤ 2
+  · have ht := pos i hi him
+    refine (start i hi early him).trans ?_
+    rw [mul_comm (D*τ^4)]
+    exact mul_le_mul_of_nonneg_left (le_mul_of_one_le_right (by positivity)
+      (Real.one_le_exp_iff.mpr (by positivity))) (Real.rpow_nonneg ht.le _)
+  obtain ⟨n,rfl⟩ : ∃ n, i=n+2 := ⟨i-2,by omega⟩
+  let A := D*τ^4/2
+  let F (j : ℕ) := C*(t (j+3)-t (j+2))*(((t (j+3)-t (j+2))/t (j+3))^2)^2
+  have hA : 0 ≤ A := by unfold A; positivity
+  have h₁ := pos 1 (by omega) (by omega)
+  have h₂ := pos 2 (by omega) (by omega)
+  have first : H 1 ≤ 2*A*(t 2)^μ := by
+    have hm' := Real.rpow_le_rpow h₁.le (inc 1 (by omega)).le hμ.le
+    apply (start 1 le_rfl (by omega) (by omega)).trans
+    apply (mul_le_mul_of_nonneg_left hm' (by positivity : 0 ≤ D*τ^4)).trans_eq
+    unfold A
     ring
+  have each (j : ℕ) (hj : j < n) : F j ≤ A*((t (j+3))^μ-(t (j+2))^μ) := by
+    have hs := pos (j+2) (by omega) (by omega)
+    have ht := pos (j+3) (by omega) (by omega)
+    have hk := sub_nonneg.mpr (inc (j+2) (by omega)).le
+    have hg := (step (j+2) (by omega) (by omega)).2.1
+    have hf := graded_source hk ht hα.le hC hg budget (le_refl (D*τ^4))
+    have hc := (le_div_iff₀ hμ).mp (graded_power_increment hs.le ht hμ hμ₁)
+    apply hf.trans
+    have hv := mul_le_mul_of_nonneg_right hc hA
+    unfold A μ at hv ⊢
+    linarith only [hv]
+  have sum (l : ℕ) (hl : l ≤ n) :
+      H 2+(∑ j ∈ Finset.range l, F j) ≤ A*((t (l+2))^μ+(t 2)^μ) := by
+    have h := Finset.sum_le_sum (s := Finset.range l) fun j hj =>
+      each j ((Finset.mem_range.mp hj).trans_le hl)
+    rw [← Finset.mul_sum,Finset.sum_range_sub (fun j => (t (j+2))^μ)] at h
+    have h₀ := start 2 (by omega) le_rfl (by omega)
+    unfold A μ at h ⊢
+    linarith only [h,h₀]
+  have hi' := Paper.history_bound true t H F (n := n) (B := 3*b) hμ hμ₁ hA
+    (by positivity) (fun j h j' => pos j h (j'.trans him))
+    (fun j h => inc j (h.trans_le him))
+  have small (_ : true=true) (j : ℕ) (hj : j < n) :
+      4*(3*b)*(t (j+3)-t (j+2)) ≤ 1 := by
+    have h := (step (j+2) (by omega) (by omega)).1
+    linarith only [h]
+  apply (hi' small first sum ?_).trans_eq
+  · simp only [↓reduceIte,A,μ]
+    ring_nf
+  intro j hj M h₀ h₁ h₂
+  have ht := pos (j+3) (by omega) (by omega)
+  have hk := sub_nonneg.mpr (inc (j+2) (by omega)).le
+  have hh : H (j+3)+H (j+2)+H (j+1) ≤ 3*M := by linarith only [h₀,h₁,h₂ rfl]
+  have hc : 0 ≤ (t (j+3)-t (j+2))*(μ/6/t (j+3)+b) := by positivity
+  apply (step (j+2) (by omega) (by omega)).2.2.trans
+  refine (add_le_add (mul_le_mul_of_nonneg_left hh hc) (le_refl (F j))).trans_eq ?_
+  ring
 
 end CNSAV

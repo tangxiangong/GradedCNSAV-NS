@@ -71,6 +71,56 @@ private theorem high_gain {s t p q x y : ℝ} (hs : 0 < s) (hst : s ≤ t)
   rw [Real.rpow_sub_one ht.ne']
   exact le_of_eq (by ring)
 
+/-- High-norm estimate for a prescribed load on any regular interval.
+Only the increasing nodes, the first regular index and the clipped ratio
+enter the temporal estimate. The order-p norm, its dual load bound and
+interpolation are specified by L, F and b. -/
+theorem forced_high_step (origin : t 0 = 0) (inc : ∀ i, i < N → t i < t (i+1))
+    (starts : 2 ≤ cut) (f : V)
+    (L : V →ₗ[ℝ] E) {p q b F : ℝ} {n : ℕ} (lo : 2 ≤ n) (hi : n < N)
+    (hp : 1 ≤ p) (hp₁ : p ≤ 3/2) (hq : 0 < q)
+    (ratio : q ≤ clipped cut t n/clipped cut t (n+1)) :
+    let W := stageValue cut t U (n+1)
+    let d := clipped cut t (n+1)
+    let D := ⟪L (stokesOperator J W),L W⟫
+    let M := highEnergy L p cut t U
+    (U (n+1)-U n+(t (n+1)-t n) • stokesOperator J W=(t (n+1)-t n) • f) →
+    0 ≤ D →
+    (2/q)*d^(p-1)*‖L W‖^2 ≤ q/2*d^p*D+b*‖J.symm W‖^2 →
+    |⟪L f,L W⟫| ≤ F*Real.sqrt D →
+    M (n+1)-M n+nodeGain q cut t n*(M (n+1)+M n)+
+      q/2*(t (n+1)-t n)*d^p*D ≤
+      b*stageCost J cut t U n+(t (n+1)-t n)*d^p*F^2 := by
+  intro W d D M eq hD interp load
+  let a := clipped cut t n
+  let k := t (n+1)-t n
+  have ht := inc n hi
+  have h₀ := inc 0 (by omega)
+  rw [origin] at h₀
+  have hs := h₀.trans_le (nodes_mono inc (by omega : 1 ≤ n) hi.le)
+  have ha : 0 < a := h₀.trans_le (nodes_mono inc (by omega : 1 ≤ min n cut) (by omega))
+  have had : a ≤ d := nodes_mono inc (min_le_min (Nat.le_succ n) le_rfl)
+    ((min_le_left _ _).trans hi)
+  have hk : d-a ≤ k := by
+    unfold a d clipped k
+    by_cases h : n < cut
+    · rw [min_eq_left (show n+1 ≤ cut by omega),min_eq_left h.le]
+    · rw [min_eq_right (show cut ≤ n+1 by omega),min_eq_right (le_of_not_gt h)]
+      linarith
+  have h := DirectEnergy.clipped_forced (stokesOperator J).toLinearMap L
+    (U (n+1)) (U n) W _ ha had hk hq ratio hp hp₁ (clipped_stage t U lo hs ht) eq hD
+    (b := b) (Fₚ := F) (by simpa only [ContinuousLinearMap.coe_coe,stokesOperator_energy] using interp)
+    load
+  have gain := high_gain (q := q) (x := ‖L (U (n+1))‖^2) ha had hp (sq_nonneg ‖L (U n)‖)
+  change d^p*‖L (U (n+1))‖^2-a^p*‖L (U n)‖^2+
+      q^2/4*(d-a)*d^(p-1)*(‖L (U (n+1))‖^2+‖L (U n)‖^2)+q/2*k*d^p*D ≤
+      k*(b*⟪stokesOperator J W,W⟫+d^p*F^2) at h
+  rw [stokesOperator_energy] at h
+  change d^p*‖L (U (n+1))‖^2-a^p*‖L (U n)‖^2+
+    q^2/4*(d-a)/d*(d^p*‖L (U (n+1))‖^2+a^p*‖L (U n)‖^2)+q/2*k*d^p*D ≤
+    b*(k*‖J.symm W‖^2)+k*d^p*F^2
+  linarith only [h,gain]
+
 /-- Direct high-norm test at every regular node, for both stage weights.
 D is the square of the stage norm of order p+1. The two remaining
 inequalities are spatial interpolation and duality in the order-p test. -/
@@ -89,41 +139,15 @@ theorem velocity_high_step (sol : WeightedTrajectory N cut t 1 γ u₀ J B U P S
       q/2*(t (n+1)-t n)*d^p*D ≤
       b*stageCost J cut t U n+(t (n+1)-t n)*d^p*F^2 := by
   intro W d D M hD interp load
-  let a := clipped cut t n
   let k := t (n+1)-t n
-  have ht := sol.inc n hi
-  have h₀ := sol.inc 0 (by omega)
-  rw [sol.origin] at h₀
-  have hc := sol.starts
-  have hs := h₀.trans_le (nodes_mono sol.inc (by omega : 1 ≤ n) hi.le)
-  have ha : 0 < a := h₀.trans_le (nodes_mono sol.inc (by omega : 1 ≤ min n cut) (by omega))
-  have had : a ≤ d := nodes_mono sol.inc (min_le_min (Nat.le_succ n) le_rfl)
-    ((min_le_left _ _).trans hi)
-  have hk : d-a ≤ k := by
-    unfold a d clipped k
-    by_cases h : n < cut
-    · rw [min_eq_left (show n+1 ≤ cut by omega),min_eq_left h.le]
-    · rw [min_eq_right (show cut ≤ n+1 by omega),min_eq_right (le_of_not_gt h)]
-      linarith
   have eq : U (n+1)-U n+k • stokesOperator J W=k • velocityForce B γ t S U P n := by
     have h := (sol.advance n hi).momentum
     simp only [mul_one,ContinuousLinearMap.coe_coe] at h
     simp only [W,k,stageValue,Nat.add_sub_cancel,velocityForce,neg_smul,smul_neg,
       smul_smul,← mul_assoc]
     exact eq_neg_of_add_eq_zero_left h
-  have h := DirectEnergy.clipped_forced (stokesOperator J).toLinearMap L
-    (U (n+1)) (U n) W _ ha had hk hq ratio hp hp₁ (clipped_stage t U lo hs ht) eq hD
-    (b := b) (Fₚ := F) (by simpa only [ContinuousLinearMap.coe_coe,stokesOperator_energy] using interp)
-    load
-  have gain := high_gain (q := q) (x := ‖L (U (n+1))‖^2) ha had hp (sq_nonneg ‖L (U n)‖)
-  change d^p*‖L (U (n+1))‖^2-a^p*‖L (U n)‖^2+
-      q^2/4*(d-a)*d^(p-1)*(‖L (U (n+1))‖^2+‖L (U n)‖^2)+q/2*k*d^p*D ≤
-      k*(b*⟪stokesOperator J W,W⟫+d^p*F^2) at h
-  rw [stokesOperator_energy] at h
-  change d^p*‖L (U (n+1))‖^2-a^p*‖L (U n)‖^2+
-    q^2/4*(d-a)/d*(d^p*‖L (U (n+1))‖^2+a^p*‖L (U n)‖^2)+q/2*k*d^p*D ≤
-    b*(k*‖J.symm W‖^2)+k*d^p*F^2
-  linarith only [h,gain]
+  exact forced_high_step (U := U) (J := J) sol.origin sol.inc sol.starts
+    (velocityForce B γ t S U P n) L lo hi hp hp₁ hq ratio eq hD interp load
 
 private theorem absorb_new_node {x y z d w : ℝ} (hw : 0 ≤ w) (hs : w ≤ 1/2)
     (hy : 0 ≤ y) (hz : 0 ≤ z) (hd : 0 ≤ d)
@@ -191,17 +215,17 @@ theorem regularity_step (sol : WeightedTrajectory N cut t 1 γ u₀ J B U P S)
       b*stageCost J cut t U n+(t (n+1)-t n)*d^p*F^2 at high
   linarith only [joint,high,gain,extra,hforce]
 
-/-- Clipping preserves the ratio bound inherited from the graded mesh. -/
+/-- Clipping an increasing mesh starting at zero after at least two steps
+preserves the original lower node ratio at every regular index. -/
 theorem clipped_ratio {τ α : ℝ} (g : Grid N t τ α)
-    (sol : WeightedTrajectory (N+2) cut t 1 γ u₀ J B U P S)
+    (origin : t 0 = 0) (inc : ∀ i, i < N+2 → t i < t (i+1)) (starts : 2 ≤ cut)
     {n : ℕ} (lo : 2 ≤ n) (hi : n < N+2) :
     1/g.nodeRatio ≤ clipped cut t n/clipped cut t (n+1) := by
   have hq := zero_lt_one.trans_le g.nodeRatio_pos
-  have h₀ := sol.inc 0 (by omega)
-  rw [sol.origin] at h₀
-  have hc := sol.starts
+  have h₀ := inc 0 (by omega)
+  rw [origin] at h₀
   have ht : 0 < clipped cut t (n+1) := h₀.trans_le
-    (nodes_mono sol.inc (by omega : 1 ≤ min (n+1) cut) (by omega))
+    (nodes_mono inc (by omega : 1 ≤ min (n+1) cut) (by omega))
   rw [div_le_div_iff₀ hq ht,one_mul,mul_comm _ g.nodeRatio]
   by_cases h : n < cut
   · obtain ⟨j,rfl⟩ : ∃ j, n=j+2 := ⟨n-2,by omega⟩

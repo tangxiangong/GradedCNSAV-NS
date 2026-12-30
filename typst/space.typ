@@ -236,13 +236,15 @@ every $z in solL$.
   To prove it, extend $a$ and $b$ by zero to $RR^2$. The extensions belong
   to $H^p (RR^2)$ because $a$ and $b$ have zero trace and their gradients
   extend by zero in $H^r (RR^2)$ for $r<1/2$ (Lemma 3.32 and Theorem 3.33 of McLean
-  @McLean2000). On the extensions, the
+  @McLean2000). Write $J^r$ for the multiplier with symbol $(1+abs(xi)^2)^(r/2)$
+  and inverse Fourier phase $e^(2 pi i x dot.op xi)$.
+  On the extensions, the
   fractional Leibniz inequality in Theorem 1 of Grafakos and Oh @GrafakosOh2014 gives
   #unnum[
     $
       norm(a dot.op nabla b)_(H^r (RR^2))
       &⩽ C norm(a)_(L^infinity (RR^2))norm(nabla b)_(H^r (RR^2)) \
-      &quad+C norm((I-Delta)^(r/2)a)_(L^(2/r)(RR^2))norm(nabla b)_(L^(2/(1-r))(RR^2)).
+      &quad+C norm(J^r a)_(L^(2/r)(RR^2))norm(nabla b)_(L^(2/(1-r))(RR^2)).
     $
   ]
   The two finite-exponent factors on the last line are controlled by the

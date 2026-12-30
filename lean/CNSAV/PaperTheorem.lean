@@ -148,7 +148,8 @@ theorem highStep (sol : WeightedTrajectory (N+2) cut t 1 γ u₀ J B U P S)
   obtain ⟨hD,interp,Fₚ,load,product⟩ := data.regularity n lo hi prev
   have hq : 0 < 1/g.nodeRatio := one_div_pos.mpr (zero_lt_one.trans_le g.nodeRatio_pos)
   have bound := regularity_step sol data.L hn hi hγ.le c.exponent.le data.upper hq
-    data.stageNonneg data.productNonneg hs (clipped_ratio g sol hn hi) hD interp load product
+    data.stageNonneg data.productNonneg hs
+    (clipped_ratio g sol.origin sol.inc sol.starts hn hi) hD interp load product
   have hE (i : ℕ) (h : i ≤ N+2) : 0 ≤ data.high i :=
     regularity_nonneg sol data.L c.p data.stageNonneg h
   apply bound.trans

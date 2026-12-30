@@ -1,10 +1,10 @@
 import CNSAV.GradientRate
 
 /-! Local second-order bounds for the velocity, velocity gradient and
-exponential SAV, and the velocity comparison with the PDE solution. -/
+exponential SAV. The comparison with the PDE uses SpatialRate. -/
 namespace CNSAV.Paper
 
-variable {H V W : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
+variable {H V : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
     [NormedAddCommGroup V] [InnerProductSpace ℝ V] [CompleteSpace V]
 variable {N cut j : ℕ} {t : ℕ → ℝ} {τ α γ : ℝ} {u₀ : V}
     {J : H ≃L[ℝ] V} {B : V →L[ℝ] V →L[ℝ] V} {U P ref M F : ℕ → V}
@@ -61,18 +61,5 @@ theorem local_convergence (high : GradientInputs J B g cut U ref M F)
   obtain ⟨h₁,h₂⟩ := velocity_convergence sol data hγ hT small hτ hn hN
   exact ⟨h₁,h₂,nodal_gradient_rate sol data high hγ hT small hτ hn hN,
     scalar_convergence sol data hγ hT small hτ hn hN⟩
-
-/-- Add the spatial estimate in an ambient L² space. The linear isometry
-places the discrete velocity and its semidiscrete reference in that space. -/
-theorem total_error [NormedAddCommGroup W] [NormedSpace ℝ W] (ι : V →ₗᵢ[ℝ] W)
-    {n : ℕ} (hn : 1 ≤ n) (hN : n ≤ N+2) (u : W) {C h ε : ℝ}
-    (space : ‖ι (ref n)-u‖ ≤ C*h^(2-2*ε)*(t n)^(-1+ε)) :
-    ‖ι (U n)-u‖ ≤ C*h^(2-2*ε)*(t n)^(-1+ε)+
-      Real.sqrt (timeConstant g c γ u₀)*g.grade^2*(k t n)^2*(t n)^(-(2:ℝ)) := by
-  have htime := (velocity_convergence sol data hγ hT small hτ hn hN).2
-  have htriangle := norm_sub_le_norm_sub_add_norm_sub (ι (U n)) (ι (ref n)) u
-  rw [← map_sub,ι.norm_map] at htriangle
-  unfold err at htime
-  linarith only [htriangle,space,htime]
 
 end CNSAV.Paper

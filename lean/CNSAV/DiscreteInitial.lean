@@ -106,14 +106,21 @@ theorem absorb_current {c r x y C D Y : ℝ} (hr : 0 ≤ r) (hx : 0 ≤ x) (hy :
     y+c/2*r*(y+x) ≤ x+C*D := by
   linarith only [test,mul_le_mul_of_nonneg_right small (mul_nonneg hr (add_nonneg hy hx))]
 
-/-- Choose a tolerance before the grid. M is the weighted nodal high norm
+/-- Tolerance depending only on the order, history and test coefficients
+and the desired size of the strong norm. -/
+noncomputable def localTolerance (p K C c ε : ℝ) :=
+  (min (ε^2) (c/(2*C))/K)^p
+
+/-- Choose a tolerance before the grid. The returned bound uses the
+explicit localTolerance, common to every realization of the coefficients. M is the weighted nodal high norm
 squared, Y the squared weighted strong norm of the extrapolation, and D
 the stage dissipation. The first two times and the dissipation enter through
 the budget supplied by the comparison estimate. The regular sum starts at
 the interval ending at node 3. -/
 theorem uniform_local_bounds {p K C c ε : ℝ} (hp : 0 < p) (hK : 0 < K)
     (hC : 0 < C) (hc : 0 < c) (hε : 0 < ε) :
-    ∃ δ : ℝ, 0 < δ ∧ ∀ (N : ℕ) (M Y D r : ℕ → ℝ),
+    let δ := localTolerance p K C c ε
+    0 < δ ∧ ∀ (N : ℕ) (M Y D r : ℕ → ℝ),
       (∀ i, 1 ≤ i → i ≤ N+2 → 0 ≤ M i) →
       (∀ j < N, 0 ≤ r (j+3)) →
       M 1 ≤ δ →
@@ -138,7 +145,7 @@ theorem uniform_local_bounds {p K C c ε : ℝ} (hp : 0 < p) (hK : 0 < K)
     have h := (le_div_iff₀ (show 0 < 2*C by positivity)).mp
       (show a ≤ c/(2*C) from min_le_right _ _)
     linarith only [h]
-  refine ⟨δ,hd,?_⟩
+  refine ⟨hd,?_⟩
   intro N M Y D r nonneg ratio first budget history test
   let cost := fun j => c/2*r (j+3)*(M (j+3)+M (j+2))
   have cost_pos (j : ℕ) (hj : j < N) : 0 ≤ cost j :=
